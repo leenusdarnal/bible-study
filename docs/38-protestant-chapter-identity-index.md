@@ -40,7 +40,7 @@ Run:
 
 ```sh
 python3 tools/validate_chapter_index.py
-python3 -m unittest tests.test_chapter_index -v
+python3 -m unittest discover -s tests -p 'test_chapter_index.py' -v
 ```
 
 The validator checks 66 unique books, 39/27 testament split, 1,189 unique deterministic chapter IDs, continuous numbering per book, and 929/260 testament totals. It also enforces the unverified status so the dataset cannot silently become approved through a routine data edit.
