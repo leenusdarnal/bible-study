@@ -102,135 +102,119 @@
 </script>
 
 <svelte:head>
-  <title>My Bookmarks | Bible Study</title>
-  <meta name="description" content="Save Scripture references privately in this browser." />
+  <title>Bookmarks | Bible Study</title>
+  <meta name="description" content="Save, organise and back up Scripture references privately in this browser." />
 </svelte:head>
 
-<div class="mx-auto max-w-5xl space-y-8 px-4 py-8 sm:px-6">
-  <header class="flex flex-wrap items-end justify-between gap-4">
-    <div>
-      <a class="text-sm text-stone-500 hover:text-stone-900" href="/">← Overview</a>
-      <p class="mt-5 text-xs font-semibold uppercase tracking-[0.2em] text-emerald-700">Personal library</p>
-      <h1 class="mt-2 text-3xl font-semibold text-stone-900">Scripture bookmarks</h1>
-      <p class="mt-2 text-sm text-stone-600">Keep important passages close for your next study.</p>
+<div class="bookmarks-workspace workspace-content">
+  <header class="tool-page-header">
+    <div class="tool-page-heading">
+      <span class="tool-page-kicker">YOUR PERSONAL STUDY</span>
+      <h1>Scripture bookmarks</h1>
+      <p>Keep references close so you can return to them in your next study.</p>
     </div>
-    <div class="flex gap-2"><a class="rounded-lg border border-stone-300 px-4 py-2 text-sm font-medium text-stone-700 hover:bg-stone-100" href="/search">Search</a><a class="rounded-lg border border-stone-300 px-4 py-2 text-sm font-medium text-stone-700 hover:bg-stone-100" href="/bible">Browse Bible</a></div>
+    <div class="tool-header-actions">
+      <a class="tool-header-link" href="/search">Search <span aria-hidden="true">↗</span></a>
+      <a class="tool-header-link" href="/notes">Study notes <span aria-hidden="true">↗</span></a>
+    </div>
   </header>
 
-  <aside class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-950">
-    <strong>Private to this device.</strong> Bookmarks stay in this browser and are not uploaded to the server or GitHub. References are free-form until the Scripture versification index is verified.
-  </aside>
+  <section class="personal-privacy-strip" aria-label="Privacy information">
+    <span class="personal-privacy-icon" aria-hidden="true">⌂</span>
+    <div><strong>Your bookmarks stay on this device.</strong><p>References and personal notes are stored in this browser only. They are not uploaded to the server or GitHub. References remain free-form until the Scripture versification index is verified.</p></div>
+  </section>
 
   {#if !ready}
-    <p role="status" class="text-sm text-stone-500">Loading bookmarks…</p>
+    <div class="personal-loading" role="status">Opening your bookmarks…</div>
   {:else}
-    <div class="grid gap-6 md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
-      <section class="h-fit rounded-xl border border-stone-200 bg-white p-5">
-        <h2 class="text-lg font-semibold text-stone-900">{editingId ? 'Edit bookmark' : 'Save a passage'}</h2>
-        <form class="mt-4 space-y-4" onsubmit={save}>
-          <div>
-            <label class="mb-1 block text-sm font-medium text-stone-700" for="bookmark-reference">Scripture reference</label>
-            <input class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" id="bookmark-reference" bind:value={reference} maxlength="160" required placeholder="e.g. John 1:1–5" />
-          </div>
-          <div>
-            <label class="mb-1 block text-sm font-medium text-stone-700" for="bookmark-label">Label <span class="font-normal text-stone-400">(optional)</span></label>
-            <input class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" id="bookmark-label" bind:value={label} maxlength="120" placeholder="The beginning" />
-          </div>
-          <div>
-            <label class="mb-1 block text-sm font-medium text-stone-700" for="bookmark-note">Short note <span class="font-normal text-stone-400">(optional)</span></label>
-            <textarea class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" id="bookmark-note" bind:value={note} maxlength="2000" rows="3" placeholder="Why this passage matters to you…"></textarea>
-          </div>
-          {#if error}<p class="text-sm text-red-700" role="alert">{error}</p>{/if}
-          <div class="flex gap-2">
-            <button class="rounded-lg bg-emerald-800 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50" type="submit" disabled={!storageAvailable}>{editingId ? 'Save changes' : 'Save bookmark'}</button>
-            {#if editingId}<button class="rounded-lg border border-stone-300 px-4 py-2 text-sm" type="button" onclick={resetForm}>Cancel</button>{/if}
+    <div class="personal-stat-strip">
+      <div><strong>{bookmarks.length}</strong><span>{bookmarks.length === 1 ? 'saved bookmark' : 'saved bookmarks'}</span></div>
+      <div><strong>{filtered.length}</strong><span>{search ? 'matching references' : 'currently shown'}</span></div>
+      <div><strong>Local</strong><span>storage location</span></div>
+    </div>
+
+    <main class="bookmarks-workspace-layout">
+      <section class="bookmark-editor-panel" aria-labelledby="bookmark-editor-heading">
+        <div class="notes-editor-heading">
+          <span class="tool-page-kicker">{editingId ? 'EDIT BOOKMARK' : 'NEW BOOKMARK'}</span>
+          <span class="notes-editor-mark" aria-hidden="true">◇</span>
+        </div>
+        <h2 id="bookmark-editor-heading">{editingId ? 'Update your bookmark' : 'Save a passage'}</h2>
+        <p class="notes-editor-description">Add a reference and an optional label or note to remember why it matters.</p>
+        <form class="notes-entry-form" onsubmit={save}>
+          <label for="bookmark-reference">Scripture reference</label>
+          <input id="bookmark-reference" bind:value={reference} maxlength="160" required placeholder="e.g. John 1:1–5" />
+          <label for="bookmark-label">Label <span>OPTIONAL</span></label>
+          <input id="bookmark-label" bind:value={label} maxlength="120" placeholder="The beginning" />
+          <label for="bookmark-note">Personal note <span>OPTIONAL</span></label>
+          <textarea id="bookmark-note" bind:value={note} maxlength="2000" rows="5" placeholder="Why this passage matters to you…"></textarea>
+          {#if error}<p class="personal-error" role="alert">{error}</p>{/if}
+          <div class="notes-editor-footer">
+            <span>References are stored as text</span>
+            <div>
+              {#if editingId}<button class="notes-secondary-button" type="button" onclick={resetForm}>Cancel</button>{/if}
+              <button class="notes-save-button" type="submit" disabled={!storageAvailable}>{editingId ? 'Save changes' : 'Save bookmark'} <span aria-hidden="true">↗</span></button>
+            </div>
           </div>
         </form>
       </section>
 
-      <section>
-        <div class="bookmark-backup-actions">
-          <button type="button" onclick={exportBackup} disabled={!storageAvailable}>Export backup</button>
-          <label class="bookmark-import-button">Import backup<input bind:this={importInput} type="file" accept="application/json,.json" onchange={importBackup} /></label>
+      <section class="bookmark-collection-panel" aria-labelledby="bookmark-list-heading">
+        <div class="notes-collection-top">
+          <div>
+            <span class="tool-page-kicker">YOUR PRIVATE LIBRARY</span>
+            <h2 id="bookmark-list-heading">Saved passages <span>{bookmarks.length}</span></h2>
+          </div>
+          <div class="notes-backup-controls">
+            <button type="button" onclick={exportBackup} disabled={!storageAvailable}>Export</button>
+            <label>Import<input bind:this={importInput} type="file" accept="application/json,.json" onchange={importBackup} /></label>
+          </div>
         </div>
-        {#if backupMessage}<p class="bookmark-backup-message" role="status">{backupMessage}</p>{/if}
-        <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 class="text-lg font-semibold text-stone-900">Saved passages <span class="text-sm font-normal text-stone-500">({bookmarks.length})</span></h2>
-          <input class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm sm:w-52" aria-label="Search bookmarks" bind:value={search} placeholder="Search bookmarks…" />
+        {#if backupMessage}<p class="personal-success" role="status">{backupMessage}</p>{/if}
+        <div class="notes-search-control">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
+          <label class="sr-only" for="bookmark-search">Search your bookmarks</label>
+          <input id="bookmark-search" type="search" aria-label="Search bookmarks" bind:value={search} placeholder="Search references, labels and notes…" />
+          {#if search}<button type="button" aria-label="Clear bookmark search" onclick={() => search = ''}>×</button>{/if}
         </div>
-        {#if filtered.length}
-          <ul class="space-y-3">
+
+        {#if !storageAvailable}
+          <div class="personal-empty-state" role="alert">
+            <span aria-hidden="true">⌂</span><strong>Browser storage unavailable</strong>
+            <p>Bookmarks cannot be saved here. Open the app in a normal browser tab and allow site storage.</p>
+          </div>
+        {:else if filtered.length === 0}
+          <div class="personal-empty-state">
+            <span aria-hidden="true">{bookmarks.length ? '⌕' : '◇'}</span>
+            <strong>{bookmarks.length ? 'No bookmarks match your search' : 'Save a reference for later.'}</strong>
+            <p>{bookmarks.length ? 'Try a different search term or clear the current filter.' : 'Your bookmarks are private to this browser. Add a Scripture reference to start a personal collection.'}</p>
+            {#if bookmarks.length && search}<button type="button" onclick={() => search = ''}>Clear search</button>{/if}
+          </div>
+        {:else}
+          <div class="bookmark-card-list">
             {#each filtered as item (item.id)}
-              <li class="rounded-xl border border-stone-200 bg-white p-4">
-                <div class="flex flex-wrap items-start justify-between gap-3">
-                  <div class="min-w-0">
-                    <p class="font-semibold text-emerald-900">{item.reference}</p>
-                    {#if item.label}<p class="mt-1 text-sm font-medium text-stone-800">{item.label}</p>{/if}
-                    {#if item.note}<p class="mt-2 whitespace-pre-wrap text-sm text-stone-600">{item.note}</p>{/if}
-                    <p class="mt-3 text-xs text-stone-400">Saved {new Date(item.createdAt).toLocaleDateString()}</p>
+              <article class="personal-bookmark-card">
+                <div class="personal-bookmark-marker" aria-hidden="true">◇</div>
+                <div class="personal-bookmark-copy">
+                  <div class="personal-note-card-top">
+                    <span class="personal-note-local-tag"><i></i> PRIVATE BOOKMARK</span>
+                    <time datetime={item.createdAt}>Saved {new Date(item.createdAt).toLocaleDateString()}</time>
                   </div>
-                  <div class="flex gap-3 text-sm">
-                    <button class="text-stone-600 underline hover:text-stone-950" type="button" onclick={() => edit(item)}>Edit</button>
-                    <button class="text-red-700 underline hover:text-red-900" type="button" onclick={() => remove(item.id)}>Delete</button>
+                  <h3>{item.reference}</h3>
+                  {#if item.label}<p class="personal-bookmark-label">{item.label}</p>{/if}
+                  {#if item.note}<p class="personal-bookmark-note">{item.note}</p>{/if}
+                  <div class="personal-note-actions">
+                    <button type="button" onclick={() => edit(item)}>Edit bookmark</button>
+                    <button type="button" class="personal-delete-action" onclick={() => remove(item.id)}>Delete</button>
                   </div>
                 </div>
-              </li>
+              </article>
             {/each}
-          </ul>
-        {:else}
-          <div class="rounded-xl border border-dashed border-stone-300 p-8 text-center text-sm text-stone-500">{bookmarks.length ? 'No bookmarks match your search.' : 'No bookmarks yet. Save a passage to start your personal library.'}</div>
+          </div>
         {/if}
       </section>
-    </div>
+    </main>
   {/if}
+
+  <footer class="tool-page-footer"><span>Bible Study <i>·</i> Scripture bookmarks</span><span>Stored in this browser only</span></footer>
 </div>
-<style>
-
-/* Shared editorial navigation and page chrome */
-.page-header,.reader-header{display:flex;align-items:center;justify-content:space-between;gap:24px;border-bottom:1px solid #dfdbcf;padding:25px 0 28px;min-height:145px}
-.page-header>div,.header-title{text-align:center}
-.back-link{color:#526b55;text-decoration:none;font-size:11px;white-space:nowrap}
-.back-link:hover,.text-link:hover{color:#9a7548}
-.page-header h1,.reader-header h1,.notes-page h1,.library-page h1{font-family:var(--font-serif);font-size:clamp(34px,4.5vw,54px);font-weight:500;letter-spacing:-1.4px;color:#293b31;margin:8px 0 0}
-.eyebrow{font-size:9px;letter-spacing:1.7px;font-weight:750;color:#8c8d7e}
-.canon-label,.page-meta{font-size:10px;color:#7e8778;white-space:nowrap}
-.privacy-banner,.notice{display:flex;align-items:center;gap:11px;background:#e6e9df;border:1px solid #d5dccf;padding:13px 16px;color:#405443;font-size:11px;line-height:1.6;margin:23px 0}
-.privacy-banner strong{font-size:11px}
-.library-layout,.notes-layout{max-width:1220px;margin:30px auto 0;display:grid;grid-template-columns:minmax(250px,340px) minmax(0,1fr);gap:18px;align-items:start}
-.book-browser,.reader-panel,.editor-card,.notes-list,.editor-panel,.notes-panel{background:#f9f7f0;border:1px solid #dfdbcf;border-radius:0;box-shadow:0 8px 22px #263c3408}
-.book-browser{padding:22px;max-height:calc(100vh - 205px);overflow:auto}
-.reader-panel{min-height:590px;padding:clamp(25px,5vw,58px);background:linear-gradient(145deg,#faf8f1,#efeee5);position:relative;overflow:hidden}
-.reader-panel:before{content:"";position:absolute;top:0;right:0;width:34%;height:1px;background:#b28e5b}
-.reader-kicker{font-size:9px;font-weight:750;letter-spacing:1.7px;color:#8c8d7e}
-.reader-panel>h2{font-family:var(--font-serif);font-size:clamp(40px,5vw,64px);font-weight:500;letter-spacing:-1.7px;color:#2f4336;margin:13px 0}
-.book-intro{font-family:var(--font-serif);font-size:16px;line-height:1.7;color:#757b6e;max-width:530px;margin:0}
-.reader-divider{height:1px;background:#dfdbcf;margin:35px 0}
-.empty-reader{max-width:520px;padding:25px 0}
-.empty-icon{width:43px;height:43px;display:grid;place-items:center;background:#e5e9de;color:#74846e;border-radius:50%;font-size:21px;margin-bottom:22px}
-.empty-reader h3{font-family:var(--font-serif);font-size:29px;font-weight:500;margin:10px 0;color:#344638}
-.empty-reader p,.chapter-summary p{font-size:12px;line-height:1.85;color:#7e877b;max-width:490px}
-.reader-checks{display:grid;gap:12px;margin-top:26px;font-size:11px;color:#647263}
-.reader-checks>div{display:flex;align-items:center;gap:9px}
-.check-dot,.pending-dot{width:7px;height:7px;border-radius:50%;background:#71866d}.pending-dot{background:#bda477}
-.browser-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
-.browser-heading h2{font-family:var(--font-serif);font-size:27px;font-weight:500;margin:5px 0 0;color:#314337}
-.count{font-size:10px;color:#526b55;background:#e7eadf;padding:6px 9px;border-radius:1px}
-.search-label{display:block;font-size:10px;font-weight:750;color:#687568;margin-bottom:7px}
-.book-search{width:100%;border:1px solid #d8d8cb;border-radius:0;background:#fffdf8;padding:12px;font:inherit;font-size:12px;color:#29372d}
-.filters{display:flex;gap:5px;margin:13px 0 15px;flex-wrap:wrap}
-.filters button{border:1px solid #dedfd4;background:#f2f0e8;border-radius:0;padding:8px 10px;font-size:9px;color:#737d70}
-.filters button.chosen{background:#2c4539;border-color:#2c4539;color:white;font-weight:750}
-.book-list{display:grid;gap:2px}
-.book-option{display:flex;align-items:center;gap:11px;width:100%;text-align:left;border:0;border-radius:0;background:transparent;padding:10px 8px;color:#3d493f}
-.book-option:hover{background:#eceee5}.book-option.selected{background:#e3e8dc;color:#304b37;border-left:2px solid #b18c59}
-.book-order{font:italic 12px var(--font-serif);color:#ae9163;width:19px}
-.book-option-name{font-family:var(--font-serif);font-size:15px;flex:1}
-.book-testament{font-size:8px;color:#9a9d91;letter-spacing:.7px}
-.empty-result{font-size:12px;color:#858b80;padding:8px;line-height:1.8}
-.clear-search{display:block;border:0;background:transparent;color:#405b43;font-weight:750;padding:5px 0;font-size:11px}
-.library-footer,footer{max-width:1220px;border-top:1px solid #dfdbcf;margin:34px auto 0;padding:18px 0;display:flex;justify-content:space-between;gap:15px;font-size:10px;color:#758071}
-.library-footer span,footer span:last-child{color:#9a9e93;text-align:right}
-.notice{display:block;max-width:700px;margin:50px auto;padding:22px}
-.notice p{color:#707a6e}
-
-</style>
