@@ -1,6 +1,6 @@
 # 25. Romans 14/16 Versification Review
 
-- **Status:** Source-supported mapping proposal; pending human review and source-scheme unit staging.
+- **Status:** Source-supported mapping proposal with automated integrity validation; pending human review and source-scheme unit staging.
 - **Reviewed:** 18 November 2026
 - **Purpose:** Preserve a source-documented relocation between the WEBP and KJV Romans references without rewriting either edition's native verse addresses.
 - **Related:** [Source archive audit](23-source-package-listing-review.md), [USFM import pipeline](15-dual-bible-text-import-pipeline.md), [STEPBible TVTMS](https://github.com/STEPBible/STEPBible-Data).
@@ -68,3 +68,25 @@ Before approval:
 6. Add an integration test for parallel reading, passage links, search results and footnote navigation across the moved passage.
 
 The initial public canon remains the Protestant 66 books. This review does not expand the KJV launch scope to its additional Apocrypha/Deuterocanon books.
+
+## 25.6 Automated proposal integrity validation
+
+The proposal is checked by `tools/validate_versification_proposals.py` and its regression tests in `tests/versification_proposals/`. The Scripture source-audit workflow runs these checks on relevant pull requests and main-branch changes.
+
+The validator checks:
+- both source editions, archive checksum format, member paths and distinct source identities;
+- valid, unique and consecutively ordered source/target references;
+- equal source and target member counts for a moved-passage proposal;
+- the exact Romans 14:24–26 to 16:25–27 correspondence;
+- the WEBP Romans 16:25 footnote-only anchor remains separate from mapped text units;
+- primary source-note, separate anchor and target-structure evidence match the proposal references;
+- a pending proposal cannot be labelled approved or seeded as approved without a recorded human decision.
+
+Run it with:
+
+```sh
+python -m unittest discover -s tests/versification_proposals -v
+python tools/validate_versification_proposals.py data/versification/proposals
+```
+
+**Limit:** These checks validate the proposal structure and recorded evidence references. They do not independently compare or publish Bible wording, prove textual equivalence, approve a versification scheme, or replace human editorial review. The Romans mapping remains pending and must not be inserted as approved.
