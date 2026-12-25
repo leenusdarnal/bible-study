@@ -112,11 +112,13 @@ describe('reading progress domain', () => {
   });
 
   it('marks and resets a whole book without touching other books', () => {
-    const first = setBookProgress([], books[0], 'read', stamp);
-    expect(first).toHaveLength(2);
-    expect(first.every((record) => record.state === 'read')).toBe(true);
+    const john = setChapterProgress([], 'chapter-protestant-66-jhn-001', 'in_progress', stamp);
+    const first = setBookProgress(john, books[0], 'read', stamp);
+    expect(first).toHaveLength(3);
+    expect(first.filter((record) => record.chapterId.startsWith('chapter-protestant-66-gen')).every((record) => record.state === 'read')).toBe(true);
     const reset = setBookProgress(first, books[0], 'unread', '2026-12-25T08:10:00.000Z');
-    expect(reset).toHaveLength(0);
+    expect(reset).toHaveLength(1);
+    expect(reset[0].chapterId).toBe('chapter-protestant-66-jhn-001');
   });
 
   it('preserves the original start time when progress changes', () => {
