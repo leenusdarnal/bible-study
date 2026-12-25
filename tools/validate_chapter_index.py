@@ -51,6 +51,7 @@ def validate(path: Path = DEFAULT_PATH) -> list[str]:
     seen_book_chapters: set[tuple[str, int]] = set()
     old_books = new_books = old_chapters = new_chapters = 0
     chapter_counts: dict[str, int] = {}
+    books_by_code: dict[str, dict[str, object]] = {}
 
     for position, book in enumerate(books, start=1):
         code = book.get("usfm_code")
@@ -71,6 +72,7 @@ def validate(path: Path = DEFAULT_PATH) -> list[str]:
             errors.append(f"{code}: chapter_count must be a positive integer")
             continue
         chapter_counts[code] = count
+        books_by_code[code] = book
         if testament == "old":
             old_books += 1
             old_chapters += count
@@ -78,6 +80,14 @@ def validate(path: Path = DEFAULT_PATH) -> list[str]:
             new_books += 1
             new_chapters += count
 
+    expected_chapter_order: list[tuple[str, int]] = []
+    for book in books:
+        code = book.get('usfm_code')
+        count = book.get('chapter_count')
+        if isinstance(code, str) and isinstance(count, int) and not isinstance(count, bool):
+            expected_chapter_order.extend((code, order) for order in range(1, count + 1))
+
+    actual_chapter_order: list[tuple[str, int]] = []
     for chapter in chapters:
         chapter_id = chapter.get("id")
         code = chapter.get("work_usfm_code")
@@ -98,10 +108,17 @@ def validate(path: Path = DEFAULT_PATH) -> list[str]:
             continue
         if label != str(order):
             errors.append(f"{chapter_id}: chapter label must match numeric order")
+        book = books_by_code[code]
+        if chapter.get("book_name") != book.get("name") or chapter.get("testament") != book.get("testament"):
+            errors.append(f"{chapter_id}: chapter book metadata does not match its canonical book")
+        actual_chapter_order.append((code, order))
         key = (code, order)
         if key in seen_book_chapters:
             errors.append(f"{chapter_id}: duplicate book/chapter pair")
         seen_book_chapters.add(key)
+
+    if actual_chapter_order != expected_chapter_order:
+        errors.append('chapter rows must follow canonical book order and ascending chapter order')
 
     for code, count in chapter_counts.items():
         actual = {order for book_code, order in seen_book_chapters if book_code == code}
