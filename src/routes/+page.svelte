@@ -31,6 +31,7 @@
       <a class="nav-item" href="/bible"><span class="nav-symbol" aria-hidden="true">▤</span> Bible library</a>
       <a class="nav-item" href="/notes"><span class="nav-symbol" aria-hidden="true">✎</span> Study notes</a>
       <a class="nav-item" href="/bookmarks"><span class="nav-symbol" aria-hidden="true">☆</span> Bookmarks</a>
+      <a class="nav-item" href="/library"><span class="nav-symbol" aria-hidden="true">▣</span> My library</a>
     </nav>
     <div class="sidebar-bottom">
       <div class="sidebar-note">
