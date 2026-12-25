@@ -70,7 +70,7 @@ Reports deliberately omit the Bible verse wording. Exact verse addresses are ref
 
 - The tool does not copy Bible wording into its metadata reports.
 - It does not publish archives or extracted text.
-- It does not verify the detached package signature files included in the ZIP; this must be a separately documented integrity check if eBible.org provides the verification procedure.
+- The source workflow separately verifies `signature.txt.asc` using GnuPG, the official eBible.org public key and the pinned World English Bible editors fingerprint. It then checks every signed SHA-256 entry against the exact ZIP member bytes and requires every `.usfm` member to be covered.
 - The Python ZIP inventory tool performs a structural scan for primary `\\id`, `\\c` and `\\v` lines plus marker-frequency inventory. The separate USFMTC semantic audit described in section 24.8 parses and round-trips the source members.
 - It does not detect a USFM version if no `\\usfm` declaration is present.
 - It does not establish that two verse labels contain equivalent wording or approve a mapping.
@@ -84,8 +84,10 @@ The workflow:
 2. sets up Python 3.12;
 3. runs the source-audit unit tests;
 4. downloads and structurally audits both official archives;
-5. runs the USFMTC semantic parse and canonical XML round-trip audit over every USFM member;
-6. uploads metadata-only structural and semantic reports.
+5. verifies each archive's GnuPG signature and signed SHA-256 member manifest using the official eBible.org key, pinned to fingerprint `54D714D76956DA6673DC1EEA5F62009D93505F26`;
+6. checks every USFM member is covered by the signed manifest and that each signed digest matches the exact ZIP member;
+7. runs the USFMTC semantic parse and canonical XML round-trip audit over every USFM member;
+8. uploads metadata-only structural, signature and semantic reports.
 
 The official binary archives are held only in the GitHub runner's temporary cache for the duration of the job; they are not committed to the repository or uploaded as workflow artifacts. The report artifact is temporary and subject to GitHub retention limits. Archive hashes and key results are preserved in document 23.
 
@@ -156,3 +158,23 @@ The semantic audit report now aggregates USX element counts and USX `style` attr
 The inventory is metadata only: it contains marker/style identifiers and counts, not Scripture wording. It is a discovery input for the versioned marker registry, not a claim that every marker's semantics have already been reviewed. The report schema is version 2.
 
 The summary helper has a regression test confirming that element/style counts are retained while verse and note wording is excluded from the summary output.
+
+
+## 24.11 Cryptographic archive signature verification
+
+The official eBible.org archive downloads include `signature.txt.asc`, containing SHA-256 checksums and a GnuPG signature. The source workflow now runs `tools/verify_ebible_archive_signature.py` on both downloaded ZIPs before semantic parsing.
+
+The verifier:
+- downloads the public key from the official `https://ebible.org/key.asc` HTTPS endpoint (never trusting the copy bundled inside the ZIP as its trust root);
+- checks that the downloaded key contains the World English Bible editors fingerprint `54D714D76956DA6673DC1EEA5F62009D93505F26`;
+- imports that key into a temporary, job-local GnuPG home and verifies the archive's signed checksum manifest;
+- checks every signed file digest against the exact member bytes in the ZIP and requires all USFM source members to appear in the signed manifest;
+- emits a metadata-only JSON result with archive/signature/key/manifest hashes, signer fingerprint and member counts.
+
+The public fingerprint is independently published on [mljohnson.org/gpg.htm](https://mljohnson.org/gpg.htm). eBible.org documents that the ZIP signature file contains SHA-256 member checksums and a GPG signature, and names `ebible.org/key.asc` as an official verification-key source in its [FAQ](https://ebible.org/faq.php). The original archives and signature files remain in the ephemeral runner only; the artifact contains only the verification report.
+
+Run synthetic verifier tests with:
+
+```bash
+python -m unittest discover -s tests/source_audit -v
+```
