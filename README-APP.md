@@ -18,7 +18,7 @@ Follow [the free-only, single-production decision](docs/36-free-only-single-prod
 - Use only services that are free for the required usage and do not require payment-card details.
 - Exactly one remote production environment; no staging or preview environment.
 - Reuse the existing D1 database and ID. Its legacy name, `bible-study-staging`, does not mean a staging environment should be created.
-- R2, paid add-ons, paid plans and card-required trials are excluded.
+- GitHub is the canonical storage for public-safe project files, documentation, schemas, metadata, small static assets and synthetic fixtures.\n- The repository is public: never commit secrets, private user data, original Bible archives or translation text without explicit public redistribution clearance.\n- User-specific notes, highlights and preferences remain browser-local for now.\n- R2, paid add-ons, paid plans and card-required trials are excluded.
 - Local development and CI are allowed; CI uses synthetic fixtures and local databases.
 - Production deployment requires explicit owner approval.
 
