@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { readPrefilledReference } from '$lib/reference-prefill';
   import {
     BOOKMARKS_STORAGE_KEY, createBookmark, deleteBookmark, parseBookmarks,
     serializeBookmarks, updateBookmark, type ScriptureBookmark
@@ -18,6 +19,7 @@
   onMount(() => {
     try { bookmarks = parseBookmarks(localStorage.getItem(BOOKMARKS_STORAGE_KEY)); }
     catch { storageAvailable = false; }
+    reference = readPrefilledReference(window.location.search);
     ready = true;
   });
 
