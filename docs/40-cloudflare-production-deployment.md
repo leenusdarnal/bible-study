@@ -24,7 +24,7 @@ Cloudflare's Workers product page advertises free signup without a credit card. 
 
 Cloudflare's D1 pricing page states that the Workers Free plan includes D1 at no charge within these limits. Daily free allowances reset at 00:00 UTC. Exceeding a free limit must be treated as a service-capacity blocker: do not upgrade, subscribe, enable a paid feature or add a payment method to recover service.
 
-**Usage forecast limitation:** The Worker has not been deployed, so this project has no production request or D1 row-usage telemetry. Do not claim that a future audience or workload is guaranteed to fit the free limits. Start with a low-traffic pilot only after approval, monitor usage, and pause or reduce usage before any paid-tier prompt.
+**Usage forecast limitation:** The Worker is deployed, but no sustained pilot usage baseline has been recorded in this implementation batch. Do not claim that a future audience or workload is guaranteed to fit the free limits. Monitor production requests/CPU and D1 row usage, and pause or reduce usage before any paid-tier prompt.
 
 Official references:
 - [Cloudflare Workers product page — free start without a credit card](https://www.cloudflare.com/products/workers/)
