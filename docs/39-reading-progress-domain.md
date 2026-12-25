@@ -26,7 +26,8 @@ The module receives a chapter catalogue as input. It does not import or assume t
 
 - Chapter IDs must follow the deterministic identity convention.
 - Duplicate book codes, chapter IDs and progress rows are rejected.
-- Progress must belong to the active tracker scope.
+- Stored historical progress may remain outside the current selected-book scope; it is retained but excluded from current calculations.
+- New chapter and book mutations are checked against the active tracker scope.
 - Read records require a completion timestamp; in-progress records must not have one.
 - Totals and percentages are derived, never accepted from client-supplied counters.
 
