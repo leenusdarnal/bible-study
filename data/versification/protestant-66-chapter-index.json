@@ -1,0 +1,491 @@
+{
+  "schema_version": 1,
+  "scheme": {
+    "id": "scheme-protestant-66-standard",
+    "code": "protestant-66-standard",
+    "name": "Standard Protestant 66-book chapter index",
+    "status": "proposed_not_verified",
+    "description": "Metadata-only chapter identity proposal. Not an approved versification scheme and not yet eligible for database seeding or progress tracking.",
+    "canon_code": "protestant-66"
+  },
+  "provenance": {
+    "type": "chapter-count-metadata-only",
+    "primary_source": "https://github.com/renniemaharaj/kjv-bible",
+    "primary_source_commit_or_snapshot": "README audit dated 2026-07-30",
+    "corroborating_source": "https://www.versenotes.org/a-list-of-books-in-the-bible-by-number-of-chapters/",
+    "note": "Only book names, canonical order and chapter counts are represented. No Bible verse wording or source archive content is included. The primary source reports 66 books and 1,189 chapters, with per-book counts. Counts must be reviewed against the project's chosen USFM/versification profile before promotion to verified.",
+    "retrieved_at": "2026-12-25"
+  },
+  "expected_totals": {
+    "books": 66,
+    "old_testament_books": 39,
+    "new_testament_books": 27,
+    "chapters": 1189,
+    "old_testament_chapters": 929,
+    "new_testament_chapters": 260
+  },
+  "books": [
+    {
+      "position": 1,
+      "usfm_code": "GEN",
+      "name": "Genesis",
+      "testament": "old",
+      "chapter_count": 50
+    },
+    {
+      "position": 2,
+      "usfm_code": "EXO",
+      "name": "Exodus",
+      "testament": "old",
+      "chapter_count": 40
+    },
+    {
+      "position": 3,
+      "usfm_code": "LEV",
+      "name": "Leviticus",
+      "testament": "old",
+      "chapter_count": 27
+    },
+    {
+      "position": 4,
+      "usfm_code": "NUM",
+      "name": "Numbers",
+      "testament": "old",
+      "chapter_count": 36
+    },
+    {
+      "position": 5,
+      "usfm_code": "DEU",
+      "name": "Deuteronomy",
+      "testament": "old",
+      "chapter_count": 34
+    },
+    {
+      "position": 6,
+      "usfm_code": "JOS",
+      "name": "Joshua",
+      "testament": "old",
+      "chapter_count": 24
+    },
+    {
+      "position": 7,
+      "usfm_code": "JDG",
+      "name": "Judges",
+      "testament": "old",
+      "chapter_count": 21
+    },
+    {
+      "position": 8,
+      "usfm_code": "RUT",
+      "name": "Ruth",
+      "testament": "old",
+      "chapter_count": 4
+    },
+    {
+      "position": 9,
+      "usfm_code": "1SA",
+      "name": "1 Samuel",
+      "testament": "old",
+      "chapter_count": 31
+    },
+    {
+      "position": 10,
+      "usfm_code": "2SA",
+      "name": "2 Samuel",
+      "testament": "old",
+      "chapter_count": 24
+    },
+    {
+      "position": 11,
+      "usfm_code": "1KI",
+      "name": "1 Kings",
+      "testament": "old",
+      "chapter_count": 22
+    },
+    {
+      "position": 12,
+      "usfm_code": "2KI",
+      "name": "2 Kings",
+      "testament": "old",
+      "chapter_count": 25
+    },
+    {
+      "position": 13,
+      "usfm_code": "1CH",
+      "name": "1 Chronicles",
+      "testament": "old",
+      "chapter_count": 29
+    },
+    {
+      "position": 14,
+      "usfm_code": "2CH",
+      "name": "2 Chronicles",
+      "testament": "old",
+      "chapter_count": 36
+    },
+    {
+      "position": 15,
+      "usfm_code": "EZR",
+      "name": "Ezra",
+      "testament": "old",
+      "chapter_count": 10
+    },
+    {
+      "position": 16,
+      "usfm_code": "NEH",
+      "name": "Nehemiah",
+      "testament": "old",
+      "chapter_count": 13
+    },
+    {
+      "position": 17,
+      "usfm_code": "EST",
+      "name": "Esther",
+      "testament": "old",
+      "chapter_count": 10
+    },
+    {
+      "position": 18,
+      "usfm_code": "JOB",
+      "name": "Job",
+      "testament": "old",
+      "chapter_count": 42
+    },
+    {
+      "position": 19,
+      "usfm_code": "PSA",
+      "name": "Psalms",
+      "testament": "old",
+      "chapter_count": 150
+    },
+    {
+      "position": 20,
+      "usfm_code": "PRO",
+      "name": "Proverbs",
+      "testament": "old",
+      "chapter_count": 31
+    },
+    {
+      "position": 21,
+      "usfm_code": "ECC",
+      "name": "Ecclesiastes",
+      "testament": "old",
+      "chapter_count": 12
+    },
+    {
+      "position": 22,
+      "usfm_code": "SNG",
+      "name": "Song of Solomon",
+      "testament": "old",
+      "chapter_count": 8
+    },
+    {
+      "position": 23,
+      "usfm_code": "ISA",
+      "name": "Isaiah",
+      "testament": "old",
+      "chapter_count": 66
+    },
+    {
+      "position": 24,
+      "usfm_code": "JER",
+      "name": "Jeremiah",
+      "testament": "old",
+      "chapter_count": 52
+    },
+    {
+      "position": 25,
+      "usfm_code": "LAM",
+      "name": "Lamentations",
+      "testament": "old",
+      "chapter_count": 5
+    },
+    {
+      "position": 26,
+      "usfm_code": "EZK",
+      "name": "Ezekiel",
+      "testament": "old",
+      "chapter_count": 48
+    },
+    {
+      "position": 27,
+      "usfm_code": "DAN",
+      "name": "Daniel",
+      "testament": "old",
+      "chapter_count": 12
+    },
+    {
+      "position": 28,
+      "usfm_code": "HOS",
+      "name": "Hosea",
+      "testament": "old",
+      "chapter_count": 14
+    },
+    {
+      "position": 29,
+      "usfm_code": "JOL",
+      "name": "Joel",
+      "testament": "old",
+      "chapter_count": 3
+    },
+    {
+      "position": 30,
+      "usfm_code": "AMO",
+      "name": "Amos",
+      "testament": "old",
+      "chapter_count": 9
+    },
+    {
+      "position": 31,
+      "usfm_code": "OBA",
+      "name": "Obadiah",
+      "testament": "old",
+      "chapter_count": 1
+    },
+    {
+      "position": 32,
+      "usfm_code": "JON",
+      "name": "Jonah",
+      "testament": "old",
+      "chapter_count": 4
+    },
+    {
+      "position": 33,
+      "usfm_code": "MIC",
+      "name": "Micah",
+      "testament": "old",
+      "chapter_count": 7
+    },
+    {
+      "position": 34,
+      "usfm_code": "NAM",
+      "name": "Nahum",
+      "testament": "old",
+      "chapter_count": 3
+    },
+    {
+      "position": 35,
+      "usfm_code": "HAB",
+      "name": "Habakkuk",
+      "testament": "old",
+      "chapter_count": 3
+    },
+    {
+      "position": 36,
+      "usfm_code": "ZEP",
+      "name": "Zephaniah",
+      "testament": "old",
+      "chapter_count": 3
+    },
+    {
+      "position": 37,
+      "usfm_code": "HAG",
+      "name": "Haggai",
+      "testament": "old",
+      "chapter_count": 2
+    },
+    {
+      "position": 38,
+      "usfm_code": "ZEC",
+      "name": "Zechariah",
+      "testament": "old",
+      "chapter_count": 14
+    },
+    {
+      "position": 39,
+      "usfm_code": "MAL",
+      "name": "Malachi",
+      "testament": "old",
+      "chapter_count": 4
+    },
+    {
+      "position": 40,
+      "usfm_code": "MAT",
+      "name": "Matthew",
+      "testament": "new",
+      "chapter_count": 28
+    },
+    {
+      "position": 41,
+      "usfm_code": "MRK",
+      "name": "Mark",
+      "testament": "new",
+      "chapter_count": 16
+    },
+    {
+      "position": 42,
+      "usfm_code": "LUK",
+      "name": "Luke",
+      "testament": "new",
+      "chapter_count": 24
+    },
+    {
+      "position": 43,
+      "usfm_code": "JHN",
+      "name": "John",
+      "testament": "new",
+      "chapter_count": 21
+    },
+    {
+      "position": 44,
+      "usfm_code": "ACT",
+      "name": "Acts",
+      "testament": "new",
+      "chapter_count": 28
+    },
+    {
+      "position": 45,
+      "usfm_code": "ROM",
+      "name": "Romans",
+      "testament": "new",
+      "chapter_count": 16
+    },
+    {
+      "position": 46,
+      "usfm_code": "1CO",
+      "name": "1 Corinthians",
+      "testament": "new",
+      "chapter_count": 16
+    },
+    {
+      "position": 47,
+      "usfm_code": "2CO",
+      "name": "2 Corinthians",
+      "testament": "new",
+      "chapter_count": 13
+    },
+    {
+      "position": 48,
+      "usfm_code": "GAL",
+      "name": "Galatians",
+      "testament": "new",
+      "chapter_count": 6
+    },
+    {
+      "position": 49,
+      "usfm_code": "EPH",
+      "name": "Ephesians",
+      "testament": "new",
+      "chapter_count": 6
+    },
+    {
+      "position": 50,
+      "usfm_code": "PHP",
+      "name": "Philippians",
+      "testament": "new",
+      "chapter_count": 4
+    },
+    {
+      "position": 51,
+      "usfm_code": "COL",
+      "name": "Colossians",
+      "testament": "new",
+      "chapter_count": 4
+    },
+    {
+      "position": 52,
+      "usfm_code": "1TH",
+      "name": "1 Thessalonians",
+      "testament": "new",
+      "chapter_count": 5
+    },
+    {
+      "position": 53,
+      "usfm_code": "2TH",
+      "name": "2 Thessalonians",
+      "testament": "new",
+      "chapter_count": 3
+    },
+    {
+      "position": 54,
+      "usfm_code": "1TI",
+      "name": "1 Timothy",
+      "testament": "new",
+      "chapter_count": 6
+    },
+    {
+      "position": 55,
+      "usfm_code": "2TI",
+      "name": "2 Timothy",
+      "testament": "new",
+      "chapter_count": 4
+    },
+    {
+      "position": 56,
+      "usfm_code": "TIT",
+      "name": "Titus",
+      "testament": "new",
+      "chapter_count": 3
+    },
+    {
+      "position": 57,
+      "usfm_code": "PHM",
+      "name": "Philemon",
+      "testament": "new",
+      "chapter_count": 1
+    },
+    {
+      "position": 58,
+      "usfm_code": "HEB",
+      "name": "Hebrews",
+      "testament": "new",
+      "chapter_count": 13
+    },
+    {
+      "position": 59,
+      "usfm_code": "JAS",
+      "name": "James",
+      "testament": "new",
+      "chapter_count": 5
+    },
+    {
+      "position": 60,
+      "usfm_code": "1PE",
+      "name": "1 Peter",
+      "testament": "new",
+      "chapter_count": 5
+    },
+    {
+      "position": 61,
+      "usfm_code": "2PE",
+      "name": "2 Peter",
+      "testament": "new",
+      "chapter_count": 3
+    },
+    {
+      "position": 62,
+      "usfm_code": "1JN",
+      "name": "1 John",
+      "testament": "new",
+      "chapter_count": 5
+    },
+    {
+      "position": 63,
+      "usfm_code": "2JN",
+      "name": "2 John",
+      "testament": "new",
+      "chapter_count": 1
+    },
+    {
+      "position": 64,
+      "usfm_code": "3JN",
+      "name": "3 John",
+      "testament": "new",
+      "chapter_count": 1
+    },
+    {
+      "position": 65,
+      "usfm_code": "JUD",
+      "name": "Jude",
+      "testament": "new",
+      "chapter_count": 1
+    },
+    {
+      "position": 66,
+      "usfm_code": "REV",
+      "name": "Revelation",
+      "testament": "new",
+      "chapter_count": 22
+    }
+  ]
+}
