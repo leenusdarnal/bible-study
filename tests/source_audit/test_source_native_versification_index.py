@@ -56,6 +56,11 @@ def make_inputs():
                 "source_sha256": digest,
                 "status": "passed",
             })
+        members.append({
+            "name": "LICENSE.txt",
+            "sha256_uncompressed": "c" * 64,
+            "book_ids": [],
+        })
         sources.append({
             "source_id": source_id,
             "status": "core_66_present",
@@ -63,6 +68,7 @@ def make_inputs():
             "archive": {
                 "sha256": digests[source_id],
                 "zip_crc_test": "passed",
+                "member_count": 3,
                 "usfm_member_count": 2,
             },
             "member_inventory": members,
@@ -144,6 +150,19 @@ class SourceNativeVersificationIndexTests(unittest.TestCase):
         manifest["sources"][1]["verse_address_inventory"].append({
             "book_id": "GEN", "chapter_label": "2", "verse_label": "1",
         })
+        with self.assertRaises(VersificationIndexError):
+            build_source_native_index(manifest, semantic, chapter_index)
+
+    def test_reconciles_all_zip_members_separately_from_usfm_members(self):
+        manifest, semantic, chapter_index = make_inputs()
+        report = build_source_native_index(manifest, semantic, chapter_index)
+        self.assertEqual(report["totals"]["WEBP"]["verse_address_count"], 3)
+        self.assertEqual(manifest["sources"][0]["archive"]["member_count"], 3)
+        self.assertEqual(manifest["sources"][0]["archive"]["usfm_member_count"], 2)
+
+    def test_rejects_incomplete_full_archive_member_inventory(self):
+        manifest, semantic, chapter_index = make_inputs()
+        manifest["sources"][0]["member_inventory"].pop()
         with self.assertRaises(VersificationIndexError):
             build_source_native_index(manifest, semantic, chapter_index)
 
