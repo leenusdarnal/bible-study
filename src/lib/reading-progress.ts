@@ -95,17 +95,21 @@ function validateCatalog(books: readonly BookChapterIndex[]): Map<string, Chapte
       throw new Error('Book codes must be present and unique.');
     }
     bookCodes.add(book.usfmCode);
+    const chapterOrders = new Set<number>();
     for (const chapter of book.chapters) {
       if (
         !chapter.id ||
         chapter.workUsfmCode !== book.usfmCode ||
         !Number.isInteger(chapter.chapterOrder) ||
         chapter.chapterOrder < 1 ||
-        chapter.id !== `chapter-protestant-66-${book.usfmCode.toLowerCase()}-${String(chapter.chapterOrder).padStart(3, '0')}` ||
+        chapterOrders.has(chapter.chapterOrder) ||
+        chapter.bookName !== book.name ||
+        chapter.chapterLabel !== String(chapter.chapterOrder) ||
         chapters.has(chapter.id)
       ) {
         throw new Error(`Invalid or duplicate chapter identity in ${book.usfmCode}.`);
       }
+      chapterOrders.add(chapter.chapterOrder);
       chapters.set(chapter.id, chapter);
     }
   }
@@ -117,6 +121,7 @@ export function validateTrackerProgress(
   books: readonly BookChapterIndex[],
   progress: readonly ChapterProgressRecord[]
 ): void {
+  validateCatalog(books);
   const scopedBooks = getScopedBooks(config, books);
   const scopedChapters = validateCatalog(scopedBooks);
   const seen = new Set<string>();
@@ -162,7 +167,7 @@ export function setChapterProgress(
     updatedAt: now,
     completedAt: state === 'read' ? now : null
   };
-  return [record, ...remaining].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  return [record, ...remaining].sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt));
 }
 
 export function setBookProgress(
@@ -184,7 +189,7 @@ export function setBookProgress(
     updatedAt: now,
     completedAt: state === 'read' ? now : null
   } satisfies ChapterProgressRecord));
-  return [...updated, ...remaining].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  return [...updated, ...remaining].sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt));
 }
 
 export function deriveTrackerProgress(
@@ -228,7 +233,7 @@ export function deriveTrackerProgress(
   const inProgressChapters = bookSummaries.reduce((sum, book) => sum + book.inProgressChapters, 0);
   const unreadChapters = totalChapters - readChapters - inProgressChapters;
   const latest = [...scopedProgress].sort((a, b) =>
-    b.updatedAt.localeCompare(a.updatedAt) || a.chapterId.localeCompare(b.chapterId)
+    Date.parse(b.updatedAt) - Date.parse(a.updatedAt) || a.chapterId.localeCompare(b.chapterId)
   )[0];
   const chapterLookup = new Map(scopedBooks.flatMap((book) => book.chapters.map((chapter) => [chapter.id, chapter] as const)));
   const firstUnread = scopedBooks.flatMap((book) => book.chapters)
