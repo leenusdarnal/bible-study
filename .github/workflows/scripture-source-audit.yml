@@ -81,6 +81,8 @@ jobs:
         run: |
           python -m unittest discover -s tests/versification_proposals -v
           python tools/validate_versification_proposals.py data/versification/proposals
+      - name: Smoke-test Romans source audit CLI imports
+        run: python tools/validate_romans_source_mapping.py --help > /dev/null
 
       - name: Test USFM marker registry and validate mappings
         run: |
