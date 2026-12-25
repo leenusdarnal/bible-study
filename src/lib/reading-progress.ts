@@ -60,7 +60,7 @@ export type TrackerProgressSummary = {
 };
 
 function isValidTimestamp(value: string): boolean {
-  return value.length > 0 && Number.isFinite(Date.parse(value));
+  return typeof value === 'string' && value.length > 0 && Number.isFinite(Date.parse(value));
 }
 
 function getScopedBooks(
@@ -111,6 +111,10 @@ function validateCatalog(books: readonly BookChapterIndex[]): Map<string, Chapte
       }
       chapterOrders.add(chapter.chapterOrder);
       chapters.set(chapter.id, chapter);
+    }
+    const ordered = [...chapterOrders].sort((a, b) => a - b);
+    if (ordered.some((order, index) => order !== index + 1)) {
+      throw new Error(`Chapter order must be continuous from 1 in ${book.usfmCode}.`);
     }
   }
   return chapters;
