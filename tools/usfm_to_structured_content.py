@@ -522,7 +522,8 @@ class USXConverter:
         registry_reviewed = (
             registry_coverage.get("status") == "complete"
             and registry_coverage.get("review_status") == "reviewed"
-            and all(x.get("review_status") == "reviewed" for x in self.registry["markers"])
+            and not self.pending_mappings
+            and not self.unresolved_markers
         )
         readiness = (
             "ready_for_editorial_validation"
