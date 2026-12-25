@@ -21,10 +21,10 @@ No deployment, subscription activation, paid add-on, card entry or production re
 | Production runtime | Cloudflare Workers Free only, provided the account can use it without adding payment details and usage remains within free limits |
 | Production database | Reuse the existing D1 database and its existing ID as the only remote database; do not create another database |
 | ORM/schema | Drizzle and checked-in, versioned SQL migrations |
-| Static assets | Bundle/serve through the existing Worker assets configuration and repository build output |
+| Project file storage | Use the existing GitHub repository as the canonical, version-controlled store for public-safe source files, documentation, schemas, metadata, static assets and synthetic fixtures; keep large binaries out of Git where possible |
 | User-local preferences/offline data | Browser storage where appropriate; clearly identify data as device-local and provide export where practical |
 | CI | GitHub Actions with local SQLite/D1-compatible tests and synthetic fixtures |
-| File uploads/object storage | Not in the initial scope; no R2 or paid storage substitute |
+| User-specific study data | Browser-local storage for now; no server-side personal-data storage until separately designed and approved |\n| File uploads/object storage | No external object storage for now; GitHub repository storage only for suitable, public-safe project files |
 | Background jobs/cache/realtime | Defer until a concrete requirement exists and a no-card free option is verified |
 
 The existing D1 resource has the legacy Cloudflare name `bible-study-staging`. Its name does not create a second environment. It is the only existing remote D1 resource and is to be treated as the sole production database going forward. Do not rename, delete, recreate or migrate it merely to change its display name. Keep the actual database name and ID in Wrangler configuration until a separately approved, safe rename/migration path is verified.
@@ -36,7 +36,7 @@ The existing D1 resource has the legacy Cloudflare name `bible-study-staging`. I
 - Any provider workflow that asks for a payment card, even if it advertises a free trial or free allowance.
 - Remote staging, preview or development environments.
 - Extra D1 databases, buckets, Workers or duplicate production resources without a separately approved need.
-- Uploading real Bible source archives or translation text to public repositories, public buckets or CI artifacts.
+- Committing private user data, credentials, tokens, personal information or other secrets to GitHub.\n- Committing original Bible source archives, parsed source archives or translation text to this public repository unless the exact edition and redistribution rights have been explicitly cleared for public distribution.\n- Treating GitHub as a private file store: this repository is public, and every committed file must be assumed publicly accessible.
 - Real Scripture import or publication while translation rights, source verification, marker review and versification approval remain unresolved.
 
 ## Scripture data handling without object storage
@@ -73,7 +73,7 @@ If any part is unclear or requires a payment method, stop and do not proceed.
 ## Implementation consequences
 
 1. Keep the current single D1 binding and database ID; do not create a new database.
-2. Remove R2 as an implementation dependency from the near-term roadmap. Preserve the import pipeline's private-storage gate so real imports remain blocked.
+2. Use GitHub as the canonical store for public-safe project files; keep R2 and other object storage out of the near-term roadmap. Preserve the import pipeline's storage and rights gates so real imports remain blocked.
 3. Keep the Worker deployment workflow manual and approval-gated; do not deploy automatically on pushes.
 4. Continue building and validating the reader/catalogue, accessible UI, local study features and synthetic import tooling.
 5. Track free-tier quota verification as a release prerequisite, not as permission to activate paid services.
@@ -81,7 +81,7 @@ If any part is unclear or requires a payment method, stop and do not proceed.
 ## Acceptance criteria
 
 - No repository workflow creates a remote staging environment or a second D1 database.
-- No required feature depends on R2, a paid service or payment-card activation.
+- GitHub is the canonical version-controlled store for public-safe project files; no required feature depends on R2, paid storage or payment-card activation.\n- No secrets, private user data or uncleared Scripture text are committed to the public repository.
 - CI uses synthetic content and does not publish real Scripture text or import artefacts.
 - The existing D1 ID/name remains unchanged unless separately approved.
 - No production deployment occurs without explicit approval.
