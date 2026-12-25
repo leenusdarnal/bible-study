@@ -8,12 +8,21 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_PATH = ROOT / "data" / "versification" / "protestant-66-chapter-index.json"
-EXPECTED_BOOKS = 66
+EXPECTED_CODES = [
+    "GEN", "EXO", "LEV", "NUM", "DEU", "JOS", "JDG", "RUT", "1SA", "2SA",
+    "1KI", "2KI", "1CH", "2CH", "EZR", "NEH", "EST", "JOB", "PSA", "PRO",
+    "ECC", "SNG", "ISA", "JER", "LAM", "EZK", "DAN", "HOS", "JOL", "AMO",
+    "OBA", "JON", "MIC", "NAM", "HAB", "ZEP", "HAG", "ZEC", "MAL", "MAT",
+    "MRK", "LUK", "JHN", "ACT", "ROM", "1CO", "2CO", "GAL", "EPH", "PHP",
+    "COL", "1TH", "2TH", "1TI", "2TI", "TIT", "PHM", "HEB", "JAS", "1PE",
+    "2PE", "1JN", "2JN", "3JN", "JUD", "REV",
+]
 EXPECTED_CHAPTERS = 1189
-EXPECTED_OLD_BOOKS = 39
-EXPECTED_NEW_BOOKS = 27
-EXPECTED_OLD_CHAPTERS = 929
-EXPECTED_NEW_CHAPTERS = 260
+
+
+def chapter_id(usfm_code: str, chapter_order: int) -> str:
+    """Return the stable ID for a chapter in this proposed scheme."""
+    return f"chapter-protestant-66-{usfm_code.lower()}-{chapter_order:03d}"
 
 
 def validate(path: Path = DEFAULT_PATH) -> list[str]:
@@ -37,23 +46,18 @@ def validate(path: Path = DEFAULT_PATH) -> list[str]:
         errors.append("primary source and snapshot are required")
 
     books = data.get("books")
-    chapters = data.get("chapters")
-    if not isinstance(books, list) or not isinstance(chapters, list):
-        return errors + ["books and chapters must be arrays"]
-
-    if len(books) != EXPECTED_BOOKS:
-        errors.append(f"expected {EXPECTED_BOOKS} books, found {len(books)}")
-    if len(chapters) != EXPECTED_CHAPTERS:
-        errors.append(f"expected {EXPECTED_CHAPTERS} chapters, found {len(chapters)}")
+    if not isinstance(books, list):
+        return errors + ["books must be an array"]
+    if len(books) != len(EXPECTED_CODES):
+        errors.append(f"expected {len(EXPECTED_CODES)} books, found {len(books)}")
 
     seen_codes: set[str] = set()
-    seen_ids: set[str] = set()
-    seen_book_chapters: set[tuple[str, int]] = set()
-    old_books = new_books = old_chapters = new_chapters = 0
-    chapter_counts: dict[str, int] = {}
-    books_by_code: dict[str, dict[str, object]] = {}
-
+    old_books = new_books = old_chapters = new_chapters = total_chapters = 0
+    generated_ids: set[str] = set()
     for position, book in enumerate(books, start=1):
+        if not isinstance(book, dict):
+            errors.append(f"book at position {position} must be an object")
+            continue
         code = book.get("usfm_code")
         name = book.get("name")
         testament = book.get("testament")
@@ -64,74 +68,41 @@ def validate(path: Path = DEFAULT_PATH) -> list[str]:
             errors.append(f"invalid or duplicate USFM code at book position {position}")
             continue
         seen_codes.add(code)
+        if position <= 66 and code != EXPECTED_CODES[position - 1]:
+            errors.append(f"book {position} must use USFM code {EXPECTED_CODES[position - 1]}")
         if not isinstance(name, str) or not name.strip():
             errors.append(f"{code}: missing display name")
-        if testament not in ("old", "new"):
-            errors.append(f"{code}: invalid testament")
+        expected_testament = "old" if position <= 39 else "new"
+        if testament != expected_testament:
+            errors.append(f"{code}: expected {expected_testament} testament")
         if not isinstance(count, int) or isinstance(count, bool) or count < 1:
             errors.append(f"{code}: chapter_count must be a positive integer")
             continue
-        chapter_counts[code] = count
-        books_by_code[code] = book
+        total_chapters += count
         if testament == "old":
             old_books += 1
             old_chapters += count
         elif testament == "new":
             new_books += 1
             new_chapters += count
+        for order in range(1, count + 1):
+            identity = chapter_id(code, order)
+            if identity in generated_ids:
+                errors.append(f"duplicate generated chapter identity: {identity}")
+            generated_ids.add(identity)
 
-    expected_chapter_order: list[tuple[str, int]] = []
-    for book in books:
-        code = book.get('usfm_code')
-        count = book.get('chapter_count')
-        if isinstance(code, str) and isinstance(count, int) and not isinstance(count, bool):
-            expected_chapter_order.extend((code, order) for order in range(1, count + 1))
-
-    actual_chapter_order: list[tuple[str, int]] = []
-    for chapter in chapters:
-        chapter_id = chapter.get("id")
-        code = chapter.get("work_usfm_code")
-        order = chapter.get("chapter_order")
-        label = chapter.get("chapter_label")
-        if not isinstance(chapter_id, str) or not chapter_id or chapter_id in seen_ids:
-            errors.append(f"invalid or duplicate chapter id: {chapter_id!r}")
-            continue
-        seen_ids.add(chapter_id)
-        expected = f"chapter-protestant-66-{str(code).lower()}-{str(order).zfill(3)}"
-        if chapter_id != expected:
-            errors.append(f"{chapter_id}: ID does not match deterministic identity {expected}")
-        if code not in chapter_counts:
-            errors.append(f"{chapter_id}: unknown book code {code!r}")
-            continue
-        if not isinstance(order, int) or isinstance(order, bool) or order < 1:
-            errors.append(f"{chapter_id}: invalid chapter order")
-            continue
-        if label != str(order):
-            errors.append(f"{chapter_id}: chapter label must match numeric order")
-        book = books_by_code[code]
-        if chapter.get("book_name") != book.get("name") or chapter.get("testament") != book.get("testament"):
-            errors.append(f"{chapter_id}: chapter book metadata does not match its canonical book")
-        actual_chapter_order.append((code, order))
-        key = (code, order)
-        if key in seen_book_chapters:
-            errors.append(f"{chapter_id}: duplicate book/chapter pair")
-        seen_book_chapters.add(key)
-
-    if actual_chapter_order != expected_chapter_order:
-        errors.append('chapter rows must follow canonical book order and ascending chapter order')
-
-    for code, count in chapter_counts.items():
-        actual = {order for book_code, order in seen_book_chapters if book_code == code}
-        expected = set(range(1, count + 1))
-        if actual != expected:
-            errors.append(f"{code}: expected continuous chapter sequence 1..{count}")
-
-    if old_books != EXPECTED_OLD_BOOKS or new_books != EXPECTED_NEW_BOOKS:
+    if old_books != 39 or new_books != 27:
         errors.append("testament book totals do not match 39 OT / 27 NT")
-    if old_chapters != EXPECTED_OLD_CHAPTERS or new_chapters != EXPECTED_NEW_CHAPTERS:
+    if old_chapters != 929 or new_chapters != 260:
         errors.append("testament chapter totals do not match 929 OT / 260 NT")
-    if old_chapters + new_chapters != EXPECTED_CHAPTERS:
-        errors.append("total chapter count does not equal 1,189")
+    if total_chapters != EXPECTED_CHAPTERS or len(generated_ids) != EXPECTED_CHAPTERS:
+        errors.append("total generated chapter identities do not equal 1,189")
+
+    expected_totals = data.get("expected_totals", {})
+    if expected_totals.get("books") != 66 or expected_totals.get("chapters") != EXPECTED_CHAPTERS:
+        errors.append("declared expected totals do not match the validated index")
+    if expected_totals.get("old_testament_chapters") != 929 or expected_totals.get("new_testament_chapters") != 260:
+        errors.append("declared testament chapter totals do not match the validated index")
     return errors
 
 
@@ -141,4 +112,4 @@ if __name__ == "__main__":
         for problem in problems:
             print(f"ERROR: {problem}", file=sys.stderr)
         raise SystemExit(1)
-    print("Valid metadata-only index: 66 books, 1,189 chapters; scheme remains unverified.")
+    print("Valid metadata-only index: 66 books, 1,189 deterministic chapter IDs; scheme remains unverified.")
