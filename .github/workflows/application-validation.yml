@@ -73,6 +73,7 @@ jobs:
           name: sveltekit-build
           path: .svelte-kit/
           if-no-files-found: error
+          include-hidden-files: true
           retention-days: 1
 
   deploy:
