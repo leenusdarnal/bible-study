@@ -4,6 +4,7 @@
     createNoteId,
     mergeLibraryNotes,
     parseLibraryImport,
+    parseStoredLibrary,
     PERSONAL_LIBRARY_KEY,
     serializeLibrary,
     type LibraryNote
@@ -113,19 +114,7 @@
   onMount(() => {
     try {
       const raw = localStorage.getItem(PERSONAL_LIBRARY_KEY);
-      if (raw) {
-        const parsed: unknown = JSON.parse(raw);
-        if (Array.isArray(parsed)) {
-          const safe = parsed.filter((item): item is LibraryNote =>
-            typeof item?.id === 'string' &&
-            typeof item?.title === 'string' &&
-            typeof item?.body === 'string' &&
-            typeof item?.createdAt === 'string' &&
-            typeof item?.updatedAt === 'string'
-          );
-          notes = safe;
-        }
-      }
+      if (raw) notes = parseStoredLibrary(raw);
       notice = 'Saved on this device';
     } catch {
       error = 'Your browser could not read local storage. Exported backups remain the safest way to preserve notes.';
