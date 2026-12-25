@@ -1,6 +1,6 @@
 # 29. USFM Marker Interpretation Registry
 
-- **Status:** Initial partial registry implemented; every mapping remains pending editorial review.
+- **Status:** Source-observed marker inventory represented in registry version 0.2.0; every mapping remains pending editorial review.
 - **Registry:** `data/usfm/marker-registry.json`
 - **Validator:** `tools/validate_usfm_marker_registry.py`
 - **Coverage audit:** `tools/audit_usfm_marker_coverage.py`
@@ -64,4 +64,4 @@ No Bible text is imported or published by this implementation. R2 activation and
 
 The 25 December 2026 source snapshot found 46 distinct marker styles across the archives (41 observed in WEBP and 27 in KJV, with overlap). The inventory originally exposed 10 unregistered styles: `bk`, `cl`, `ili`, `imt1`, `ip`, `is1`, `mi`, `mt3`, `nb` and `qs`. Draft entries for these markers have now been added using the official USFM standard descriptions as supporting references. They remain `pending_review`, like every other registered marker. The registry now contains 81 entries; 46 are observed in the two source archives and 35 are not observed in these editions.
 
-This is a coverage improvement, not editorial approval. Technical inventory coverage is complete only when the source-observed styles are all registered; editorial readiness additionally requires every observed mapping to be reviewed and the registry's own coverage declaration to be marked complete/reviewed. The registry deliberately remains `initial_partial` with `pending_editorial_review`. Unreviewed mappings remain blocking in the real import preflight, and unknown or unreviewed structures must not be rendered as approved content. Rights, source provenance, versification, restricted storage and publication controls remain separate gates.
+This is a coverage improvement, not editorial approval. Technical inventory coverage is complete only when the source-observed styles are all registered; editorial readiness additionally requires every observed mapping to be reviewed and the registry's own coverage declaration to be marked complete/reviewed. The registry version is `0.2.0` after adding the source-observed draft entries. It deliberately remains `initial_partial` with `pending_editorial_review`. Unreviewed mappings remain blocking in the real import preflight, and unknown or unreviewed structures must not be rendered as approved content. Rights, source provenance, versification, restricted storage and publication controls remain separate gates.
