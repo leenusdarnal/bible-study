@@ -24,6 +24,8 @@ on:
       - 'tools/validate_forgekit_adoption.py'
       - 'tests/test_forgekit_adoption.py'
       - '.github/workflows/application-validation.yml'
+      - '.github/workflows/cloudflare-deploy.yml'
+      - 'docs/40-cloudflare-production-deployment.md'
   push:
     branches: [main]
     paths:

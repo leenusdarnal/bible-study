@@ -1,0 +1,62 @@
+name: Cloudflare production deployment
+
+on:
+  workflow_dispatch:
+    inputs:
+      deploy_to_production:
+        description: "Deploy to the single production Worker (requires explicit confirmation)"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bible-study-production
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Validate and dry-run
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install
+      - name: Type and Svelte checks
+        run: npm run check
+      - name: Unit tests
+        run: npm test
+      - name: Build application
+        run: npm run build
+      - name: Validate Cloudflare deployment bundle
+        run: npx wrangler deploy --dry-run
+
+  deploy:
+    name: Deploy the production Worker
+    if: ${{ inputs.deploy_to_production }}
+    needs: validate
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install
+      - name: Build application
+        run: npm run build
+      - name: Deploy to Cloudflare
+        run: npx wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
