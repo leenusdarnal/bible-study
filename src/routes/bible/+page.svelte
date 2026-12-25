@@ -1,5 +1,11 @@
 <script lang="ts">
-  import { filterCanonBooks, type CanonBook } from '$lib/bible-catalogue';
+  import {
+    BOOK_COLLECTIONS,
+    filterCanonBooks,
+    getBookCollection,
+    type BookCollectionFilter,
+    type CanonBook
+  } from '$lib/bible-catalogue';
 
   type PageData = {
     books: CanonBook[];
@@ -11,14 +17,19 @@
   let { data }: { data: PageData } = $props();
   let search = $state(data.initialSearch);
   let testament = $state<'all' | 'old' | 'new'>('all');
+  let collection = $state<BookCollectionFilter>('all');
   let selectedId = $state(data.initialBook);
+
+  const selectedBook = $derived((data.books ?? []).find((book) => book.work_id === selectedId));
+  const selectedCollection = $derived(selectedBook ? getBookCollection(selectedBook.usfm_code) : undefined);
+  const filteredBooks = $derived(filterCanonBooks(data.books ?? [], search, testament, collection));
 
   $effect(() => {
     if (!selectedId && data.initialBook) selectedId = data.initialBook;
+    if (filteredBooks.length > 0 && !filteredBooks.some((book) => book.work_id === selectedId)) {
+      selectedId = filteredBooks[0].work_id;
+    }
   });
-
-  const selectedBook = $derived((data.books ?? []).find((book) => book.work_id === selectedId));
-  const filteredBooks = $derived(filterCanonBooks(data.books ?? [], search, testament));
 </script>
 
 <svelte:head>
@@ -51,10 +62,23 @@
         <label class="search-label" for="book-search">Find a book</label>
         <input id="book-search" class="book-search" type="search" bind:value={search} placeholder="Search books…" autocomplete="off" />
 
+        <p class="filter-caption">BY TESTAMENT</p>
         <div class="filters" aria-label="Filter books by testament">
           <button class:chosen={testament === 'all'} aria-pressed={testament === 'all'} onclick={() => testament = 'all'}>All</button>
           <button class:chosen={testament === 'old'} aria-pressed={testament === 'old'} onclick={() => testament = 'old'}>Old Testament</button>
           <button class:chosen={testament === 'new'} aria-pressed={testament === 'new'} onclick={() => testament = 'new'}>New Testament</button>
+        </div>
+
+        <p class="filter-caption">BY COLLECTION</p>
+        <div class="filters collection-filters" aria-label="Filter books by collection">
+          <button class:chosen={collection === 'all'} aria-pressed={collection === 'all'} onclick={() => collection = 'all'}>All collections</button>
+          {#each BOOK_COLLECTIONS as group (group.id)}
+            <button
+              class:chosen={collection === group.id}
+              aria-pressed={collection === group.id}
+              onclick={() => collection = group.id}
+            >{group.label} <span>{group.usfmCodes.length}</span></button>
+          {/each}
         </div>
 
         <div class="book-list" aria-live="polite">
@@ -71,16 +95,17 @@
             </button>
           {/each}
           {#if filteredBooks.length === 0}
-            <div class="empty-result" role="status">No books match “{search}”. <button class="clear-search" onclick={() => { search = ''; testament = 'all'; }}>Clear filters</button></div>
+            <div class="empty-result" role="status">No books match the current filters. <button class="clear-search" onclick={() => { search = ''; testament = 'all'; collection = 'all'; }}>Clear filters</button></div>
           {/if}
         </div>
       </aside>
 
       <section class="reader-panel" aria-live="polite">
         {#if selectedBook}
-          <div class="reader-kicker">{selectedBook.testament === 'old' ? 'OLD TESTAMENT' : 'NEW TESTAMENT'} <span>·</span> BOOK {selectedBook.position}</div>
+          <div class="reader-kicker">{selectedCollection?.label ?? 'BIBLE BOOK'} <span>·</span> {selectedBook.testament === 'old' ? 'OLD TESTAMENT' : 'NEW TESTAMENT'} <span>·</span> BOOK {selectedBook.position}</div>
           <h2>{selectedBook.display_name}</h2>
-          <p class="book-intro">You are viewing the catalogue entry for {selectedBook.display_name}. Choose a chapter when verified chapter data is available.</p>
+          {#if selectedCollection}<p class="collection-description">{selectedCollection.description}</p>{/if}
+          <p class="book-intro">Explore this book in its place within the wider biblical collection. Chapter navigation will be available when the chapter structure is verified and licensed translation text is ready.</p>
           <div class="reader-divider"></div>
           {#if selectedBook.chapter_count > 0}
             <div class="chapter-summary">
@@ -143,6 +168,9 @@
 .browser-heading h2{font-family:var(--font-serif);font-size:27px;font-weight:500;margin:5px 0 0;color:#314337}
 .count{font-size:10px;color:#526b55;background:#e7eadf;padding:6px 9px;border-radius:1px}
 .search-label{display:block;font-size:10px;font-weight:750;color:#687568;margin-bottom:7px}
+.filter-caption{margin:14px 0 6px;font-size:8px;font-weight:750;letter-spacing:1.5px;color:#929385}
+.collection-filters button span{margin-left:4px;color:#9b9c8e;font-size:8px}
+.collection-description{font-family:var(--font-serif);font-size:13px;font-style:italic;line-height:1.6;color:#9a825d;margin:0 0 12px}
 .book-search{width:100%;border:1px solid #d8d8cb;border-radius:0;background:#fffdf8;padding:12px;font:inherit;font-size:12px;color:#29372d}
 .filters{display:flex;gap:5px;margin:13px 0 15px;flex-wrap:wrap}
 .filters button{border:1px solid #dedfd4;background:#f2f0e8;border-radius:0;padding:8px 10px;font-size:9px;color:#737d70}
