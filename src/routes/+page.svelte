@@ -31,6 +31,7 @@
       <a class="nav-item active" href="/" aria-current="page"><span class="nav-symbol"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1z"/></svg></span>Home</a>
       <a class="nav-item" href="/bible"><span class="nav-symbol"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 6h13M8 8v6m-3-3h6"/></svg></span>Explore Scripture</a>
       <a class="nav-item" href="/library"><span class="nav-symbol"><svg viewBox="0 0 24 24"><path d="M4 5h16v15H4z"/><path d="M8 5V3h8v2M8 9h8M8 13h6"/></svg></span>My library</a>
+      <a class="nav-item" href="/search"><span class="nav-symbol"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></span>Search everything</a>
     </nav>
     <div class="side-label side-label-second">PERSONAL STUDY</div>
     <nav aria-label="Personal study navigation">
@@ -63,7 +64,7 @@
           <div class="eyebrow"><span class="eyebrow-rule"></span> A SPACE FOR SCRIPTURE</div>
           <h1>Come closer<br/><em>to the story.</em></h1>
           <p class="intro">Explore the Bible book by book. Notice the connections. Make room for thoughtful study.</p>
-          <form class="quick-search" action="/bible" method="GET">
+          <form class="quick-search" action="/search" method="GET">
             <label class="sr-only" for="home-book-search">Search the Bible library</label>
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
             <input id="home-book-search" name="search" type="search" bind:value={query} placeholder="Search a book of the Bible…" />
