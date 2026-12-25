@@ -8,116 +8,121 @@
   };
 
   let { data }: { data: { books: HomeBook[] } } = $props();
-  const navigation = [{ label: 'Home', href: '/' }, { label: 'Bible', href: '/bible' }];
+  let query = $state('');
+  const oldTestamentCount = $derived(data.books.filter((book) => book.testament === 'old').length);
+  const newTestamentCount = $derived(data.books.filter((book) => book.testament === 'new').length);
 </script>
 
 <svelte:head>
-  <title>Bible Study — Read deeply. Understand clearly.</title>
-  <meta name="description" content="A thoughtful space to read Scripture, explore its context, and grow through structured Bible study." />
+  <title>Bible Study — Explore Scripture with clarity</title>
+  <meta name="description" content="Explore the Bible's book catalogue and build a thoughtful, context-aware study habit." />
 </svelte:head>
 
 <div class="app-shell">
   <a class="skip-link" href="#home-content">Skip to main content</a>
   <aside class="sidebar">
     <a class="brand" href="/" aria-label="Bible Study home">
-      <span class="brand-mark">✦</span>
-      <span><strong>the Bible</strong><small>STUDY COMPANION</small></span>
+      <span class="brand-mark" aria-hidden="true">✦</span>
+      <span><strong>Bible Study</strong><small>YOUR SCRIPTURE WORKSPACE</small></span>
     </a>
-
     <div class="side-label">WORKSPACE</div>
     <nav aria-label="Main navigation">
-      {#each navigation as item}
-        <a class="nav-item" href={item.href} aria-current={item.href === '/' ? 'page' : undefined}>
-          <span class="nav-symbol">{item.label === 'Home' ? '⌂' : '▤'}</span>
-          {item.label}
-        </a>
-      {/each}
+      <a class="nav-item active" href="/" aria-current="page"><span class="nav-symbol" aria-hidden="true">⌂</span> Overview</a>
+      <a class="nav-item" href="/bible"><span class="nav-symbol" aria-hidden="true">▤</span> Bible library</a>
     </nav>
-
     <div class="sidebar-bottom">
-      <div class="side-label">YOUR SPACE</div>
-      <a class="nav-item" href="/bible"><span class="nav-symbol">▧</span> Browse books</a>
       <div class="sidebar-note">
-        <span class="note-icon">✧</span>
-        <p>Small steps in the Word. A deeper understanding over time.</p>
+        <span class="note-icon" aria-hidden="true">✧</span>
+        <p>Read with care. Explore the context. Let Scripture speak for itself.</p>
       </div>
-      <div class="profile-row">
-        <div class="avatar">G</div>
-        <div><strong>Guest reader</strong><small>Your study space</small></div>
-        <span class="more">···</span>
-      </div>
+      <div class="sidebar-foot">PRIVATE STUDY DATA STAYS ON THIS DEVICE</div>
     </div>
   </aside>
 
   <main class="main-area" id="home-content" tabindex="-1">
     <header class="topbar">
-      <div class="breadcrumb">Workspace <span>/</span> Home</div>
-      <div class="top-actions">
-        <a class="upgrade-button" href="/bible">Open Bible <span>↗</span></a>
-      </div>
+      <div class="breadcrumb">Workspace <span>/</span> Overview</div>
+      <a class="upgrade-button" href="/bible">Explore Bible <span aria-hidden="true">↗</span></a>
     </header>
 
     <div class="content">
       <section class="welcome-row">
-        <div>
-          <div class="eyebrow"><span class="eyebrow-dot"></span> YOUR SCRIPTURE WORKSPACE</div>
-          <h1>Read deeply.<br /><em>Understand clearly.</em></h1>
-          <p class="intro">A calm place to read the Bible, discover its story, and build a meaningful study habit.</p>
+        <div class="welcome-copy">
+          <div class="eyebrow"><span class="eyebrow-dot"></span> SCRIPTURE, IN CONTEXT</div>
+          <h1>A deeper way<br /><em>to explore the Bible.</em></h1>
+          <p class="intro">Start with the book. Follow the story. Build understanding one passage at a time.</p>
+          <form class="quick-search" action="/bible" method="GET">
+            <label class="sr-only" for="home-book-search">Find a Bible book</label>
+            <span aria-hidden="true">⌕</span>
+            <input id="home-book-search" name="search" type="search" bind:value={query} placeholder="Find a book — try John, Psalms…" />
+            <button type="submit">Search <span aria-hidden="true">→</span></button>
+          </form>
         </div>
         <div class="welcome-art" aria-hidden="true">
-          <div class="sun"></div><div class="arch"></div><div class="book-shape"><div></div><div></div></div>
+          <div class="sun"></div><div class="arch"></div>
+          <div class="book-shape"><div></div><div></div></div>
           <span class="art-star star-one">✳</span><span class="art-star star-two">✦</span>
         </div>
       </section>
 
-      <section class="continue-card">
+      <section class="continue-card" aria-labelledby="start-title">
         <div class="continue-copy">
-          <div class="eyebrow light">PICK UP WHERE YOU LEFT OFF</div>
-          <h2>Begin with the beginning.</h2>
-          <p>Explore the opening chapter of the Bible and discover the foundations of its grand story.</p>
-          <a class="primary-button" href="/bible">Browse Genesis <span>→</span></a>
+          <div class="eyebrow light">START EXPLORING</div>
+          <h2 id="start-title">The whole story, book by book.</h2>
+          <p>Browse the catalogue, search by title, and move between the Old and New Testaments.</p>
+          <a class="primary-button" href="/bible">Open the Bible library <span aria-hidden="true">→</span></a>
         </div>
-        <div class="verse-art">
-          <span class="verse-number">01</span>
-          <span class="verse-word">בְּרֵאשִׁית</span>
-          <span class="verse-caption">IN THE BEGINNING</span>
+        <div class="verse-art" aria-hidden="true">
+          <span class="verse-number">66</span>
+          <span class="verse-caption">BOOKS IN THE CATALOGUE</span>
           <div class="verse-lines"><i></i><i></i><i></i></div>
         </div>
       </section>
 
-      <section class="section-block">
+      <section class="section-block" aria-labelledby="books-title">
         <div class="section-heading">
-          <div><div class="eyebrow">A GOOD PLACE TO START</div><h2>Explore the Scriptures</h2></div>
-          <a class="text-link" href="/bible">Browse all 66 books <span>→</span></a>
+          <div><div class="eyebrow">THE CANON</div><h2 id="books-title">Explore the Scriptures</h2></div>
+          <a class="text-link" href="/bible">View all books <span aria-hidden="true">→</span></a>
         </div>
-        <div class="book-grid">
-          {#each data.books.slice(0, 6) as book, i}
-            <a class="book-card" href="/bible?book={book.work_id}">
-              <span class="book-index">{String(i + 1).padStart(2, '0')}</span>
-              <span class="book-name">{book.display_name}</span>
-              <span class="book-meta">{book.testament === 'old' ? 'Old Testament' : 'New Testament'}</span>
-              <span class="book-arrow">↗</span>
-            </a>
-          {/each}
-        </div>
+        {#if data.books.length > 0}
+          <div class="book-grid">
+            {#each data.books.slice(0, 6) as book}
+              <a class="book-card" href="/bible?book={encodeURIComponent(book.work_id)}">
+                <span class="book-index">{String(book.position).padStart(2, '0')}</span>
+                <span class="book-name">{book.display_name}</span>
+                <span class="book-meta">{book.testament === 'old' ? 'Old Testament' : 'New Testament'}</span>
+                <span class="book-arrow" aria-hidden="true">↗</span>
+              </a>
+            {/each}
+          </div>
+        {:else}
+          <div class="catalogue-empty">
+            <strong>The catalogue is temporarily unavailable.</strong>
+            <p>Try opening the Bible library again in a moment.</p>
+            <a class="text-link" href="/bible">Open Bible library →</a>
+          </div>
+        {/if}
       </section>
 
-      <section class="bottom-grid">
+      <section class="bottom-grid" aria-label="Catalogue information">
         <article class="daily-card">
-          <div class="eyebrow">A MOMENT IN THE WORD</div>
-          <div class="daily-quote">Read a passage. Observe its context. Follow its connections.</div>
-          <div class="daily-ref">A SIMPLE STUDY RHYTHM</div>
+          <div class="eyebrow">A SIMPLE STUDY RHYTHM</div>
+          <div class="daily-quote">Read. Observe. Understand. Connect.</div>
+          <p>Give each passage time. Notice its setting, repeated ideas and place in the wider biblical story.</p>
         </article>
         <article class="progress-card">
-          <div class="eyebrow">YOUR READING JOURNEY</div>
-          <h3>Every chapter is a step forward.</h3>
-          <p>Your reading progress and notes will live here as you build your personal study library.</p>
-          <div class="progress-track"><span></span></div>
-          <small>Ready when you are</small>
+          <div class="eyebrow">THE CATALOGUE</div>
+          <h3>{data.books.length} books available</h3>
+          <p>{oldTestamentCount} Old Testament books and {newTestamentCount} New Testament books are connected to the catalogue.</p>
+          <div class="catalogue-stats">
+            <span><strong>{oldTestamentCount}</strong> Old Testament</span>
+            <span><strong>{newTestamentCount}</strong> New Testament</span>
+          </div>
+          <a class="text-link" href="/bible">Browse the collection →</a>
         </article>
       </section>
 
-      <footer>Built for thoughtful reading and careful study. <span>Scripture first · Context always</span></footer>
+      <footer>Made for thoughtful reading and careful study. <span>Scripture first · Context always</span></footer>
     </div>
   </main>
 </div>
