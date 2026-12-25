@@ -2,12 +2,12 @@
 
 ## Status
 
-- **Status:** D1 migration completed and validated; Worker deployment workflow prepared. No production Worker deployment performed.
-- **Target:** The single intended production Worker, `bible-study-platform`. No dedicated Bible Study Worker has been deployed yet.
-- **Runtime:** Cloudflare Workers Free, subject to confirming the connected account remains on the genuinely free tier and no payment method or paid activation is required.
-- **Database:** `bible-study-production` (`e28465a5-abd5-423f-bfa6-513792d1b229`) is the application D1 binding. It was populated from the legacy `bible-study-staging` database on 25 December 2026 and structurally validated. The legacy database was deleted after verification; only `bible-study-production` remains as the application's D1 database.
+- **Status:** Production Worker deployed and serving the application. Automatic deployment on every push to `main` is being enabled by this workflow change.
+- **Target:** The single production Worker, `bible-study`, at [https://bible-study.leenusdarnal.workers.dev](https://bible-study.leenusdarnal.workers.dev). The older `bible-study-platform` Worker is retained temporarily as a rollback fallback.
+- **Runtime:** Cloudflare Workers. Do not activate a paid plan, subscription or payment method to maintain this deployment.
+- **Database:** `bible-study-production` (`e28465a5-abd5-423f-bfa6-513792d1b229`) is the sole application D1 binding. It was imported and structurally validated on 25 December 2026; the legacy database was deleted after verification.
 - **Storage:** GitHub for public-safe project assets and browser-local storage for personal study data. No R2 or other object storage.
-- **Deployment evidence:** PR #15's hosted Application validation passed the Svelte/TypeScript checks, tests, production build and Wrangler dry-run. The post-migration main-branch validation also passed these checks. This validates the bundle/configuration only; it is not a production deployment or a runtime smoke test.
+- **Deployment evidence:** Production deployment run [#51796390821](https://github.com/leenusdarnal/bible-study/actions/runs/51796390821) succeeded, and the renamed `bible-study` URL was verified in a browser. The editorial redesign and global theme changes were subsequently merged to `main`; this workflow change makes those and all future main commits deploy automatically after validation.
 
 ## Verified free-tier budget — checked 25 December 2026
 
@@ -35,38 +35,39 @@ These are published service limits, not confirmation of the connected account's 
 
 ## Deployment workflow
 
-The manual workflow is `.github/workflows/cloudflare-deploy.yml`.
+The automatic deployment pipeline is `.github/workflows/application-validation.yml`.
 
-1. It runs only through **workflow_dispatch**; pushes and pull requests never deploy.
-2. It validates dependencies, Svelte/TypeScript checks, unit tests, the application build and Wrangler's deployment dry-run.
-3. The normal Application validation workflow also runs `npx wrangler deploy --dry-run` after the build. Its path filters include application code, `wrangler.jsonc`, this deployment workflow and this runbook, so relevant pull requests and main pushes validate the Worker bundle without Cloudflare credentials or production changes.
-4. The deployment job is skipped unless the workflow input `deploy_to_production` is explicitly set to `true`.
-5. The deploy job targets the GitHub Environment named `production` and serializes production deployments.
-6. It deploys the intended single Worker using `wrangler.jsonc`; it does not create another Worker, database, preview or staging environment.
-7. D1 migrations are deliberately not run automatically. Database changes require a separately reviewed, explicit operation.
+1. Pull requests run validation only. They do not receive Cloudflare credentials and cannot deploy.
+2. Every push to `main` runs the complete quality gate, regardless of which files changed: ForgeKit and chapter-index validators, Svelte/TypeScript checks, unit tests, production build and Wrangler dry-run.
+3. After validation succeeds, the workflow uploads the exact Cloudflare build output as a short-lived GitHub Actions artifact.
+4. A separate deploy job downloads that exact artifact and deploys it to the single production Worker. The deploy job uses the GitHub Environment `production` and the environment secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+5. The deployment is serialized and finishes with an HTTP smoke test of `https://bible-study.leenusdarnal.workers.dev`. The workflow fails if the homepage does not respond or the expected app title is absent.
+6. Pull-request validation remains credential-free. The automatic deploy job only runs for a push to `refs/heads/main`.
+7. The manual workflow `.github/workflows/cloudflare-deploy.yml` remains available as a recovery/redeploy path; its explicit `deploy_to_production=true` input is still required.
+8. D1 migrations are deliberately not run automatically. Database changes require a separately reviewed, explicit operation.
 
 ## One-time owner configuration
 
 Before a real deployment is possible:
 
-1. In GitHub repository Settings → Environments, configure exactly one environment named `production`.
-   - Add at least one required reviewer.
+1. Keep exactly one GitHub Environment named `production`.
    - Restrict deployment branches/tags to `main` only.
-   - Keep environment protection enabled; do not create preview/staging environments.
-   - GitHub documents required reviewers and deployment-branch restrictions as available for public repositories on GitHub Free, Pro and Team. This repository is public.
-2. Add the following as secrets scoped to the `production` environment:
-   - `CLOUDFLARE_API_TOKEN`: a narrowly scoped Cloudflare API token with permission to deploy this Worker.
+   - Do not add required manual reviewers to this environment: automatic deployment after a successful main merge must not pause for a second approval. Pull requests are already prevented from deploying by the workflow condition.
+   - Do not create preview/staging environments.
+2. Keep these secrets scoped to the `production` environment:
+   - `CLOUDFLARE_API_TOKEN`: narrowly scoped to deploy this Worker.
    - `CLOUDFLARE_ACCOUNT_ID`: the Cloudflare account ID.
-3. In the Cloudflare dashboard, confirm the account can deploy using Workers Free without entering or adding a payment method. Decline any paid-plan, trial, subscription or card-required prompt.
-4. Review the Worker name, compatibility date, D1 binding and migration state before authorizing deployment.
+3. The existing production workflow has successfully used these credentials. Never print, commit or request their values in chat.
+4. Do not activate a paid plan, trial, subscription or card-required feature to deploy. If Cloudflare blocks deployment behind a paid activation, stop and report the blocker.
+5. Review the Worker name, compatibility date, D1 binding and migration state when changing deployment configuration.
 
 Never place tokens in repository files, workflow inputs, commits, issue comments or logs. Do not use Global API Keys.
 
 ## Explicit deployment gate
 
-A normal manual run with `deploy_to_production=false` performs validation and dry-run only. A production deployment requires the owner to intentionally run the workflow with `deploy_to_production=true`, and the required reviewer approval configured on the `production` environment must also be satisfied.
+For normal development, merging a validated pull request to `main` is the authorization to deploy that merged application version to the existing production Worker. No deployment is attempted from a pull-request branch. The manual fallback still requires `deploy_to_production=true`.
 
-This repository change only documents the free-tier budget and owner-side protection settings. It does not authorize or perform a production deployment.
+This automation deploys application code only. It never applies D1 migrations, imports Bible text, creates resources or changes billing.
 
 ## Operational safeguards
 
@@ -81,9 +82,8 @@ This repository change only documents the free-tier budget and owner-side protec
 
 ## Known follow-up checks
 
-- Confirm the actual Cloudflare account billing/plan state and narrowly scoped API token permissions; credentials are intentionally not requested in chat.
-- Configure and verify the single `production` GitHub Environment with required reviewer(s), `main`-only deployment branch rules and environment-scoped secrets.
-- Confirm a successful hosted Application validation run includes the Wrangler dry-run on the current `main` commit.
-- Run the manual workflow with `deploy_to_production=false` to verify manual workflow wiring. Never set the input to `true` as part of validation.
-- Record baseline Worker and D1 usage during the approved pilot.
-- Document a tested smoke-check URL and rollback commit after the first approved deployment.
+- Confirm the automatic deployment after this workflow change merges by checking the post-merge `Application validation and production deployment` run, including the production smoke-test step.
+- Confirm the `production` Environment permits unattended deployments from `main` and that the environment-scoped secrets remain available.
+- Monitor Worker requests/CPU and D1 rows read/written/storage against free limits; pause work rather than enabling paid services if limits are reached.
+- Keep the previous Worker only until the renamed production deployment has been stable; then consider retirement in a separate explicitly validated change.
+- Verify rollback by redeploying a previously reviewed commit through the manual workflow; assess schema compatibility separately.
