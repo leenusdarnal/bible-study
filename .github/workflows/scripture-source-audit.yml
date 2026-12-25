@@ -32,6 +32,8 @@ on:
       - "tools/scripture_source_audit.py"
       - "tools/usfm_semantic_audit.py"
       - "tools/validate_translation_rights.py"
+      - "tools/validate_versification_proposals.py"
+      - "tests/versification_proposals/**"
       - "tools/validate_usfm_marker_registry.py"
       - "tools/usfm_to_structured_content.py"
       - "tools/scripture_import_preflight.py"
