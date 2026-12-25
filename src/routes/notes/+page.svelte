@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { readInitialSearch } from '$lib/global-search';
   import { readPrefilledReference } from '$lib/reference-prefill';
   import {
     createStudyNote,
@@ -32,6 +33,7 @@
       storageAvailable = false;
     }
     reference = readPrefilledReference(window.location.search);
+    search = readInitialSearch(window.location.search);
     ready = true;
   });
 
