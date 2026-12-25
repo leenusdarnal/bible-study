@@ -52,7 +52,7 @@ export function createStudyNote(input: {
   title: string;
   reference?: string;
   content: string;
-}, now = new Date().toISOString(), id = crypto.randomUUID()): StudyNote {
+}, now = new Date().toISOString(), id: string = crypto.randomUUID()): StudyNote {
   const note: StudyNote = {
     id,
     title: input.title.trim(),
