@@ -60,6 +60,17 @@ describe('reading progress domain', () => {
     expect(summary.books.map((book) => book.status)).toEqual(['in_progress', 'in_progress']);
   });
 
+  it('accepts stable chapter IDs from other approved schemes', () => {
+    const customBooks: BookChapterIndex[] = [{
+      ...books[0],
+      chapters: books[0].chapters.map((chapter, index) => ({
+        ...chapter,
+        id: `custom-scheme-genesis-${index + 1}`
+      }))
+    }];
+    expect(deriveTrackerProgress(allBooks, customBooks, []).totalChapters).toBe(2);
+  });
+
   it('uses only selected books in the denominator', () => {
     const summary = deriveTrackerProgress(selectedGenesis, books, []);
     expect(summary.totalChapters).toBe(2);
