@@ -1,6 +1,6 @@
 # 25. Romans 14/16 Versification Review
 
-- **Status:** Source-supported mapping proposal with automated integrity validation; pending human review and source-scheme unit staging.
+- **Status:** Source-supported mapping proposal with automated integrity and checksum-bound source-structure validation; pending human review and source-scheme unit staging.
 - **Reviewed:** 18 November 2026
 - **Purpose:** Preserve a source-documented relocation between the WEBP and KJV Romans references without rewriting either edition's native verse addresses.
 - **Related:** [Source archive audit](23-source-package-listing-review.md), [USFM import pipeline](15-dual-bible-text-import-pipeline.md), [STEPBible TVTMS](https://github.com/STEPBible/STEPBible-Data).
@@ -90,3 +90,31 @@ python tools/validate_versification_proposals.py data/versification/proposals
 ```
 
 **Limit:** These checks validate the proposal structure and recorded evidence references. They do not independently compare or publish Bible wording, prove textual equivalence, approve a versification scheme, or replace human editorial review. The Romans mapping remains pending and must not be inserted as approved.
+
+## 25.7 Checksum-bound source-member structure audit
+
+The main-branch Scripture source-audit workflow now runs `tools/validate_romans_source_mapping.py` after downloading and semantically parsing the current official archives. Before parsing the two Romans members, it compares each downloaded archive SHA-256 with the checksum recorded in this proposal. A mismatch fails closed and requires the proposal to be re-audited against the new source bytes.
+
+The source-level check confirms:
+- WEBP Romans 14:24–26 are present as text-bearing source units;
+- WEBP Romans 14:26 retains its explanatory footnote;
+- WEBP Romans 16:25 remains a separate `annotation_only` footnote anchor, with no verse wording assigned to that anchor;
+- KJV Romans 16:25–27 are present as text-bearing source units.
+
+The resulting `romans-source-structure.json` is metadata-only: it records the source and member checksums, parser profile, native references, content states and annotation counts. It does not write Scripture wording to the audit report or publish it to D1.
+
+**Limit:** This verifies source structure and the footnote-only anchor against the exact checksummed files. It does not compare or certify word-for-word semantic equivalence between WEBP and KJV, approve the mapping, create database mapping rows, or authorise translation publication. Human editorial review and source-scheme staging remain pending.
+
+## 25.7 Checksum-bound source-member structure audit
+
+The main-branch Scripture source-audit workflow now runs `tools/validate_romans_source_mapping.py` after downloading and semantically parsing the official archives. Before parsing the two Romans members, it compares each downloaded archive SHA-256 with the checksum recorded in this proposal. A mismatch fails closed and requires the proposal to be re-audited against the new source bytes.
+
+The source-level check confirms:
+- WEBP Romans 14:24–26 are present as text-bearing source units;
+- WEBP Romans 14:26 retains its explanatory footnote;
+- WEBP Romans 16:25 remains a separate `annotation_only` footnote anchor, with no verse wording assigned to that anchor;
+- KJV Romans 16:25–27 are present as text-bearing source units.
+
+The resulting `romans-source-structure.json` is metadata-only: it records the source and member checksums, parser profile, native references, content states and annotation counts. It does not write Scripture wording to the audit report or publish it to D1.
+
+**Limit:** This verifies source structure and the footnote-only anchor against the exact checksummed files. It does not compare or certify word-for-word semantic equivalence between WEBP and KJV, approve the mapping, create database mapping rows, or authorise translation publication. Human editorial review and source-scheme staging remain pending.

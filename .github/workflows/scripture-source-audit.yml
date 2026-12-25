@@ -9,6 +9,7 @@ on:
       - "tools/usfm_semantic_audit.py"
       - "tools/validate_translation_rights.py"
       - "tools/validate_versification_proposals.py"
+      - "tools/validate_romans_source_mapping.py"
       - "tests/versification_proposals/**"
       - "tools/validate_usfm_marker_registry.py"
       - "tools/usfm_to_structured_content.py"
@@ -33,6 +34,7 @@ on:
       - "tools/usfm_semantic_audit.py"
       - "tools/validate_translation_rights.py"
       - "tools/validate_versification_proposals.py"
+      - "tools/validate_romans_source_mapping.py"
       - "tests/versification_proposals/**"
       - "tools/validate_usfm_marker_registry.py"
       - "tools/usfm_to_structured_content.py"
@@ -126,6 +128,15 @@ jobs:
           python tools/usfm_semantic_audit.py \
             --source-dir "$RUNNER_TEMP/usfm-source" \
             --output "$RUNNER_TEMP/source-audit-report/semantic-audit.json"
+      - name: Verify Romans moved-passage source structure
+        if: github.event_name != 'pull_request'
+        run: |
+          python tools/validate_romans_source_mapping.py \
+            --source-dir "$RUNNER_TEMP/usfm-source" \
+            --audit-manifest "$RUNNER_TEMP/source-audit-report/audit-manifest.json" \
+            --proposal data/versification/proposals/romans-14-24-26-to-16-25-27.json \
+            --registry data/usfm/marker-registry.json \
+            --output "$RUNNER_TEMP/source-audit-report/romans-source-structure.json"
 
       - name: Upload metadata-only audit reports
         if: always() && github.event_name != 'pull_request'
