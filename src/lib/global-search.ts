@@ -1,4 +1,4 @@
-export function readInitialSearch(search: string, maxLength = 120): string {
+export function readInitialSearch(search: string, maxLength = 160): string {
   const value = new URLSearchParams(search).get('search') ?? '';
   return value.trim().slice(0, maxLength);
 }

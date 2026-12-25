@@ -42,6 +42,7 @@
     matchesSearch(query, item.reference, item.label, item.note)
   ));
   const resultCount = $derived(matchingBooks.length + matchingNotes.length + matchingBookmarks.length);
+  const noResultsCanBeConfirmed = $derived(category === 'books' || personalDataReady);
 
   function selectCategory(next: SearchCategory) {
     category = next;
@@ -171,7 +172,7 @@
           {/if}
         {/if}
 
-        {#if resultCount === 0 || (category === 'books' && matchingBooks.length === 0) || (category === 'notes' && matchingNotes.length === 0) || (category === 'bookmarks' && matchingBookmarks.length === 0)}
+        {#if noResultsCanBeConfirmed && (resultCount === 0 || (category === 'books' && matchingBooks.length === 0) || (category === 'notes' && matchingNotes.length === 0) || (category === 'bookmarks' && matchingBookmarks.length === 0))}
           <div class="search-no-results">
             <strong>No matching results</strong>
             <p>Try a shorter term, a different spelling, or search another result type.</p>

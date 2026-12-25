@@ -65,10 +65,10 @@
           <h1>Come closer<br/><em>to the story.</em></h1>
           <p class="intro">Explore the Bible book by book. Notice the connections. Make room for thoughtful study.</p>
           <form class="quick-search" action="/search" method="GET">
-            <label class="sr-only" for="home-book-search">Search the Bible library</label>
+            <label class="sr-only" for="home-book-search">Search books, notes and bookmarks</label>
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
-            <input id="home-book-search" name="search" type="search" bind:value={query} placeholder="Search a book of the Bible…" />
-            <button type="submit">Explore <span aria-hidden="true">↗</span></button>
+            <input id="home-book-search" name="search" type="search" bind:value={query} placeholder="Search a Bible book, note or bookmark…" />
+            <button type="submit">Search <span aria-hidden="true">↗</span></button>
           </form>
           <div class="search-hint">66 books <span>·</span> Old and New Testaments</div>
         </div>

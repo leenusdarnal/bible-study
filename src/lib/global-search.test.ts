@@ -5,7 +5,7 @@ describe('global search matching', () => {
   it('reads a bounded search query for a local results page', () => {
     expect(readInitialSearch('?search=%20Genesis%20')).toBe('Genesis');
     expect(readInitialSearch('')).toBe('');
-    expect(readInitialSearch(`?search=${'A'.repeat(140)}`)).toHaveLength(120);
+    expect(readInitialSearch(`?search=${'A'.repeat(180)}`)).toHaveLength(160);
   });
 
   it('matches text without case sensitivity', () => {

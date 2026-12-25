@@ -105,7 +105,7 @@
       link.href = url;
       link.download = `bible-study-notes-${new Date().toISOString().slice(0, 10)}.json`;
       link.click();
-      URL.revokeObjectURL(url);
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
       backupMessage = 'Backup downloaded. Keep it somewhere safe; it contains your private notes.';
       error = '';
     } catch (cause) {
