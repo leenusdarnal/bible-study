@@ -3,6 +3,7 @@ import {
   createLibraryExport,
   mergeLibraryNotes,
   parseLibraryImport,
+  parseStoredLibrary,
   serializeLibrary,
   type LibraryNote
 } from './personal-library';
@@ -24,6 +25,12 @@ describe('personal library data', () => {
   it('rejects unsupported formats and malformed notes', () => {
     expect(() => parseLibraryImport(JSON.stringify({ format: 'other', version: 1, notes: [] }))).toThrow(/supported/);
     expect(() => parseLibraryImport(JSON.stringify(createLibraryExport([{ ...note, title: '' }])))).toThrow(/invalid/);
+  });
+
+  it('validates persisted browser data before using it', () => {
+    expect(parseStoredLibrary(JSON.stringify([note]))).toEqual([note]);
+    expect(() => parseStoredLibrary(JSON.stringify([{ ...note, body: 4 }]))).toThrow(/invalid/);
+    expect(() => parseStoredLibrary(JSON.stringify([note, note]))).toThrow(/duplicate/);
   });
 
   it('rejects duplicate note identifiers', () => {
