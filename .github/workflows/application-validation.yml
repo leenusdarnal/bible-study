@@ -4,6 +4,10 @@ on:
   pull_request:
     paths:
       - 'src/**'
+      - 'data/versification/protestant-66-chapter-index.json'
+      - 'tools/validate_chapter_index.py'
+      - 'tests/test_chapter_index.py'
+      - 'docs/38-protestant-chapter-identity-index.md'
       - 'package.json'
       - 'svelte.config.js'
       - 'vite.config.ts'
@@ -55,6 +59,10 @@ jobs:
 
       - name: Validate ForgeKit skill provenance and mirrors
         run: python3 tools/validate_forgekit_adoption.py
+      - name: Validate proposed Protestant chapter index
+        run: python3 tools/validate_chapter_index.py
+      - name: Test proposed Protestant chapter index
+        run: python3 -m unittest discover -s tests -p 'test_chapter_index.py' -v
       - name: Test ForgeKit adoption validator
         run: python3 -m unittest discover -s tests -p 'test_forgekit_adoption.py' -v
 
