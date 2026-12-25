@@ -2,9 +2,9 @@
 
 **A Scripture-centred Bible learning, study and research platform.**
 
-This repository is the documentation home and source of truth for the Bible Study Repo project. It records the product vision, requirements, technical architecture, data model, research standards, editorial principles, security decisions and phased delivery plan.
+This repository is the source of truth for the Bible Study project: product requirements, architecture decisions, application source, import-validation tooling, tests and delivery records.
 
-> **Repository scope:** documentation and architecture decisions. The application source code will be maintained separately unless this project is deliberately expanded later.
+> **Repository scope:** product documentation, application source, architecture decisions, validation utilities and tests.
 
 ## Project direction
 
@@ -87,11 +87,15 @@ See [Technical Architecture](docs/03-technical-architecture.md).
 
 SQLite regression tests for the draft reading-progress migration are in `tests/sqlite/` and can be run with `python -m unittest discover -s tests/sqlite -v`. Source audit tests are in `tests/source_audit/` and run with `python -m unittest discover -s tests/source_audit -v`. Translation-rights gate tests are in `tests/rights/` and run with `python -m unittest discover -s tests/rights -v`. USFM marker registry and structured-converter tests are in `tests/usfm_registry/` and run with `python -m unittest discover -s tests/usfm_registry -v`; validate the registry with `python tools/validate_usfm_marker_registry.py data/usfm/marker-registry.json`. Scripture import preflight tests are in `tests/usfm_preflight/` and run with `python -m unittest discover -s tests/usfm_preflight -v`; run the engine with `python tools/scripture_import_preflight.py --manifest <private-manifest.json> --output <private-report.json>`. Batch orchestration tests are in `tests/usfm_batch/`; run them with `python -m unittest discover -s tests/usfm_batch -v`. The batch utility is `tools/usfm_batch_conversion.py`; it validates the complete archive inventory and locally converts only the 66-book launch canon into private staging outputs. The staging coordinator is `tools/scripture_import_staging_coordinator.py`; it creates immutable metadata-only hand-off records after running preflight. The synthetic-only transaction simulator is `tools/scripture_staging_adapter.py`; it has no live database mode and tests rollback, idempotency and conflicts in SQLite memory. Its tests are in `tests/usfm_staging/` and run with `python -m unittest discover -s tests/usfm_staging -v`. The parser-backed converter is `tools/usfm_to_structured_content.py`; it produces private JSON staging output containing Bible text and must not be committed or published. GitHub Actions validates the SQLite regression suites, acquires and audits the official WEBP/KJV archives, semantically parses and round-trips all 149 USFM members, and applies migrations 0001–0007 to a fresh local D1 database. The Cloudflare D1 database `bible-study-staging` has now been created in APAC and migrations 0001–0007 have been applied successfully; the live database contains the 66-book Protestant canon and currently reports zero foreign-key violations. This is a staging schema deployment only: no Bible text has been imported or published. R2 is not yet enabled on the Cloudflare account, so restricted archive/canonical-USX storage and real text staging remain blocked. Versification approval, rights review and application implementation also remain open.
 
+## Engineering workflow
+
+Follow the repository-level [`AGENTS.md`](AGENTS.md) for project rules and the [ForgeKit adoption record](docs/35-forgekit-adoption.md) for the pinned agent skills, verification contract and project-specific safeguards. The canonical skills and their agent-native mirrors are checked for byte parity in CI.
+
 ## Status
 
 **Discovery:** 14 rounds completed; product benchmark research expanded across five reference platforms.  
 **Current stage:** product requirements and database design, verified WEBP/KJV source archives, structural and semantic USFM validation, a partial marker registry, the deterministic one-member converter, a fail-closed import preflight engine, a private full-archive batch conversion orchestrator, a metadata-only import staging coordinator, local D1 schema regression checks, and source-specific versification review. Real import and publication remain blocked by rights, marker review, signature verification and private R2 storage.  
-**Application implementation:** not started in this repository.
+**Application implementation:** the initial SvelteKit foundation is now present in `src/`, including the homepage and 66-book metadata catalogue. Chapter and verse wording remain unavailable until the rights, source and publication gates are satisfied.
 
 Requirements in these documents represent agreed project direction unless explicitly marked as a recommendation, assumption, open question or item requiring verification. Technical limits, licensing terms and third-party integrations must be rechecked before implementation.
 
