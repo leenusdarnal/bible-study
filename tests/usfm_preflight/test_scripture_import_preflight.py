@@ -226,8 +226,9 @@ class ScriptureImportPreflightTests(unittest.TestCase):
         self.assertEqual(report["summary"]["verse_projection_count"], 66)
         self.assertIn("synthetic-pending-move", report["summary"]["pending_versification_proposal_ids"])
 
-    def test_actual_pending_rights_register_is_blocked(self):
+    def test_actual_kjv_rights_record_remains_blocked(self):
         actual = json.loads((ROOT / "data/rights/translation-rights-register.json").read_text(encoding="utf-8"))
+        self.manifest["edition_id"] = "KJV"
         report = run_preflight(
             self.manifest, actual, self.registry,
             base_dir=self.base, proposals_dir=self.proposals_dir,
