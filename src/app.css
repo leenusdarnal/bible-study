@@ -441,3 +441,8 @@ button { color: inherit; }
   .notes-page .search-wrap { width:100%; }
   .notes-page footer { flex-direction:column; }
 }
+
+
+:root[data-theme='dark'] .filter-caption { color:#a3af9e; }
+:root[data-theme='dark'] .collection-filters button span { color:#a8b49f; }
+:root[data-theme='dark'] .collection-description { color:#ccb98e; }
