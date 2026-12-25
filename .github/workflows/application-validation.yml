@@ -50,6 +50,8 @@ on:
       - 'tools/validate_forgekit_adoption.py'
       - 'tests/test_forgekit_adoption.py'
       - '.github/workflows/application-validation.yml'
+      - '.github/workflows/cloudflare-deploy.yml'
+      - 'docs/40-cloudflare-production-deployment.md'
 
 permissions:
   contents: read
@@ -83,3 +85,5 @@ jobs:
         run: npm test
       - name: Production build
         run: npm run build
+      - name: Validate Cloudflare Worker bundle (dry-run only)
+        run: npx wrangler deploy --dry-run
