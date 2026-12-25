@@ -24,6 +24,28 @@ on:
       - "tests/usfm_batch/**"
       - "tests/usfm_staging/**"
       - "tests/usfm_staging_adapter/**"
+  pull_request:
+    paths:
+      - ".github/workflows/scripture-source-audit.yml"
+      - "tools/scripture_source_audit.py"
+      - "tools/usfm_semantic_audit.py"
+      - "tools/validate_translation_rights.py"
+      - "tools/validate_usfm_marker_registry.py"
+      - "tools/usfm_to_structured_content.py"
+      - "tools/scripture_import_preflight.py"
+      - "tools/usfm_batch_conversion.py"
+      - "tools/scripture_import_staging_coordinator.py"
+      - "tools/scripture_staging_adapter.py"
+      - "data/usfm/**"
+      - "data/versification/**"
+      - "data/rights/**"
+      - "tests/source_audit/**"
+      - "tests/rights/**"
+      - "tests/usfm_registry/**"
+      - "tests/usfm_preflight/**"
+      - "tests/usfm_batch/**"
+      - "tests/usfm_staging/**"
+      - "tests/usfm_staging_adapter/**"
   workflow_dispatch:
 
 permissions:
