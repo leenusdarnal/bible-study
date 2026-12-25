@@ -77,6 +77,7 @@ See [Technical Architecture](docs/03-technical-architecture.md).
 | [Competitive benchmark and product blueprint](docs/20-competitive-benchmark-and-product-blueprint.md) | Consolidated comparison, information architecture, release priorities and integration recommendations |
 | [My Bible Tracker product reference](docs/21-product-reference-my-bible-tracker.md) | Chapter-level progress, multiple trackers, statistics and low-pressure motivation benchmark |
 | [Protestant chapter identity index](docs/38-protestant-chapter-identity-index.md) | Proposed 66-book chapter IDs and validation gates |
+| [Reading progress domain logic](docs/39-reading-progress-domain.md) | Pure chapter progress calculations and state transitions |
 | [Reading Progress Tracker specification](docs/22-reading-progress-tracker-spec.md) | User stories, tracker scope, chapter states, calculations, guest data, privacy and acceptance tests |
 | [Source package listing review](docs/23-source-package-listing-review.md) | eBible.org source evidence, archive checksums, ZIP inventory and WEBP/KJV versification comparison |
 | [Source archive audit tool](docs/24-source-archive-audit-tool.md) | Reproducible download, ZIP safety, checksum, USFM marker and verse-address audit process |
