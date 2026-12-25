@@ -16,6 +16,7 @@
   let body = $state('');
   let search = $state('');
   let ready = $state(false);
+  let storageAvailable = $state(true);
   let notice = $state('Loading your local library…');
   let error = $state('');
   let fileInput: HTMLInputElement;
@@ -117,7 +118,8 @@
       if (raw) notes = parseStoredLibrary(raw);
       notice = 'Saved on this device';
     } catch {
-      error = 'Your browser could not read local storage. Exported backups remain the safest way to preserve notes.';
+      storageAvailable = false;
+      error = 'Your saved library could not be read. Editing and importing are disabled to avoid overwriting data. Do not clear browser storage.';
     }
     ready = true;
   });
@@ -133,7 +135,7 @@
     <a class="brand" href="/">← Bible Study</a>
     <div class="actions">
       <button class="quiet" onclick={exportNotes} disabled={!ready || notes.length === 0}>Export</button>
-      <button class="quiet" onclick={() => fileInput?.click()} disabled={!ready}>Import</button>
+      <button class="quiet" onclick={() => fileInput?.click()} disabled={!ready || !storageAvailable}>Import</button>
       <input bind:this={fileInput} class="hidden" type="file" accept="application/json,.json" onchange={importNotes} />
       <button class="primary" onclick={startNew}>＋ New note</button>
     </div>
@@ -178,7 +180,7 @@
         <textarea id="note-body" maxlength="20000" placeholder="Write your observations, questions, references or reflections…" bind:value={body}></textarea>
         <div class="editor-foot">
           <span>{body.length.toLocaleString()} / 20,000 characters</span>
-          <button class="primary" onclick={saveNote} disabled={!ready}>Save note</button>
+          <button class="primary" onclick={saveNote} disabled={!ready || !storageAvailable}>Save note</button>
         </div>
         <p class="privacy">Private by default · Stored only in this browser · Export regularly for backup</p>
       </section>
