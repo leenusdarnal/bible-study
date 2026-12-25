@@ -53,6 +53,30 @@ class SyntheticStagingAdapterTests(unittest.TestCase):
             ])
         self.assertEqual(self.db.execute("SELECT count(*) FROM synthetic_runs").fetchone()[0], 0)
 
+    def test_malformed_api_inputs_raise_staging_error(self):
+        invalid_calls = [
+            (None, "synthetic:source", units()),
+            ("synthetic-run", None, units()),
+            ("synthetic-run", "synthetic:source", "not-a-list"),
+            ("synthetic-run", "synthetic:source", [None]),
+        ]
+        for run_id, fingerprint, payload in invalid_calls:
+            with self.subTest(run_id=run_id, fingerprint=fingerprint, payload=payload):
+                with self.assertRaises(StagingError):
+                    self.adapter.stage(run_id, fingerprint, payload)
+
+    def test_invalid_failure_injection_count_is_rejected(self):
+        for fail_after in (0, -1, True, 1.5, "1"):
+            with self.subTest(fail_after=fail_after):
+                with self.assertRaises(StagingError):
+                    self.adapter.stage(
+                        "synthetic-invalid-failure",
+                        "synthetic:source",
+                        units(),
+                        fail_after=fail_after,
+                    )
+        self.assertEqual(self.db.execute("SELECT count(*) FROM synthetic_runs").fetchone()[0], 0)
+
     def test_duplicate_keys_and_extra_fields_are_rejected(self):
         with self.assertRaises(StagingError):
             self.adapter.stage("synthetic-run-e", "synthetic:source-e", [
