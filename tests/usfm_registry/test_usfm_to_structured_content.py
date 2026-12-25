@@ -111,6 +111,31 @@ class USFMToStructuredContentTests(unittest.TestCase):
         self.assertEqual(first["content_blocks"], second["content_blocks"])
         self.assertEqual(first["verse_projections"], second["verse_projections"])
 
+    def test_unused_pending_registry_markers_do_not_block_conversion(self):
+        fixture = self.registry
+        fixture["markers"].append({
+            "marker": "unused-draft",
+            "category": "paragraph",
+            "semantic": "unused_draft",
+            "node_type": "paragraph",
+            "review_status": "pending_review",
+        })
+        converter = USXConverter(
+            registry=fixture,
+            edition_id="SYNTHETIC",
+            source_id="synthetic",
+            source_member="GEN.usfm",
+            source_sha256="a" * 64,
+            parser={"package": "usfmtc", "version": "0.4.10", "compatibility_profile": "2.5"},
+        )
+        xml = ET.fromstring(
+            '<usx version="2.5"><book code="GEN" style="id">Genesis</book>'
+            '<chapter number="1" style="c"/><para style="p"><verse number="1" style="v"/>Text.</para></usx>'
+        )
+        converted = converter.convert(xml)
+        self.assertEqual(converted["readiness"], "ready_for_editorial_validation")
+        self.assertEqual(converted["pending_marker_reviews"], [])
+
     def test_output_passes_structural_validation_but_remains_review_required(self):
         result = convert(FIXTURE)
         self.assertEqual(validate_output(result), [])
