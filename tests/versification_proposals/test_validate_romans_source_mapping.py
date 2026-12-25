@@ -67,6 +67,12 @@ class RomansSourceProjectionTests(unittest.TestCase):
         webp = self.valid_webp() + [row("ROM.14.24")]
         self.assertTrue(any("duplicate projected source reference" in error for error in validate_romans_source_projections(webp, self.valid_kjv())))
 
+    def test_rejects_malformed_projection_metadata_without_crashing(self):
+        webp = self.valid_webp()
+        webp[0]["content_state"] = []
+        errors = validate_romans_source_projections(webp, self.valid_kjv())
+        self.assertTrue(any("unsupported content state" in error for error in errors))
+
 
 if __name__ == "__main__":
     unittest.main()
