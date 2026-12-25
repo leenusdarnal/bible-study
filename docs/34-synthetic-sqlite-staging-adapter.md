@@ -9,6 +9,7 @@ This adapter tests the import-staging transaction contract without touching Clou
 - Run IDs must begin with `synthetic-`; source fingerprints with `synthetic:`.
 - Unit identifiers must begin with `fixture:`, and values with `SYNTHETIC_FIXTURE_`.
 - Unit records reject additional fields, preventing Scripture text from being passed as payload.
+- Malformed run IDs, fingerprints, unit containers/records and failure-injection counts fail with the adapter's typed `StagingError` before a transaction begins.
 - A batch is one SQLite transaction; an injected failure verifies atomic rollback.
 - Identical replays are idempotent. Replays with changed source or payload are rejected.
 - Rollback deletes only the selected synthetic run; foreign-key cascade removes its units.
