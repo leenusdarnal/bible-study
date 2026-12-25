@@ -33,7 +33,7 @@ AI is deliberately deferred from the first release until the underlying knowledg
 
 ## Current infrastructure constraint
 
-The accepted infrastructure decision is [Free-Only Infrastructure and Single-Production](docs/36-free-only-single-production-decision.md). Use genuinely free services that do not require payment-card details. There is one remote production environment and one application D1 database: `bible-study-production` (`e28465a5-abd5-423f-bfa6-513792d1b229`). The legacy `bible-study-staging` database was removed after the verified migration on 25 December 2026. No staging or preview resources are permitted. R2 and paid add-ons are excluded. Production deployment still requires explicit owner approval.
+The accepted infrastructure decision is [Free-Only Infrastructure and Single-Production](docs/36-free-only-single-production-decision.md). Use genuinely free services that do not require payment-card details. There is one remote production environment and one application D1 database: `bible-study-production` (`e28465a5-abd5-423f-bfa6-513792d1b229`). The legacy `bible-study-staging` database was removed after the verified migration on 25 December 2026. No staging or preview resources are permitted. R2 and paid add-ons are excluded. Merging a validated pull request to `main` is the owner authorization for the application deployment; D1 migrations and Scripture import/publication remain separately gated.
 
 ## Key architectural decisions
 
