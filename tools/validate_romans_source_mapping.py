@@ -103,6 +103,29 @@ def _manifest_source(manifest: Any, source_id: str) -> dict[str, Any]:
     return matches[0]
 
 
+def compare_archive_checksums(
+    from_edition: dict[str, Any], to_edition: dict[str, Any],
+    current_webp_sha256: str | None, current_kjv_sha256: str | None,
+) -> dict[str, Any]:
+    """Compare current source ZIP hashes with the hashes recorded by the proposal."""
+    expected_webp = from_edition.get("archive_sha256")
+    expected_kjv = to_edition.get("archive_sha256")
+    webp_matches = current_webp_sha256 == expected_webp
+    kjv_matches = current_kjv_sha256 == expected_kjv
+    return {
+        "matches_proposal": webp_matches and kjv_matches,
+        "engwebp": {
+            "proposal_sha256": expected_webp,
+            "current_sha256": current_webp_sha256,
+            "matches_proposal": webp_matches,
+        },
+        "eng-kjv": {
+            "proposal_sha256": expected_kjv,
+            "current_sha256": current_kjv_sha256,
+            "matches_proposal": kjv_matches,
+        },
+    }
+
 def _convert_source_member(
     *, source_dir: Path, edition: dict[str, Any], edition_id: str, registry: dict[str, Any]
 ) -> tuple[dict[str, Any], str, dict[str, str]]:
@@ -168,10 +191,9 @@ def run_source_audit(
     target_report = _manifest_source(manifest, to_edition["source_id"])
     source_archive_sha = source_report.get("archive", {}).get("sha256")
     target_archive_sha = target_report.get("archive", {}).get("sha256")
-    if source_archive_sha != from_edition["archive_sha256"]:
-        raise RomansSourceAuditError("current WEBP archive checksum differs from the mapping proposal; re-audit and review it")
-    if target_archive_sha != to_edition["archive_sha256"]:
-        raise RomansSourceAuditError("current KJV archive checksum differs from the mapping proposal; re-audit and review it")
+    checksum_comparison = compare_archive_checksums(
+        from_edition, to_edition, source_archive_sha, target_archive_sha
+    )
 
     registry = load_registry(registry_path)
     webp, webp_member_sha, webp_parser = _convert_source_member(
@@ -189,10 +211,13 @@ def run_source_audit(
         "proposal_id": proposal["proposal_id"],
         "proposal_status": proposal["status"],
         "source_structure_status": "passed",
+        "proposal_evidence_status": "current" if checksum_comparison["matches_proposal"] else "stale_archive_checksums",
+        "mapping_review_status": "pending_human_review" if checksum_comparison["matches_proposal"] else "pending_source_evidence_refresh",
         "review_status": "pending_human_review",
         "publication_authorized": False,
         "scripture_wording_included": False,
         "semantic_text_equivalence_reviewed": False,
+        "archive_checksum_comparison": checksum_comparison,
         "archives": {
             "engwebp_sha256": source_archive_sha,
             "eng_kjv_sha256": target_archive_sha,
@@ -203,7 +228,12 @@ def run_source_audit(
         },
         "webp_units": _metadata_rows(webp["verse_projections"], EXPECTED_WEBP_REFERENCES + (WEBP_FOOTNOTE_ANCHOR,)),
         "kjv_units": _metadata_rows(kjv["verse_projections"], EXPECTED_KJV_REFERENCES),
-        "conclusion": "Source-native unit and footnote-anchor structure matches the pending proposal. This does not establish textual equivalence or editorial approval.",
+        "conclusion": (
+            "Current source-native units and the footnote-only anchor match the documented structure. "
+            "Archive checksums differ from the proposal, so its prior archive-specific evidence must be refreshed and re-reviewed; this does not establish textual equivalence or editorial approval."
+            if not checksum_comparison["matches_proposal"] else
+            "Source-native unit and footnote-anchor structure matches the pending proposal. This does not establish textual equivalence or editorial approval."
+        ),
     }
 
 
@@ -232,6 +262,8 @@ def main() -> int:
         "proposal_id": report["proposal_id"],
         "source_structure_status": report["source_structure_status"],
         "publication_authorized": report["publication_authorized"],
+        "proposal_evidence_status": report["proposal_evidence_status"],
+        "mapping_review_status": report["mapping_review_status"],
         "wording_included": report["scripture_wording_included"],
         "report": str(args.output),
     }, indent=2))

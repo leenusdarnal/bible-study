@@ -7,6 +7,7 @@ from tools.validate_romans_source_mapping import (
     EXPECTED_KJV_REFERENCES,
     EXPECTED_WEBP_REFERENCES,
     WEBP_FOOTNOTE_ANCHOR,
+    compare_archive_checksums,
     validate_romans_source_projections,
 )
 
@@ -72,6 +73,28 @@ class RomansSourceProjectionTests(unittest.TestCase):
         webp[0]["content_state"] = []
         errors = validate_romans_source_projections(webp, self.valid_kjv())
         self.assertTrue(any("unsupported content state" in error for error in errors))
+
+    def test_archive_checksum_mismatch_is_reported_as_stale_evidence(self):
+        source = {"archive_sha256": "a" * 64}
+        target = {"archive_sha256": "b" * 64}
+        result = compare_archive_checksums(source, target, "c" * 64, "d" * 64)
+        self.assertFalse(result["matches_proposal"])
+        self.assertFalse(result["engwebp"]["matches_proposal"])
+        self.assertFalse(result["eng-kjv"]["matches_proposal"])
+        self.assertEqual(result["engwebp"]["current_sha256"], "c" * 64)
+
+    def test_archive_checksum_match_is_reported_per_edition(self):
+        source_hash = "a" * 64
+        target_hash = "b" * 64
+        result = compare_archive_checksums(
+            {"archive_sha256": source_hash},
+            {"archive_sha256": target_hash},
+            source_hash,
+            target_hash,
+        )
+        self.assertTrue(result["matches_proposal"])
+        self.assertTrue(result["engwebp"]["matches_proposal"])
+        self.assertTrue(result["eng-kjv"]["matches_proposal"])
 
 
 if __name__ == "__main__":
