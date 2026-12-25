@@ -1,0 +1,88 @@
+# 36. Free-Only Infrastructure and Single-Production Decision
+
+- **Status:** Accepted
+- **Date:** 25 December 2026
+- **Scope:** Hosting, database, file storage, environments, CI and deployment for the Bible Study platform.
+- **Supersedes:** Earlier architecture suggestions that assume R2, paid Cloudflare add-ons, preview/staging environments or multiple remote databases are available.
+
+## Decision
+
+The project must use services that are genuinely free for the required usage and do not require the owner to add payment-card details. A free allowance is not sufficient if activation requires a card or payment method.
+
+There will be exactly one remote production environment. Do not create a remote staging, preview or duplicate production environment. Local development and CI are permitted; CI must use synthetic fixtures and disposable local databases only.
+
+No deployment, subscription activation, paid add-on, card entry or production resource mutation is authorised by this decision.
+
+## Approved baseline
+
+| Concern | Decision |
+|---|---|
+| Application | Existing SvelteKit application and Cloudflare Workers adapter |
+| Production runtime | Cloudflare Workers Free only, provided the account can use it without adding payment details and usage remains within free limits |
+| Production database | Reuse the existing D1 database and its existing ID as the only remote database; do not create another database |
+| ORM/schema | Drizzle and checked-in, versioned SQL migrations |
+| Static assets | Bundle/serve through the existing Worker assets configuration and repository build output |
+| User-local preferences/offline data | Browser storage where appropriate; clearly identify data as device-local and provide export where practical |
+| CI | GitHub Actions with local SQLite/D1-compatible tests and synthetic fixtures |
+| File uploads/object storage | Not in the initial scope; no R2 or paid storage substitute |
+| Background jobs/cache/realtime | Defer until a concrete requirement exists and a no-card free option is verified |
+
+The existing D1 resource has the legacy Cloudflare name `bible-study-staging`. Its name does not create a second environment. It is the only existing remote D1 resource and is to be treated as the sole production database going forward. Do not rename, delete, recreate or migrate it merely to change its display name. Keep the actual database name and ID in Wrangler configuration until a separately approved, safe rename/migration path is verified.
+
+## Explicit exclusions
+
+- Cloudflare R2: excluded because activation requires a subscription/payment setup that the owner does not want to complete.
+- Paid Workers plans, paid add-ons, paid storage, paid databases and paid third-party services.
+- Any provider workflow that asks for a payment card, even if it advertises a free trial or free allowance.
+- Remote staging, preview or development environments.
+- Extra D1 databases, buckets, Workers or duplicate production resources without a separately approved need.
+- Uploading real Bible source archives or translation text to public repositories, public buckets or CI artifacts.
+- Real Scripture import or publication while translation rights, source verification, marker review and versification approval remain unresolved.
+
+## Scripture data handling without object storage
+
+The absence of R2 does not justify weakening content controls.
+
+- Keep source archives and parsed Scripture artefacts out of Git, public CI artifacts and public web assets.
+- Continue archive inspection and conversion locally with the existing deterministic tooling.
+- CI may use synthetic fixtures only and must emit metadata-only reports.
+- Do not add real verse wording to D1 or browser assets until the translation edition has passed the rights, source, marker, versification and publication gates.
+- Do not treat browser storage as authoritative storage for Scripture editions or shared content.
+- If a future feature genuinely requires file uploads, pause and compare only providers that demonstrably meet the no-card and free-only requirements before implementation.
+
+## Cost and quota safeguards
+
+- Verify current plan eligibility and quotas from official provider documentation before enabling a service or designing around a limit.
+- Do not enable a paid feature, paid usage tier, trial or subscription.
+- Add no-card/free-tier assumptions to deployment documentation and CI checks where practical.
+- Prefer bounded queries, pagination, caching of public catalogue responses and small static assets.
+- Avoid introducing services that add operational complexity without a user-visible requirement.
+- If a quota is exhausted, fail safely and explain the limit; never silently upgrade or move to a paid service.
+
+## Deployment gate
+
+Production deployment remains a separate action and requires explicit owner approval. Before asking for approval, provide:
+1. exact service and plan;
+2. confirmation that no card/payment method is required for activation;
+3. current free quota and likely usage;
+4. exact resources and changes to be made;
+5. rollback procedure and data-impact statement.
+
+If any part is unclear or requires a payment method, stop and do not proceed.
+
+## Implementation consequences
+
+1. Keep the current single D1 binding and database ID; do not create a new database.
+2. Remove R2 as an implementation dependency from the near-term roadmap. Preserve the import pipeline's private-storage gate so real imports remain blocked.
+3. Keep the Worker deployment workflow manual and approval-gated; do not deploy automatically on pushes.
+4. Continue building and validating the reader/catalogue, accessible UI, local study features and synthetic import tooling.
+5. Track free-tier quota verification as a release prerequisite, not as permission to activate paid services.
+
+## Acceptance criteria
+
+- No repository workflow creates a remote staging environment or a second D1 database.
+- No required feature depends on R2, a paid service or payment-card activation.
+- CI uses synthetic content and does not publish real Scripture text or import artefacts.
+- The existing D1 ID/name remains unchanged unless separately approved.
+- No production deployment occurs without explicit approval.
+- Any service with uncertain card requirements is excluded until verified.
