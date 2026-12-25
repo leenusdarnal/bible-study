@@ -48,3 +48,9 @@ npm test -- --run src/lib/scripture/chapter-index.test.ts
 ```
 
 The validator checks the exact 66-book USFM order, 39/27 testament split, positive per-book chapter counts, 1,189 generated unique deterministic chapter IDs, and 929/260 testament totals. It also enforces the unverified status so the dataset cannot silently become approved through a routine data edit.
+
+## Preview-only chapter navigation
+
+The application provides a chapter navigation preview at `/read/{USFM_CODE}/{chapter}` and from each selected book in the Bible catalogue. It is generated from the compact metadata-only chapter index and is deliberately labelled proposed/unverified. The route displays navigation and study-workspace links only; it does not query or render translation text, create verse identities in D1, or update reading progress.
+
+Do not treat this preview as an approved versification scheme. Before it can become the production reader, verify the exact edition-specific chapter and verse structures, resolve reviewed mapping groups (including the Romans placement difference), obtain territorial publication rights, and publish a validated import. Reading-progress denominators must continue to use only an approved chapter index.
