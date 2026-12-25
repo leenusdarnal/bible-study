@@ -10,6 +10,7 @@ on:
       - "tools/validate_translation_rights.py"
       - "tools/validate_versification_proposals.py"
       - "tools/validate_romans_source_mapping.py"
+      - "tools/audit_usfm_marker_coverage.py"
       - "tests/versification_proposals/**"
       - "tools/validate_usfm_marker_registry.py"
       - "tools/usfm_to_structured_content.py"
@@ -35,6 +36,7 @@ on:
       - "tools/validate_translation_rights.py"
       - "tools/validate_versification_proposals.py"
       - "tools/validate_romans_source_mapping.py"
+      - "tools/audit_usfm_marker_coverage.py"
       - "tests/versification_proposals/**"
       - "tools/validate_usfm_marker_registry.py"
       - "tools/usfm_to_structured_content.py"
@@ -130,6 +132,15 @@ jobs:
           python tools/usfm_semantic_audit.py \
             --source-dir "$RUNNER_TEMP/usfm-source" \
             --output "$RUNNER_TEMP/source-audit-report/semantic-audit.json"
+
+      - name: Audit observed source markers against the editorial registry
+        if: github.event_name != 'pull_request'
+        run: |
+          python tools/audit_usfm_marker_coverage.py \
+            --semantic-audit "$RUNNER_TEMP/source-audit-report/semantic-audit.json" \
+            --registry data/usfm/marker-registry.json \
+            --output "$RUNNER_TEMP/source-audit-report/usfm-marker-coverage.json"
+
       - name: Verify Romans moved-passage source structure
         if: github.event_name != 'pull_request'
         run: |
@@ -144,6 +155,6 @@ jobs:
         if: always() && github.event_name != 'pull_request'
         uses: actions/upload-artifact@v7
         with:
-          name: scripture-source-audit-${{ github.run_id }}
-          path: ${{ runner.temp }}/source-audit-report/
+          name: scripture-source-audit-\${{ github.run_id }}
+          path: \${{ runner.temp }}/source-audit-report/
           if-no-files-found: warn
