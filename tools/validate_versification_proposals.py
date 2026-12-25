@@ -5,7 +5,6 @@ from __future__ import annotations
 import argparse
 import json
 import re
-import sys
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -19,6 +18,10 @@ ALLOWED_CONFIDENCE = {"unreviewed", "high", "medium", "low", "disputed"}
 
 def _non_empty_string(value: Any) -> bool:
     return isinstance(value, str) and bool(value.strip())
+
+
+def _is_reference(value: Any) -> bool:
+    return isinstance(value, str) and REFERENCE_RE.fullmatch(value) is not None
 
 
 def _validate_edition(edition: Any, field: str, errors: list[str]) -> dict[str, Any]:
@@ -63,11 +66,13 @@ def validate_proposal(proposal: Any) -> list[str]:
     if not _non_empty_string(proposal.get("proposal_id")):
         errors.append("proposal_id must be a non-empty string")
     status = proposal.get("status")
-    if status not in ALLOWED_STATUSES:
+    if not isinstance(status, str) or status not in ALLOWED_STATUSES:
         errors.append("status must be pending_human_review, approved or rejected")
-    if proposal.get("group_type") not in ALLOWED_GROUP_TYPES:
+    group_type = proposal.get("group_type")
+    if not isinstance(group_type, str) or group_type not in ALLOWED_GROUP_TYPES:
         errors.append("group_type is not a supported mapping-group type")
-    if proposal.get("confidence") not in ALLOWED_CONFIDENCE:
+    confidence = proposal.get("confidence")
+    if not isinstance(confidence, str) or confidence not in ALLOWED_CONFIDENCE:
         errors.append("confidence is not a supported confidence value")
 
     source = _validate_edition(proposal.get("from_edition"), "from_edition", errors)
@@ -89,11 +94,11 @@ def validate_proposal(proposal: Any) -> list[str]:
             errors.append(f"ordered_correspondence[{index}] must be an object")
             continue
         from_ref, to_ref, order = row.get("from"), row.get("to"), row.get("order")
-        if not isinstance(from_ref, str) or not REFERENCE_RE.fullmatch(from_ref):
+        if not _is_reference(from_ref):
             errors.append(f"ordered_correspondence[{index}].from is not a valid Scripture reference")
         else:
             from_refs.append(from_ref.upper())
-        if not isinstance(to_ref, str) or not REFERENCE_RE.fullmatch(to_ref):
+        if not _is_reference(to_ref):
             errors.append(f"ordered_correspondence[{index}].to is not a valid Scripture reference")
         else:
             to_refs.append(to_ref.upper())
@@ -122,14 +127,14 @@ def validate_proposal(proposal: Any) -> list[str]:
         anchor_reference = anchor.get("reference")
         if anchor_edition not in (source_id, target_id):
             errors.append("additional_source_anchor.edition must match one of the source editions")
-        if not isinstance(anchor_reference, str) or not REFERENCE_RE.fullmatch(anchor_reference):
+        if not _is_reference(anchor_reference):
             errors.append("additional_source_anchor.reference is not a valid Scripture reference")
         if anchor.get("classification") != "footnote_only_anchor":
             errors.append("additional_source_anchor.classification must be footnote_only_anchor")
         if not _non_empty_string(anchor.get("handling")):
             errors.append("additional_source_anchor.handling must explain how the marker is preserved")
         relevant_refs = from_refs if anchor_edition == source_id else to_refs
-        if isinstance(anchor_reference, str) and anchor_reference.upper() in relevant_refs:
+        if _is_reference(anchor_reference) and anchor_reference.upper() in relevant_refs:
             errors.append("the additional annotation anchor must not be counted as a mapped text member")
 
     evidence = proposal.get("evidence")
@@ -172,7 +177,7 @@ def validate_proposal(proposal: Any) -> list[str]:
     if not isinstance(review, dict):
         errors.append("review must be an object")
         review = {}
-    expected_review_status = {"pending_human_review": "pending", "approved": "approved", "rejected": "rejected"}.get(status)
+    expected_review_status = {"pending_human_review": "pending", "approved": "approved", "rejected": "rejected"}.get(status) if isinstance(status, str) else None
     if review.get("review_status") != expected_review_status:
         errors.append("review.review_status must match the proposal status")
     if review.get("requires_human_approval") is not True:
@@ -200,7 +205,7 @@ def validate_proposal(proposal: Any) -> list[str]:
     if proposal.get("proposal_id") == "romans-14-24-26-to-16-25-27":
         expected_from = ["ROM.14.24", "ROM.14.25", "ROM.14.26"]
         expected_to = ["ROM.16.25", "ROM.16.26", "ROM.16.27"]
-        if proposal.get("group_type") != "moved" or from_refs != expected_from or to_refs != expected_to:
+        if group_type != "moved" or from_refs != expected_from or to_refs != expected_to:
             errors.append("Romans proposal must remain the documented 3-to-3 moved correspondence")
         if source_id != "engwebp" or target_id != "eng-kjv":
             errors.append("Romans proposal must retain WEBP as source and KJV as target")
