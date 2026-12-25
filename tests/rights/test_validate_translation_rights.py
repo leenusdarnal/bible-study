@@ -73,6 +73,12 @@ class RightsValidatorTests(unittest.TestCase):
                     item.get("kind") in {"publisher_permissions", "publisher_rights_and_licensing"}
                     for item in record["evidence"]
                 ))
+                provider_kinds = {item.get("kind") for item in record["evidence"]}
+                self.assertIn("api_provider_catalogue", provider_kinds)
+                self.assertIn("api_provider_terms", provider_kinds)
+                if edition_id == "NKJV":
+                    self.assertIn("api_provider_plan", provider_kinds)
+                    self.assertIn("api_provider_privacy_and_attribution", provider_kinds)
                 errors = validate_record(record, "IN")
                 self.assertTrue(any("not approved" in error for error in errors))
 

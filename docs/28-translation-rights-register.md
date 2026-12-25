@@ -48,6 +48,12 @@ Important constraints recorded for review:
 
 The official [Biblica permission request form](https://www.biblica.com/permission-request-form/) states that completing the form is not permission or approval. No NIV text may be imported or published until the exact current edition, applicant eligibility, partner arrangement, territories, display/cache limits and written terms are confirmed.
 
+### API.Bible route checked
+
+API.Bible advertises a $0/month Starter plan for non-commercial apps, with 5,000 API calls per month and up to three eligible copyrighted Bible selections. However, its current [Bible catalogue](https://www.api.bible/bibles) lists the 2011 NIV edition (NIV11) as **Unique License**. API.Bible's [terms](https://www.api.bible/terms-and-conditions) define this as content requiring a direct end-user agreement with the IP holder and explicitly say API.Bible itself does not grant rights to that content. The generic Starter allowance therefore does not establish access to NIV11. A direct Biblica agreement and exact edition/territory terms remain necessary.
+
+API.Bible's current documentation describes Starter express licensing for eligible copyrighted Bibles, but that is not a replacement for a direct unique licence. Confirm the selected edition's status and India availability inside the provider account before considering integration. Do not create an account, accept terms or publish NIV while this remains unresolved.
+
 ## 28.6 NKJV candidate — publisher permission required
 
 The register records NKJV only as a candidate. [BibleGateway's NKJV version information](https://www.biblegateway.com/versions/New-King-James-Version-NKJV-Bible/) identifies Thomas Nelson as the publisher and reproduces the limited-quotation conditions: up to 500 verses, not a complete book, below the stated percentage threshold, and not used in a commentary or other biblical reference work.
@@ -56,6 +62,21 @@ A Bible study and reference platform must not assume it falls within that limite
 
 Before any NKJV import or display, obtain written permission for the precise edition and proposed app use, including territories, display, caching/offline behaviour, redistribution, transformation and any additional restrictions.
 
+### Conditional API.Bible Starter route
+
+The current [API.Bible Bible catalogue](https://www.api.bible/bibles) lists the New King James Version as **Standard License**. API.Bible's [express licensing guidance](https://care.api.bible/article/385-how-to-use-an-express-license) says eligible copyrighted Bibles may be selected on its free Starter plan for non-commercial use, up to three translations, at no additional licensing charge. That creates a potential path for NKJV, but it is conditional and has not been activated for this project.
+
+The current provider terms impose all of the following:
+- Starter is strictly non-commercial: no advertising, paid subscriptions, in-app purchases, sponsorship, or other revenue-generating use.
+- Starter provides 5,000 API calls per month. It has no paid overage; requests fail after the allowance is used.
+- NKJV specifically is available on Starter or Pro only if the app is non-commercial and the selected monthly end-user range does not exceed 5,000. Exceeding the limit requires stopping NKJV use or moving to the commercial plan and adding its commercial licence.
+- The terms limit each individual/legal entity to one free-tier account or application; free usage cannot be aggregated across multiple accounts.
+- A web app must implement the Fair Use Management System (FUMS), unless prohibited by applicable local law. FUMS records Bible/version/book/chapter/verse request usage and anonymous device/session identifiers; a logged-in user identifier is optional and must not contain personal identifiers (the JavaScript tracker hashes it).
+- Starter apps must visibly link to API.Bible. Copyrighted Scripture needs the provider-required copyright information and citations. Content cannot be modified or sublicensed.
+- If content is stored offline, it must be checked for changes at least every 30 days and must not be more than 30 days out of date. The provider may require removal within 24 hours after notice.
+
+These requirements matter to the app's privacy promise, offline plan, typography/formatting choices, quota strategy and future monetisation. Before enabling NKJV, confirm actual availability for an India-based individual account, review and accept the current provider and translation terms yourself, and update the app's privacy notice to describe FUMS. The $0 Starter rate and a catalogue entry are not themselves a licence approval for this project.
+
 ## 28.7 Current boundary
 
-All four records remain unapproved. This change adds only rights metadata and regression tests: it does not change D1, enable R2, acquire or import translation text, create an account with a licensing partner, submit a permission request or publish any translation.
+All four records remain unapproved. The API.Bible route is documented only as a conditional candidate, not as access granted to this app. This change adds only rights metadata and documentation: it does not change D1, enable R2, acquire or import translation text, create an API.Bible or publisher account, accept terms, request a licence, submit a permission request or publish any translation.
