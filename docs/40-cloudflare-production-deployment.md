@@ -5,9 +5,9 @@
 - **Status:** D1 migration completed and validated; Worker deployment workflow prepared. No production Worker deployment performed.
 - **Target:** The single intended production Worker, `bible-study-platform`. No dedicated Bible Study Worker has been deployed yet.
 - **Runtime:** Cloudflare Workers Free, subject to confirming the connected account remains on the genuinely free tier and no payment method or paid activation is required.
-- **Database:** `bible-study-production` (`e28465a5-abd5-423f-bfa6-513792d1b229`) is the application D1 binding. It was populated from the legacy `bible-study-staging` database on 25 December 2026 and structurally validated. The legacy database remains temporarily available as a rollback copy and is not bound to the Worker.
+- **Database:** `bible-study-production` (`e28465a5-abd5-423f-bfa6-513792d1b229`) is the application D1 binding. It was populated from the legacy `bible-study-staging` database on 25 December 2026 and structurally validated. The legacy database was deleted after verification; only `bible-study-production` remains as the application's D1 database.
 - **Storage:** GitHub for public-safe project assets and browser-local storage for personal study data. No R2 or other object storage.
-- **Deployment evidence:** PR #15's hosted Application validation run (run 43) passed the Svelte/TypeScript checks, tests, production build and Wrangler dry-run. This validates the bundle/configuration only; it is not a production deployment or a runtime smoke test.
+- **Deployment evidence:** PR #15's hosted Application validation passed the Svelte/TypeScript checks, tests, production build and Wrangler dry-run. The post-migration main-branch validation also passed these checks. This validates the bundle/configuration only; it is not a production deployment or a runtime smoke test.
 
 ## Verified free-tier budget — checked 25 December 2026
 

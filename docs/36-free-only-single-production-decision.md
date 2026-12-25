@@ -19,7 +19,7 @@ Production deployment, subscription activation, paid add-ons and card entry rema
 |---|---|
 | Application | Existing SvelteKit application and Cloudflare Workers adapter |
 | Production runtime | Cloudflare Workers Free only, provided the account can use it without adding payment details and usage remains within free limits |
-| Production database | Use `bible-study-production` (`e28465a5-abd5-423f-bfa6-513792d1b229`) as the sole application database. The prior `bible-study-staging` database is retained temporarily as a verified migration source/rollback copy pending retirement. |
+| Production database | Use `bible-study-production` (`e28465a5-abd5-423f-bfa6-513792d1b229`) as the sole application database. The former `bible-study-staging` database was deleted after successful migration verification on 25 December 2026. |
 | ORM/schema | Drizzle and checked-in, versioned SQL migrations |
 | Project file storage | Use the existing GitHub repository as the canonical, version-controlled store for public-safe source files, documentation, schemas, metadata, static assets and synthetic fixtures; keep large binaries out of Git where possible |
 | User-local preferences/offline data | Browser storage where appropriate; clearly identify data as device-local and provide export where practical |
@@ -27,7 +27,7 @@ Production deployment, subscription activation, paid add-ons and card entry rema
 | User-specific study data | Browser-local storage for now; no server-side personal-data storage until separately designed and approved |\n| File uploads/object storage | No external object storage for now; GitHub repository storage only for suitable, public-safe project files |
 | Background jobs/cache/realtime | Defer until a concrete requirement exists and a no-card free option is verified |
 
-D1 resource history: the original database `bible-study-staging` (ID `0d805b79-01c6-4789-ab5a-7efbbf93610f`) was replaced through a separately authorized export/import migration on 25 December 2026. The new `bible-study-production` database (ID `e28465a5-abd5-423f-bfa6-513792d1b229`) is the sole application binding. The old database is retained temporarily as a rollback source and is not referenced by the application. Do not create further remote databases or environments.
+D1 resource history: the original database `bible-study-staging` (ID `0d805b79-01c6-4789-ab5a-7efbbf93610f`) was replaced through a separately authorized export/import migration on 25 December 2026. The new `bible-study-production` database (ID `e28465a5-abd5-423f-bfa6-513792d1b229`) is the sole application binding. The old database was deleted after the new database passed row-count, trigger and foreign-key integrity checks. No duplicate D1 database remains. Do not create further remote databases or environments.
 
 ## Explicit exclusions
 
@@ -72,7 +72,7 @@ If any part is unclear or requires a payment method, stop and do not proceed.
 
 ## Implementation consequences
 
-1. Keep the application bound only to `bible-study-production`; retire the legacy source database after the post-migration hold is complete.
+1. Keep the application bound only to `bible-study-production`; do not recreate the retired legacy database.
 2. Use GitHub as the canonical store for public-safe project files; keep R2 and other object storage out of the near-term roadmap. Preserve the import pipeline's storage and rights gates so real imports remain blocked.
 3. Keep the Worker deployment workflow manual and approval-gated; do not deploy automatically on pushes.
 4. Continue building and validating the reader/catalogue, accessible UI, local study features and synthetic import tooling.
