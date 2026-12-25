@@ -165,7 +165,7 @@ The summary helper has a regression test confirming that element/style counts ar
 The official eBible.org archive downloads include `signature.txt.asc`, containing SHA-256 checksums and a GnuPG signature. The source workflow now runs `tools/verify_ebible_archive_signature.py` on both downloaded ZIPs before semantic parsing.
 
 The verifier:
-- downloads the public key from the official `https://ebible.org/key.asc` HTTPS endpoint (never trusting the copy bundled inside the ZIP as its trust root);
+- downloads the public key from the official `https://ebible.org/keys.asc` HTTPS endpoint (never trusting the copy bundled inside the ZIP as its trust root);
 - checks that the downloaded key contains the World English Bible editors fingerprint `54D714D76956DA6673DC1EEA5F62009D93505F26`;
 - imports that key into a temporary, job-local GnuPG home and verifies the archive's signed checksum manifest;
 - checks every signed file digest against the exact member bytes in the ZIP and requires all USFM source members to appear in the signed manifest;
