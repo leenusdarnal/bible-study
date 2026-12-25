@@ -5,6 +5,8 @@
     deleteStudyNote,
     parseStudyNotes,
     serializeStudyNotes,
+    serializeStudyNotesBackup,
+    parseStudyNotesBackup,
     updateStudyNote,
     STUDY_NOTES_STORAGE_KEY,
     type StudyNote
@@ -19,6 +21,8 @@
   let reference = $state('');
   let content = $state('');
   let error = $state('');
+  let backupMessage = $state('');
+  let importInput: HTMLInputElement;
 
   onMount(() => {
     try {
@@ -87,6 +91,44 @@
   function cancelEdit() {
     resetForm();
   }
+  
+  function exportNotes() {
+    try {
+      const backup = serializeStudyNotesBackup(notes);
+      const blob = new Blob([backup], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `bible-study-notes-${new Date().toISOString().slice(0, 10)}.json`;
+      link.click();
+      URL.revokeObjectURL(url);
+      backupMessage = 'Backup downloaded. Keep it somewhere safe; it contains your private notes.';
+      error = '';
+    } catch (cause) {
+      error = cause instanceof Error ? cause.message : 'Unable to export notes.';
+    }
+  }
+
+  async function importNotes(event: Event) {
+    const input = event.currentTarget as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+    backupMessage = '';
+    try {
+      if (file.size > 12_000_000) throw new Error('Backup file is too large.');
+      const imported = parseStudyNotesBackup(await file.text());
+      const accepted = window.confirm(`Replace your current ${notes.length} notes with ${imported.length} notes from this backup? This cannot be undone.`);
+      if (!accepted) return;
+      if (persist(imported)) {
+        resetForm();
+        backupMessage = `Imported ${imported.length} notes successfully.`;
+      }
+    } catch (cause) {
+      error = cause instanceof Error ? cause.message : 'Unable to import this backup.';
+    } finally {
+      input.value = '';
+    }
+  }
 </script>
 
 <svelte:head>
@@ -107,7 +149,7 @@
 
   <div class="privacy-banner" role="status">
     <span aria-hidden="true">⌂</span>
-    <div><strong>Private to this device</strong><p>Your notes are saved in this browser only. They are not uploaded to the Bible Study server or GitHub. Clearing browser data can erase them, so an export option will be added before this feature is considered complete.</p></div>
+    <div><strong>Private to this device</strong><p>Your notes are saved in this browser only. They are not uploaded to the Bible Study server or GitHub. Clearing browser data can erase them, so export regular backups to keep your notes safe.</p></div>
   </div>
 
   {#if !ready}
@@ -136,6 +178,11 @@
       </section>
 
       <section class="notes-list" aria-labelledby="notes-heading">
+        <div class="backup-actions">
+          <button type="button" onclick={exportNotes} disabled={!storageAvailable}>Export backup</button>
+          <label class="import-button">Import backup<input bind:this={importInput} type="file" accept="application/json,.json" onchange={importNotes} /></label>
+        </div>
+        {#if backupMessage}<p class="backup-message" role="status">{backupMessage}</p>{/if}
         <div class="list-heading">
           <div><span class="eyebrow">YOUR LIBRARY</span><h2 id="notes-heading">Saved notes <span>{notes.length}</span></h2></div>
           <label class="search-wrap"><span class="sr-only">Search notes</span><input bind:value={search} type="search" placeholder="Search notes…" /></label>
@@ -189,6 +236,7 @@
   .error{font-size:11px;color:#a23f35;margin:4px 0}
   .list-heading{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:17px}.list-heading h2{margin-bottom:0}.list-heading h2 span{font:11px Arial,sans-serif;color:#788475;background:#edf0e9;border-radius:20px;padding:5px 8px;vertical-align:middle}
   .search-wrap{width:min(190px,45%);margin:0}.search-wrap input{padding:9px 10px;font-size:10px}
+  .backup-actions{display:flex;justify-content:flex-end;gap:8px;margin:-4px 0 15px}.backup-actions button,.import-button{border:1px solid #dfe2d8;border-radius:6px;background:#f4f5ef;color:#52634f;padding:8px 10px;font-size:10px;font-weight:700;cursor:pointer}.backup-actions button:disabled{opacity:.5;cursor:not-allowed}.import-button input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.backup-message{font-size:10px;color:#526b4e;margin:-5px 0 12px}
   .note-cards{display:grid;gap:10px}.note-card{border:1px solid #e9e7de;border-radius:8px;padding:15px 16px;background:#fffefa}
   .note-meta{display:flex;justify-content:space-between;gap:8px;color:#969b90;font-size:8px;letter-spacing:.6px}.note-card h3{font-size:19px;color:#3a493b;margin:10px 0 4px}
   .reference{font-size:10px;font-weight:700;color:#73836d;margin:0 0 9px}.note-body{font-size:11px;line-height:1.75;color:#737d72;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}

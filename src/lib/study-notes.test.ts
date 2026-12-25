@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   createStudyNote,
+  parseStudyNotesBackup,
+  serializeStudyNotesBackup,
   deleteStudyNote,
   parseStudyNotes,
   serializeStudyNotes,
@@ -54,5 +56,23 @@ describe('browser-local study notes', () => {
 
   it('rejects updates to missing notes', () => {
     expect(() => updateStudyNote([], 'missing', { title: 'A', content: 'B' }, timestamp)).toThrow(/not found/);
+  });
+});
+
+describe('study notes backup', () => {
+  it('exports and imports a versioned backup', () => {
+    const note = createStudyNote({ title: 'Hope', reference: 'Romans 5', content: 'A reflection' }, timestamp, 'backup-1');
+    const backup = serializeStudyNotesBackup([note], timestamp);
+    expect(parseStudyNotesBackup(backup)).toEqual([note]);
+  });
+
+  it('rejects malformed, unsupported and invalid backups', () => {
+    expect(() => parseStudyNotesBackup('{broken')).toThrow(/valid JSON/);
+    expect(() => parseStudyNotesBackup(JSON.stringify({ format: 'other', version: 1, exportedAt: timestamp, notes: [] }))).toThrow(/not supported/);
+    expect(() => parseStudyNotesBackup(JSON.stringify({ format: 'bible-study-notes', version: 1, exportedAt: timestamp, notes: [{ id: 'bad' }] }))).toThrow(/invalid/);
+  });
+
+  it('rejects backups above the size limit', () => {
+    expect(() => parseStudyNotesBackup(' '.repeat(12_000_001))).toThrow(/too large/);
   });
 });
