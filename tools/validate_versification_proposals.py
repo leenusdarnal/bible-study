@@ -10,7 +10,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
-REFERENCE_RE = re.compile(r"^[A-Z0-9]{3}\\.[1-9][0-9]*\\.[1-9][0-9]*[a-z]?$", re.IGNORECASE)
+REFERENCE_RE = re.compile(r"^[A-Z0-9]{3}[.][1-9][0-9]*[.][1-9][0-9]*[a-z]?$", re.IGNORECASE)
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 ALLOWED_STATUSES = {"pending_human_review", "approved", "rejected"}
 ALLOWED_GROUP_TYPES = {"equivalent", "split", "combined", "moved", "subverse", "partial", "approximate", "absent", "complex"}
@@ -152,19 +152,19 @@ def validate_proposal(proposal: Any) -> list[str]:
     note_matches = [item for item in evidence_by_kind.get("primary_source_note", [])
                     if item.get("source_id") == source_id
                     and item.get("member") == source.get("source_member")
-                    and item.get("reference", "").upper() in from_refs]
+                    and _is_reference(item.get("reference")) and item.get("reference").upper() in from_refs]
     if not note_matches:
         errors.append("evidence must cite a primary source note at a mapped source reference")
     anchor_matches = [item for item in evidence_by_kind.get("primary_source_anchor", [])
                       if item.get("source_id") == anchor_edition
                       and item.get("member") == (source.get("source_member") if anchor_edition == source_id else target.get("source_member"))
-                      and item.get("reference", "").upper() == (anchor_reference or "").upper()]
+                      and _is_reference(item.get("reference")) and _is_reference(anchor_reference) and item.get("reference").upper() == anchor_reference.upper()]
     if not anchor_matches:
         errors.append("evidence must cite the additional source anchor in the correct edition member")
     target_matches = [item for item in evidence_by_kind.get("target_source_structure", [])
                       if item.get("source_id") == target_id
                       and item.get("member") == target.get("source_member")
-                      and [str(ref).upper() for ref in item.get("references", [])] == to_refs]
+                      and isinstance(item.get("references"), list) and all(_is_reference(ref) for ref in item.get("references", [])) and [ref.upper() for ref in item.get("references", [])] == to_refs]
     if not target_matches:
         errors.append("evidence must confirm the ordered target references in the target source member")
 
