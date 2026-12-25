@@ -100,6 +100,16 @@
           "kind": "review_note",
           "reference": "docs/28-translation-rights-register.md",
           "note": "Exact NIV edition, applicant eligibility, project maturity, partner terms, territories, online display, cache/offline behaviour and any applicable charges must be confirmed in writing."
+        },
+        {
+          "kind": "api_provider_catalogue",
+          "reference": "https://api.bible/bibles",
+          "note": "The currently listed English NIV 2011 edition (NIV11) is classified as Unique License. API.Bible's terms define Third Party IP Content as material requiring a direct end-user license from the IP Holder and state that API.Bible itself does not grant those rights. Do not assume NIV is covered by the generic free Starter plan; obtain the current exact-edition, India-territory agreement from Biblica/API.Bible."
+        },
+        {
+          "kind": "api_provider_terms",
+          "reference": "https://api.bible/terms-and-conditions",
+          "note": "API.Bible Starter is $0/month, non-commercial only, with up to 3 eligible copyrighted Bible selections and 5,000 API calls/month. Unique-license content may require a separate direct IP-Holder agreement. This is not approval for NIV, and no API.Bible account or licence has been created."
         }
       ],
       "review": {
@@ -139,6 +149,26 @@
           "kind": "review_note",
           "reference": "docs/28-translation-rights-register.md",
           "note": "A Bible-study/reference product must not assume that its use qualifies for limited quotation. Obtain written permission covering exact edition, digital display, storage/cache, territory and product functions."
+        },
+        {
+          "kind": "api_provider_catalogue",
+          "reference": "https://api.bible/bibles",
+          "note": "The currently listed New King James Version is classified as Standard License. API.Bible advertises Starter express licensing for up to 3 eligible copyrighted Bibles at no additional cost for non-commercial applications, subject to specific translation restrictions and current plan availability."
+        },
+        {
+          "kind": "api_provider_terms",
+          "reference": "https://api.bible/terms-and-conditions",
+          "note": "API.Bible's NKJV-specific restriction limits Starter/Pro availability to non-commercial applications whose selected end-user range does not exceed 5,000 monthly end users. NKJV use must stop or move to a commercial plan and commercial licence if the threshold is exceeded."
+        },
+        {
+          "kind": "api_provider_plan",
+          "reference": "https://care.api.bible/article/392-how-to-create-a-new-app",
+          "note": "Starter currently lists $0/month, up to 3 copyrighted Bibles and 5,000 API calls per month. The Starter plan is strictly non-commercial; usage beyond the monthly call limit returns errors rather than paid overages. Exact NKJV access for the developer's country and selected use must be confirmed in the account's Bible selection screen before use."
+        },
+        {
+          "kind": "api_provider_privacy_and_attribution",
+          "reference": "https://api.bible/terms-and-conditions",
+          "note": "API.Bible requires its Fair Use Management System for web apps unless prohibited by local law. It records an anonymous device ID, session ID, requested scripture/version/book/chapter/verse usage and optional user ID; the JavaScript tracker hashes user IDs. Starter also requires visible API.Bible attribution and copyright citation for each copyrighted translation. This usage measurement must be reflected in the app's privacy notice."
         }
       ],
       "review": {
