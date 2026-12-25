@@ -90,6 +90,27 @@ export function parseLibraryImport(raw: string): LibraryNote[] {
   return value.notes.map((note) => ({ ...note, title: note.title.trim() }));
 }
 
+export function parseStoredLibrary(raw: string): LibraryNote[] {
+  if (new TextEncoder().encode(raw).byteLength > MAX_LIBRARY_BYTES) {
+    throw new Error('Stored library exceeds the supported size.');
+  }
+  let value: unknown;
+  try {
+    value = JSON.parse(raw);
+  } catch {
+    throw new Error('Stored library is not valid JSON.');
+  }
+  if (!Array.isArray(value) || value.length > 5_000 || !value.every(validateNote)) {
+    throw new Error('Stored library contains invalid notes.');
+  }
+  const ids = new Set<string>();
+  for (const note of value) {
+    if (ids.has(note.id)) throw new Error('Stored library contains duplicate note identifiers.');
+    ids.add(note.id);
+  }
+  return value.map((note) => ({ ...note, title: note.title.trim() }));
+}
+
 export function mergeLibraryNotes(current: LibraryNote[], incoming: LibraryNote[]): LibraryNote[] {
   const merged = new Map(current.map((note) => [note.id, note]));
   for (const note of incoming) {
