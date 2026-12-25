@@ -427,3 +427,17 @@ button { color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   body { transition:none; }
 }
+
+@media(max-width:800px) {
+  .notes-page .notes-layout { grid-template-columns:1fr; }
+  .notes-page .page-header { min-height:130px; }
+}
+@media(max-width:520px) {
+  .notes-page { padding-inline:16px; }
+  .notes-page .page-header { gap:10px; flex-wrap:wrap; padding:18px 0; }
+  .notes-page .page-header>div { order:3; width:100%; text-align:left; }
+  .notes-page .notes-layout { margin-top:18px; }
+  .notes-page .list-heading { align-items:flex-start; flex-direction:column; }
+  .notes-page .search-wrap { width:100%; }
+  .notes-page footer { flex-direction:column; }
+}
