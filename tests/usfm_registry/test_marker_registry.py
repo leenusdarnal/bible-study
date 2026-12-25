@@ -10,6 +10,16 @@ REGISTRY=json.loads((ROOT/"data/usfm/marker-registry.json").read_text(encoding="
 class MarkerRegistryTests(unittest.TestCase):
     def test_registry_is_valid_and_marker_ids_are_unique(self):
         self.assertEqual(validate_registry(REGISTRY),[])
+    def test_source_observed_draft_markers_remain_pending_review(self):
+        observed_markers = {"bk", "cl", "ili", "imt1", "ip", "is1", "mi", "mt3", "nb", "qs"}
+        entries = {item["marker"]: item for item in REGISTRY["markers"]}
+        self.assertTrue(observed_markers.issubset(entries))
+        for marker in observed_markers:
+            self.assertEqual(entries[marker]["review_status"], "pending_review")
+            self.assertTrue(entries[marker]["standard_reference"].startswith("https://ubsicap.github.io/usfm/"))
+        self.assertEqual(REGISTRY["coverage"]["status"], "initial_partial")
+        self.assertEqual(REGISTRY["coverage"]["review_status"], "pending_editorial_review")
+
     def test_known_marker_resolves_to_structured_node(self):
         node=resolve_marker(REGISTRY,"s1",attributes={"level":1},text="Heading",source_order=7)
         self.assertEqual(node["node_type"],"section_heading")
