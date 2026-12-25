@@ -223,7 +223,7 @@ def main() -> int:
             registry_path=args.registry,
         )
         args.output.parent.mkdir(parents=True, exist_ok=True)
-        args.output.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\\n", encoding="utf-8")
+        args.output.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     except (OSError, json.JSONDecodeError, RomansSourceAuditError) as exc:
         print(json.dumps({"valid": False, "error": str(exc)}, indent=2))
         return 1
