@@ -29,9 +29,9 @@ Build a Scripture-centred study platform with traceable sources, clear distincti
 These are hard project boundaries, not suggestions:
 
 - **Do not enable Cloudflare R2**, create buckets, add R2 bindings or upload source artefacts unless the owner explicitly authorises that exact work.
-- **Do not import, stage or publish real Bible wording** into D1, R2, GitHub, CI artifacts or the application. Use synthetic fixtures and metadata-only reports unless separately authorised.
-- **Do not deploy a Worker or publish a public application** without explicit owner authorisation.
-- The existing D1 staging database contains catalogue/schema metadata; do not assume that permission to change application code grants permission to mutate live data.
+- **Do not import, stage or publish real Bible wording** into D1, GitHub, CI artifacts or the application without separate authorisation and all rights/editorial gates. The dedicated source-audit workflow is permitted to parse the selected public WEBP/KJV archives in an ephemeral GitHub Actions runner workspace; it must retain no source wording and upload metadata-only reports.
+- **App-only deployment to the existing production Worker** is authorized only by an owner-directed, validated merge to `main`, as documented in `docs/40-cloudflare-production-deployment.md`. Do not deploy from pull-request branches. This does not authorize D1 migrations, new Cloudflare resources, real-text import or publication; each remains separately gated.
+- The sole `bible-study-production` D1 database contains catalogue/schema metadata only. Do not assume that permission to change application code grants permission to mutate live data.
 - Translation rights remain review-required until documented approval is recorded. Source checksums, parser compatibility and technical validation do not establish copyright permission.
 - Preserve the source-native versification labels, annotations, footnote-only anchors, structured content and provenance. Do not silently normalize, discard or fabricate source content.
 - Never bypass the rights register, marker review, versification review, reviewer approval or publication state machine.
@@ -44,7 +44,7 @@ These are hard project boundaries, not suggestions:
 - For a behavior fix, add a regression test where practical and demonstrate the unfixed failure before applying the fix.
 - For application changes, run Svelte/TypeScript checks, Vitest and the production build. For Python tooling, run focused `unittest` coverage and the relevant validator. For schema changes, run the existing fresh-SQLite and D1 regression checks.
 - Inspect CI against the exact commit. A local pass is not a hosted CI pass. Browser/device testing is only complete when performed against the actual target environment; clearly mark unavailable previews or physical-device checks as not run.
-- Do not merge, deploy, enable infrastructure, or run a real import unless the owner explicitly requests that action.
+- Merge a validated pull request only when the owner has directed the implementation/continuation. A main merge authorizes only the app deployment described above. Do not enable new infrastructure, run migrations, or run a real import unless the owner explicitly authorizes that exact operation.
 - Review security, accessibility, reliability, performance, cost, maintainability and migration/rollback effects proportionately to the change.
 
 ## ForgeKit skills

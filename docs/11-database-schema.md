@@ -13,7 +13,7 @@ This is a design specification, not an executed migration. Implement in slices a
 3. Use explicit foreign keys, NOT NULL, UNIQUE, CHECK constraints and composite indexes. Verify foreign-key enforcement in the deployed D1 environment.
 4. Default to RESTRICT for published knowledge and source records. Use CASCADE only for genuinely dependent rows.
 5. Retire published records instead of silently deleting them. Preserve source and editorial history.
-6. Keep large files, scans, images, audio and import archives in R2. D1 stores structured data, metadata and R2 object keys.
+6. D1 stores structured records and metadata only. No remote object storage is approved; keep public-safe project files in GitHub and personal study data in browser-local storage. Features requiring persistent private files are blocked.
 7. Avoid unenforceable polymorphic foreign keys for core relationships. Prefer typed join tables.
 8. Store flexible metadata as validated JSON text only where fields are genuinely variable; frequently filtered data belongs in columns.
 9. Keep public knowledge separate from private user data. Enforce ownership and roles on the server.
@@ -47,7 +47,7 @@ A printed reference such as Psalm 3:1 is not a globally unique identity.
 | translation_content_blocks | id PK, edition_id FK, scheme/work/chapter/anchor, block_order, block_type, source marker/member/order, metadata JSON |
 | translation_content_nodes | id PK, block_id FK, same-block parent, deterministic order path, node_type, source marker, text, attributes/raw value, source order |
 | scripture_import_runs | id PK, edition/scheme FK, archive provenance/hash/object key, parser profile, state, manifest, approval/publication metadata |
-| scripture_import_files | id PK, run FK, member/hash/size/book ID, parse status, canonical USX R2 key/hash, structural counts |
+| scripture_import_files | id PK, run FK, member/hash/size/book ID, parse status, canonical USX storage key/hash (reserved; no object-storage provider is active), structural counts |
 | scripture_import_staging_units | id PK, run/file/scheme/work FK, source chapter/unit labels and order, content state/text/structured JSON, validation status |
 | scripture_import_validation_results | id PK, run/file/work FK, rule/severity/result, source reference, detail JSON |
 | scripture_import_run_events | id PK, run FK, append-only event order, event type, from/to status, actor and detail |
@@ -100,7 +100,7 @@ Typed relationship records distinguish facts such as parent-child from thematic 
 | event_dates | id PK, event_entity_id FK, chronology_model_id FK, earliest_date_text, latest_date_text, date_precision, date_basis, source_id FK, confidence, notes |
 | event_place_links | id PK, event_entity_id FK, place_entity_id FK, role, source_id FK, notes |
 
-Allow competing place identifications and chronology models. Coordinates do not prove identification. D1 stores simple coordinates or references versioned GeoJSON in R2; do not assume PostGIS. Preserve uncertain date expressions rather than forcing false precision.
+Allow competing place identifications and chronology models. Coordinates do not prove identification. D1 stores simple coordinates. Large GeoJSON assets remain out of D1; no remote file store is currently in scope, so such layers must be deferred or served from a separately approved public-safe source. Preserve uncertain date expressions rather than forcing false precision.
 
 ## 11.5 Sources, research and textual criticism
 
@@ -185,7 +185,7 @@ Every private library operation must enforce user ownership on the server. Notes
 | entity_merge_history | id PK, source_entity_id FK, surviving_entity_id FK, reason, approved_by, merged_at, reversal_of_id FK |
 | search_documents | id PK, document_type, document_id, title, body_text, language_tag, visibility, updated_at |
 
-Keep immutable source snapshots in R2. Staging retains raw records and validation outcomes. Publication is a separate controlled operation. Search projections are rebuildable and are not the source of truth. Use SQLite FTS5 only after verifying support and behaviour in the deployed D1 runtime.
+Do not put immutable source snapshots or raw Scripture content in D1 or the public repository. The current source-audit process downloads archives ephemerally and stores metadata-only evidence. Real text staging remains blocked until a compliant private-storage solution is approved. Staging must retain only content that has passed rights, provenance and editorial checks. Publication is a separate controlled operation. Search projections are rebuildable and are not the source of truth. Use SQLite FTS5 only after verifying support and behaviour in the deployed D1 runtime.
 
 ## 11.9 Index and integrity plan
 

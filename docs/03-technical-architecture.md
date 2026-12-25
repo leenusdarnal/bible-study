@@ -22,7 +22,7 @@
 | UI primitives/components | shadcn-svelte + Bits UI |
 | ORM | Drizzle ORM |
 | Relational database | Cloudflare D1 |
-| Object/file storage | Cloudflare R2 |
+| Object/file storage | No remote object storage in the current implementation; GitHub holds public-safe repository files and browser storage holds device-local data |
 | Cache/configuration | Cloudflare KV where appropriate |
 | Background jobs | Cloudflare Queues and Workflows |
 | Coordination/realtime | Durable Objects only where needed |
@@ -54,7 +54,7 @@ Keep business logic out of presentation components. Validate all untrusted input
 
 - Workers: SvelteKit application and server endpoints.
 - D1: structured relational records.
-- R2: original imports, permitted documents, media and generated exports.
+- Remote object storage: excluded by the accepted free-only/no-card decision. Do not store source archives, Scripture wording or private data in public GitHub; defer any feature requiring persistent private files until a compliant service is separately approved.
 - KV: suitable cache/configuration use cases, not the authoritative relational store.
 - Queues/Workflows: imports, indexing and longer-running background work.
 - Durable Objects: introduce only for coordination or realtime use cases that require them.
@@ -65,11 +65,11 @@ Keep business logic out of presentation components. Validate all untrusted input
 
 D1 is SQLite-based. Design for SQLite semantics, supported constraints and indexes. It is not PostgreSQL and does not provide PostGIS. Do not assume PostgreSQL extensions or SQL syntax.
 
-Keep large files in R2, not D1. Use efficient indexed queries and pagination. Validate expected record volume, query patterns and account limits before importing large datasets. Preserve stable IDs and an export/migration strategy. Recheck current D1 limits and pricing at implementation time.
+Do not store large files in D1 or public GitHub. There is no approved remote object store in the current architecture, so features requiring persistent private files remain deferred. Use efficient indexed queries and pagination for D1 records, validate expected volume and limits, and preserve stable IDs and an export/migration strategy.
 
 ## 3.6 Data flow
 
-External dataset -> R2 source snapshot -> D1 staging metadata and parsed records -> validation/reconciliation -> editorial approval -> approved D1 records -> public application.
+External dataset -> ephemeral source acquisition and audit -> metadata-only evidence -> rights/source/editorial review -> separately approved private storage (not currently available) -> D1 staging -> validation/reconciliation -> editorial approval -> approved D1 records -> public application.
 
 Background processing should be idempotent and resumable. Keep source versions, checksums, logs and import outcomes.
 
@@ -98,7 +98,7 @@ Before implementation, verify:
 - Drizzle migration behaviour for D1.
 - Authentication library compatibility.
 - Map tile source availability, terms and attribution.
-- R2 versioning and independent backup options.
+- A compliant private-storage and independent-backup option, only if a future owner-approved infrastructure decision replaces the current no-object-storage constraint.
 - Cloudflare service pricing and free-tier constraints.
 
 Official starting points:

@@ -4,7 +4,7 @@
 
 The batch orchestrator coordinates the existing source-audit, semantic-audit and one-member structured-conversion components. It creates private structured outputs for the 66-book launch canon and a complete preflight manifest covering every USFM archive member.
 
-It is a local staging utility only. It does not upload archives or canonical USX to R2, write D1 import rows, approve rights or editorial decisions, or publish Scripture.
+It is a local conversion utility only. It does not upload archives or canonical USX to remote storage, write D1 import rows, approve rights or editorial decisions, or publish Scripture.
 
 ## 32.2 Inputs
 
@@ -36,7 +36,7 @@ The new private output directory contains:
 
 The JSON conversion files and local canonical XML contain Bible text. They must remain in private storage and must never be committed to the repository or uploaded as public CI artifacts.
 
-The manifest records remote canonical-USX object status as pending. Local file creation is not represented as successful R2 storage or immutable-object verification. Archive signature state, rights, marker approval, versification approval and private object storage remain independently gated.
+The manifest records remote canonical-USX object status as pending. Local file creation is not represented as successful private storage or immutable-object verification. Archive signature state, rights, marker approval, versification approval and private object storage remain independently gated.
 
 ## 32.5 Run
 
@@ -59,6 +59,6 @@ The output directory must not already exist. The tool prints a metadata-only sum
 
 ## 32.6 Relationship to preflight
 
-Pass the generated manifest to `scripture_import_preflight.py` with the current rights register, marker registry and versification proposal directory. With the current project state, preflight is expected to remain blocked: local canonical USX files are not verified remote objects, R2 storage is not enabled, and the required rights and editorial approvals remain pending.
+Pass the generated manifest to `scripture_import_preflight.py` with the current rights register, marker registry and versification proposal directory. With the current project state, preflight is expected to remain blocked: local canonical USX files are not verified in an approved private store, no object storage is in scope, and the required rights and editorial approvals remain pending.
 
 A successful batch means only that the local conversion orchestration completed. It is not an import, staging approval or publication decision.

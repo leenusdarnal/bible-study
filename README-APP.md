@@ -17,10 +17,13 @@ Follow [the free-only, single-production decision](docs/36-free-only-single-prod
 
 - Use only services that are free for the required usage and do not require payment-card details.
 - Exactly one remote production environment; no staging or preview environment.
-- Use `bible-study-production` (`e28465a5-abd5-423f-bfa6-513792d1b229`) as the sole application D1 database. The legacy source database `bible-study-staging` is retained temporarily while the migration is finalized; it is not the application binding.
-- GitHub is the canonical storage for public-safe project files, documentation, schemas, metadata, small static assets and synthetic fixtures.\n- The repository is public: never commit secrets, private user data, original Bible archives or translation text without explicit public redistribution clearance.\n- User-specific notes, highlights and preferences remain browser-local for now.\n- R2, paid add-ons, paid plans and card-required trials are excluded.
-- Local development and CI are allowed; CI uses synthetic fixtures and local databases.
-- Production deployment requires explicit owner approval.
+- Use `bible-study-production` (`e28465a5-abd5-423f-bfa6-513792d1b229`) as the sole application D1 database. The legacy `bible-study-staging` database was deleted after the migration was verified on 25 December 2026.
+- GitHub is the canonical storage for public-safe project files, documentation, schemas, metadata, small static assets and synthetic fixtures.
+- The repository is public: never commit secrets, private user data, original Bible archives or translation text without explicit public redistribution clearance.
+- User-specific notes, highlights and preferences remain browser-local for now.
+- R2, paid add-ons, paid plans and card-required trials are excluded.
+- Local development and CI are allowed. Application tests use synthetic fixtures and local databases; the separate source-audit workflow downloads official archives into an ephemeral runner workspace and publishes metadata-only reports.
+- Merging a validated pull request to `main` authorizes deployment of that application build to the existing production Worker. Database migrations and real Scripture import/publication remain separate, explicitly gated operations.
 
 ## Local development
 
@@ -38,7 +41,7 @@ npm run build
 
 ## Current implementation
 
-The dashboard and `/bible` catalogue are connected to the existing D1 canon. The Bible page supports searching the 66-book catalogue, filtering by testament, selecting a book and checking for verified chapter structure.
+The production dashboard and `/bible` catalogue are connected to the sole D1 canon. The Bible page supports searching the 66-book catalogue, filtering by testament and selecting a book. The chapter reader route remains a clearly labelled metadata preview, not an approved Bible text reader.
 
 Chapter navigation and verse text are intentionally unavailable until a verified versification scheme and rights-cleared translation edition are approved for publication. Account features, personal library, reading plans, offline support and passage search remain future work.
 
@@ -50,4 +53,4 @@ Do not put source archives, parsed Bible wording or licensed translation text in
 
 ## Deployment
 
-The Worker configuration is a starting point, not permission to deploy. Do not activate R2, create additional databases/environments, enter payment details or deploy production without explicit owner approval and confirmation that the selected service requires no payment card.
+The production Worker is deployed at `https://bible-study.leenusdarnal.workers.dev`. Do not activate R2, create additional databases/environments, enter payment details or add paid services. The application deployment workflow validates every `main` commit and deploys only the validated artifact to this single production Worker; it never applies D1 migrations or imports Scripture.

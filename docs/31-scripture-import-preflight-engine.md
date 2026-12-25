@@ -7,7 +7,7 @@
 
 ## 31.1 Purpose
 
-Preflight is the quality gate between per-member conversion and creation of a validated Scripture import run. It checks the complete declared archive inventory, parser/converter provenance, canonical USX object evidence, source-native verse projections, marker registry approval, territory-specific rights, source-specific versification decisions and private object-storage verification.
+Preflight is the quality gate between per-member conversion and creation of a validated Scripture import run. It checks the complete declared archive inventory, parser/converter provenance, canonical USX object evidence, source-native verse projections, marker registry approval, territory-specific rights, source-specific versification decisions and an approved private-storage check. The current no-object-storage architecture means that this final gate cannot pass for real Scripture text.
 
 It deliberately fails closed. A missing approval or an unverified object is a blocking finding, not a default permission. The report is metadata-only and does not copy verse wording, note bodies or converted content into the report.
 
@@ -37,7 +37,7 @@ The manifest is JSON with `schema_version: 1` and these top-level properties:
 | `required_permissions` | Required rights uses; must include `display`, `cache` and `transform`, and may additionally include `redistribute` |
 | `archive_members` | Exact complete USFM inventory; each member has its path, uncompressed SHA-256, book IDs, parser/round-trip results, profile, canonical USX object key/hash/status and explicit inclusion/exclusion decision. Included members also have a converted-output path |
 | `versification` | Source scheme code, approved state, named reviewer/date/decision, import mode and explicit excluded pending proposal IDs |
-| `storage` | Private-bucket assertion and verified immutable archive/canonical-USX object status |
+| `storage` | Verified archive/canonical-USX objects in an approved private store; currently unsatisfied because no object storage is approved |
 
 The member inventory is compared with the total expected archive count. Every source member, including material outside the launch canon, must pass parsing and canonical round-trip checks and have a checksum-verified canonical USX object. Each member must be explicitly marked `included` or `excluded`. Only included members require a converted output, and every excluded member requires a reason and an explicit not-for-publication flag. All 66 Protestant-canon books must be included; non-canon book content must be excluded from the initial release. Every included member's converted output must agree with the manifest's edition, source package, source-member path, source checksum, parser profile, converter identity and registry version.
 
@@ -58,7 +58,7 @@ The engine currently validates:
 - source-native book/chapter/verse addresses, duplicate address detection and consistent `text`, `annotation_only` and `empty_marker` states;
 - rights approval for the requested territory, display/cache permissions, reviewer evidence and exact source archive checksum;
 - source-specific versification approval and explicit treatment of matching pending cross-edition mapping proposals;
-- private object-storage configuration and verified archive/canonical USX objects.
+- an approved private-storage configuration and verified archive/canonical USX objects (not available under the current infrastructure decision).
 
 The 66-book gate is the initial Protestant-canon scope. The complete source ZIP is still inventoried and parsed: WEBP's front matter/glossary and KJV's front matter plus Apocrypha/Deuterocanon books must be recorded as explicitly excluded where outside this release scope. This does not silently approve importing additional KJV books into the first-release canon.
 
@@ -100,8 +100,8 @@ The current project data is deliberately not preflight-ready:
 - the marker registry is still initial/partial and pending editorial review;
 - the Romans 14/16 moved-passage proposal remains pending human review;
 - detached archive signature verification has not been completed;
-- R2 is not enabled, so private archive/canonical-USX objects cannot yet be verified.
+- R2 and all object storage are excluded by the accepted free-only/no-card decision; no private archive/canonical-USX objects can be verified.
 
 These blockers are expected. The synthetic tests use explicitly synthetic approvals and content only to prove the validator's pass/fail behaviour; they do not modify the real rights register, marker registry or versification decisions.
 
-This implementation does not enable R2, process real WEBP/KJV text, write to D1 or publish Scripture.
+This implementation does not enable object storage, write real WEBP/KJV text to D1 or publish Scripture.
