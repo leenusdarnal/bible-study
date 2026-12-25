@@ -15,7 +15,7 @@
   "coverage": {
     "status": "initial_partial",
     "review_status": "pending_editorial_review",
-    "note": "Initial mappings are conservative implementation hypotheses for common USFM/USX styles. This registry is not an exhaustive inventory of the source archives and does not certify publisher semantics."
+    "note": "All styles observed in the current WEBP/KJV source archives are represented by draft registry entries. Semantic mappings remain pending editorial review; coverage must not be considered approved or import-ready."
   },
   "unknown_marker_policy": {
     "node_type": "unknown_marker",
@@ -30,11 +30,41 @@
   },
   "markers": [
     {
-      "marker": "id",
-      "category": "document",
-      "semantic": "book_identity",
-      "node_type": "other",
+      "marker": "add",
+      "category": "character",
+      "semantic": "added_words",
+      "node_type": "span",
       "review_status": "pending_review"
+    },
+    {
+      "marker": "b",
+      "category": "break",
+      "semantic": "blank_line",
+      "node_type": "paragraph",
+      "review_status": "pending_review"
+    },
+    {
+      "marker": "bd",
+      "category": "character",
+      "semantic": "bold",
+      "node_type": "span",
+      "review_status": "pending_review"
+    },
+    {
+      "marker": "bdit",
+      "category": "character",
+      "semantic": "bold_italic",
+      "node_type": "span",
+      "review_status": "pending_review"
+    },
+    {
+      "marker": "bk",
+      "category": "character",
+      "semantic": "quoted_book_title",
+      "node_type": "span",
+      "review_status": "pending_review",
+      "standard_reference": "https://ubsicap.github.io/usfm/characters/index.html",
+      "standard_note": "Character style marking a quoted book title."
     },
     {
       "marker": "c",
@@ -44,16 +74,116 @@
       "review_status": "pending_review"
     },
     {
-      "marker": "v",
-      "category": "reference",
-      "semantic": "verse_boundary",
+      "marker": "cl",
+      "category": "paragraph",
+      "semantic": "chapter_display_label",
+      "node_type": "chapter_heading",
+      "review_status": "pending_review",
+      "standard_reference": "https://ubsicap.github.io/usfm/chapters_verses/index.html",
+      "standard_note": "Chapter label for presentations that render chapter divisions as headings."
+    },
+    {
+      "marker": "d",
+      "category": "heading",
+      "semantic": "descriptive_title",
+      "node_type": "section_heading",
+      "review_status": "pending_review"
+    },
+    {
+      "marker": "ef",
+      "category": "annotation",
+      "semantic": "extended_note_container",
+      "node_type": "footnote",
+      "review_status": "pending_review"
+    },
+    {
+      "marker": "em",
+      "category": "character",
+      "semantic": "emphasis",
+      "node_type": "span",
+      "review_status": "pending_review"
+    },
+    {
+      "marker": "ex",
+      "category": "annotation",
+      "semantic": "extended_cross_reference_container",
+      "node_type": "cross_reference",
+      "review_status": "pending_review"
+    },
+    {
+      "marker": "f",
+      "category": "annotation",
+      "semantic": "footnote_container",
       "node_type": "other",
       "review_status": "pending_review"
     },
     {
-      "marker": "ide",
-      "category": "metadata",
-      "semantic": "encoding_declaration",
+      "marker": "fe",
+      "category": "annotation",
+      "semantic": "endnote_container",
+      "node_type": "footnote",
+      "review_status": "pending_review"
+    },
+    {
+      "marker": "fig",
+      "category": "character",
+      "semantic": "figure_or_illustration",
+      "node_type": "other",
+      "review_status": "pending_review"
+    },
+    {
+      "marker": "fk",
+      "category": "annotation",
+      "semantic": "footnote_keyword",
+      "node_type": "other",
+      "review_status": "pending_review"
+    },
+    {
+      "marker": "fl",
+      "category": "annotation",
+      "semantic": "footnote_label",
+      "node_type": "other",
+      "review_status": "pending_review"
+    },
+    {
+      "marker": "fp",
+      "category": "annotation",
+      "semantic": "footnote_paragraph",
+      "node_type": "other",
+      "review_status": "pending_review"
+    },
+    {
+      "marker": "fq",
+      "category": "annotation",
+      "semantic": "footnote_quotation",
+      "node_type": "other",
+      "review_status": "pending_review"
+    },
+    {
+      "marker": "fqa",
+      "category": "annotation",
+      "semantic": "footnote_alternate_quotation",
+      "node_type": "other",
+      "review_status": "pending_review"
+    },
+    {
+      "marker": "fr",
+      "category": "annotation",
+      "semantic": "footnote_reference_origin",
+      "node_type": "other",
+      "review_status": "pending_review"
+    },
+    {
+      "marker": "ft",
+      "category": "annotation",
+      "semantic": "footnote_text",
+      "node_type": "other",
+      "review_status": "pending_review"
+    },
+    {
+      "marker": "fv",
+      "category": "annotation",
+      "semantic": "footnote_verse_number",
       "node_type": "other",
       "review_status": "pending_review"
     },
@@ -65,24 +195,111 @@
       "review_status": "pending_review"
     },
     {
-      "marker": "toc1",
-      "category": "metadata",
-      "semantic": "table_of_contents_title",
-      "node_type": "peripheral",
+      "marker": "id",
+      "category": "document",
+      "semantic": "book_identity",
+      "node_type": "other",
       "review_status": "pending_review"
     },
     {
-      "marker": "toc2",
+      "marker": "ide",
       "category": "metadata",
-      "semantic": "table_of_contents_short_title",
-      "node_type": "peripheral",
+      "semantic": "encoding_declaration",
+      "node_type": "other",
       "review_status": "pending_review"
     },
     {
-      "marker": "toc3",
-      "category": "metadata",
-      "semantic": "table_of_contents_abbreviation",
-      "node_type": "peripheral",
+      "marker": "ili",
+      "category": "list",
+      "semantic": "introduction_list_item",
+      "node_type": "list",
+      "review_status": "pending_review",
+      "standard_reference": "https://ubsicap.github.io/usfm/introductions/index.html",
+      "standard_note": "Introduction list item; numeric suffix represents indentation level."
+    },
+    {
+      "marker": "imt1",
+      "category": "heading",
+      "semantic": "introduction_major_title_level_1",
+      "node_type": "book_intro",
+      "review_status": "pending_review",
+      "standard_reference": "https://ubsicap.github.io/usfm/introductions/index.html",
+      "standard_note": "Level-one introduction major title."
+    },
+    {
+      "marker": "ip",
+      "category": "paragraph",
+      "semantic": "introduction_paragraph",
+      "node_type": "paragraph",
+      "review_status": "pending_review",
+      "standard_reference": "https://ubsicap.github.io/usfm/introductions/index.html",
+      "standard_note": "Introduction paragraph."
+    },
+    {
+      "marker": "is1",
+      "category": "heading",
+      "semantic": "introduction_section_heading_level_1",
+      "node_type": "section_heading",
+      "review_status": "pending_review",
+      "standard_reference": "https://ubsicap.github.io/usfm/introductions/index.html",
+      "standard_note": "Level-one introduction section heading."
+    },
+    {
+      "marker": "it",
+      "category": "character",
+      "semantic": "italic",
+      "node_type": "span",
+      "review_status": "pending_review"
+    },
+    {
+      "marker": "jmp",
+      "category": "character",
+      "semantic": "link_or_jump",
+      "node_type": "span",
+      "review_status": "pending_review"
+    },
+    {
+      "marker": "k",
+      "category": "character",
+      "semantic": "keyword",
+      "node_type": "span",
+      "review_status": "pending_review"
+    },
+    {
+      "marker": "li1",
+      "category": "list",
+      "semantic": "list_item_level_1",
+      "node_type": "list",
+      "review_status": "pending_review"
+    },
+    {
+      "marker": "li2",
+      "category": "list",
+      "semantic": "list_item_level_2",
+      "node_type": "list",
+      "review_status": "pending_review"
+    },
+    {
+      "marker": "m",
+      "category": "paragraph",
+      "semantic": "margin_paragraph",
+      "node_type": "paragraph",
+      "review_status": "pending_review"
+    },
+    {
+      "marker": "mi",
+      "category": "paragraph",
+      "semantic": "indented_flush_left_paragraph",
+      "node_type": "paragraph",
+      "review_status": "pending_review",
+      "standard_reference": "https://ubsicap.github.io/usfm/paragraphs/index.html",
+      "standard_note": "Indented flush-left paragraph without a first-line indent."
+    },
+    {
+      "marker": "ms1",
+      "category": "heading",
+      "semantic": "major_section_title",
+      "node_type": "section_heading",
       "review_status": "pending_review"
     },
     {
@@ -100,6 +317,15 @@
       "review_status": "pending_review"
     },
     {
+      "marker": "mt3",
+      "category": "heading",
+      "semantic": "main_title_level_3",
+      "node_type": "book_intro",
+      "review_status": "pending_review",
+      "standard_reference": "https://ubsicap.github.io/usfm/titles_headings/index.html",
+      "standard_note": "Third-level component of a book's major title."
+    },
+    {
       "marker": "mte1",
       "category": "heading",
       "semantic": "embedded_title",
@@ -107,52 +333,26 @@
       "review_status": "pending_review"
     },
     {
-      "marker": "ms1",
-      "category": "heading",
-      "semantic": "major_section_title",
-      "node_type": "section_heading",
+      "marker": "nb",
+      "category": "paragraph",
+      "semantic": "no_break_with_previous_paragraph",
+      "node_type": "paragraph",
+      "review_status": "pending_review",
+      "standard_reference": "https://ubsicap.github.io/usfm/paragraphs/index.html",
+      "standard_note": "Indicates continuity with the previous paragraph, commonly across a chapter boundary."
+    },
+    {
+      "marker": "nd",
+      "category": "character",
+      "semantic": "divine_name",
+      "node_type": "span",
       "review_status": "pending_review"
     },
     {
-      "marker": "s1",
-      "category": "heading",
-      "semantic": "section_heading_level_1",
-      "node_type": "section_heading",
-      "review_status": "pending_review"
-    },
-    {
-      "marker": "s2",
-      "category": "heading",
-      "semantic": "section_heading_level_2",
-      "node_type": "section_heading",
-      "review_status": "pending_review"
-    },
-    {
-      "marker": "s3",
-      "category": "heading",
-      "semantic": "section_heading_level_3",
-      "node_type": "section_heading",
-      "review_status": "pending_review"
-    },
-    {
-      "marker": "r",
-      "category": "heading",
-      "semantic": "parallel_passage_reference",
-      "node_type": "section_heading",
-      "review_status": "pending_review"
-    },
-    {
-      "marker": "d",
-      "category": "heading",
-      "semantic": "descriptive_title",
-      "node_type": "section_heading",
-      "review_status": "pending_review"
-    },
-    {
-      "marker": "sp",
-      "category": "heading",
-      "semantic": "speaker_label",
-      "node_type": "section_heading",
+      "marker": "ord",
+      "category": "character",
+      "semantic": "ordinal",
+      "node_type": "span",
       "review_status": "pending_review"
     },
     {
@@ -163,10 +363,24 @@
       "review_status": "pending_review"
     },
     {
-      "marker": "m",
+      "marker": "pb",
+      "category": "break",
+      "semantic": "page_break",
+      "node_type": "other",
+      "review_status": "pending_review"
+    },
+    {
+      "marker": "pc",
       "category": "paragraph",
-      "semantic": "margin_paragraph",
+      "semantic": "centered_paragraph",
       "node_type": "paragraph",
+      "review_status": "pending_review"
+    },
+    {
+      "marker": "periph",
+      "category": "peripheral",
+      "semantic": "peripheral_section",
+      "node_type": "peripheral",
       "review_status": "pending_review"
     },
     {
@@ -184,23 +398,9 @@
       "review_status": "pending_review"
     },
     {
-      "marker": "pc",
-      "category": "paragraph",
-      "semantic": "centered_paragraph",
-      "node_type": "paragraph",
-      "review_status": "pending_review"
-    },
-    {
       "marker": "pr",
       "category": "paragraph",
       "semantic": "right_aligned_paragraph",
-      "node_type": "paragraph",
-      "review_status": "pending_review"
-    },
-    {
-      "marker": "b",
-      "category": "break",
-      "semantic": "blank_line",
       "node_type": "paragraph",
       "review_status": "pending_review"
     },
@@ -247,150 +447,54 @@
       "review_status": "pending_review"
     },
     {
-      "marker": "li1",
-      "category": "list",
-      "semantic": "list_item_level_1",
-      "node_type": "list",
-      "review_status": "pending_review"
-    },
-    {
-      "marker": "li2",
-      "category": "list",
-      "semantic": "list_item_level_2",
-      "node_type": "list",
-      "review_status": "pending_review"
-    },
-    {
-      "marker": "f",
-      "category": "annotation",
-      "semantic": "footnote_container",
-      "node_type": "other",
-      "review_status": "pending_review"
-    },
-    {
-      "marker": "x",
-      "category": "annotation",
-      "semantic": "cross_reference_container",
-      "node_type": "other",
-      "review_status": "pending_review"
-    },
-    {
-      "marker": "fr",
-      "category": "annotation",
-      "semantic": "footnote_reference_origin",
-      "node_type": "other",
-      "review_status": "pending_review"
-    },
-    {
-      "marker": "ft",
-      "category": "annotation",
-      "semantic": "footnote_text",
-      "node_type": "other",
-      "review_status": "pending_review"
-    },
-    {
-      "marker": "fq",
-      "category": "annotation",
-      "semantic": "footnote_quotation",
-      "node_type": "other",
-      "review_status": "pending_review"
-    },
-    {
-      "marker": "fqa",
-      "category": "annotation",
-      "semantic": "footnote_alternate_quotation",
-      "node_type": "other",
-      "review_status": "pending_review"
-    },
-    {
-      "marker": "fk",
-      "category": "annotation",
-      "semantic": "footnote_keyword",
-      "node_type": "other",
-      "review_status": "pending_review"
-    },
-    {
-      "marker": "fl",
-      "category": "annotation",
-      "semantic": "footnote_label",
-      "node_type": "other",
-      "review_status": "pending_review"
-    },
-    {
-      "marker": "fv",
-      "category": "annotation",
-      "semantic": "footnote_verse_number",
-      "node_type": "other",
-      "review_status": "pending_review"
-    },
-    {
-      "marker": "fp",
-      "category": "annotation",
-      "semantic": "footnote_paragraph",
-      "node_type": "other",
-      "review_status": "pending_review"
-    },
-    {
-      "marker": "xo",
-      "category": "annotation",
-      "semantic": "cross_reference_origin",
-      "node_type": "other",
-      "review_status": "pending_review"
-    },
-    {
-      "marker": "xt",
-      "category": "annotation",
-      "semantic": "cross_reference_target",
-      "node_type": "other",
-      "review_status": "pending_review"
-    },
-    {
-      "marker": "xq",
-      "category": "annotation",
-      "semantic": "cross_reference_quotation",
-      "node_type": "other",
-      "review_status": "pending_review"
-    },
-    {
-      "marker": "add",
+      "marker": "qs",
       "category": "character",
-      "semantic": "added_words",
+      "semantic": "selah",
+      "node_type": "span",
+      "review_status": "pending_review",
+      "standard_reference": "https://ubsicap.github.io/usfm/poetry/index.html",
+      "standard_note": "Character style for the expression Selah."
+    },
+    {
+      "marker": "qt",
+      "category": "character",
+      "semantic": "quoted_text",
       "node_type": "span",
       "review_status": "pending_review"
     },
     {
-      "marker": "bd",
-      "category": "character",
-      "semantic": "bold",
-      "node_type": "span",
+      "marker": "r",
+      "category": "heading",
+      "semantic": "parallel_passage_reference",
+      "node_type": "section_heading",
       "review_status": "pending_review"
     },
     {
-      "marker": "bdit",
-      "category": "character",
-      "semantic": "bold_italic",
-      "node_type": "span",
+      "marker": "rem",
+      "category": "metadata",
+      "semantic": "remark",
+      "node_type": "peripheral",
       "review_status": "pending_review"
     },
     {
-      "marker": "it",
-      "category": "character",
-      "semantic": "italic",
-      "node_type": "span",
+      "marker": "s1",
+      "category": "heading",
+      "semantic": "section_heading_level_1",
+      "node_type": "section_heading",
       "review_status": "pending_review"
     },
     {
-      "marker": "em",
-      "category": "character",
-      "semantic": "emphasis",
-      "node_type": "span",
+      "marker": "s2",
+      "category": "heading",
+      "semantic": "section_heading_level_2",
+      "node_type": "section_heading",
       "review_status": "pending_review"
     },
     {
-      "marker": "nd",
-      "category": "character",
-      "semantic": "divine_name",
-      "node_type": "span",
+      "marker": "s3",
+      "category": "heading",
+      "semantic": "section_heading_level_3",
+      "node_type": "section_heading",
       "review_status": "pending_review"
     },
     {
@@ -401,51 +505,16 @@
       "review_status": "pending_review"
     },
     {
-      "marker": "qt",
-      "category": "character",
-      "semantic": "quoted_text",
-      "node_type": "span",
+      "marker": "sp",
+      "category": "heading",
+      "semantic": "speaker_label",
+      "node_type": "section_heading",
       "review_status": "pending_review"
     },
     {
-      "marker": "tl",
+      "marker": "sub",
       "category": "character",
-      "semantic": "transliterated_text",
-      "node_type": "span",
-      "review_status": "pending_review"
-    },
-    {
-      "marker": "w",
-      "category": "character",
-      "semantic": "word_with_attributes",
-      "node_type": "span",
-      "review_status": "pending_review"
-    },
-    {
-      "marker": "wh",
-      "category": "character",
-      "semantic": "hebrew_word",
-      "node_type": "span",
-      "review_status": "pending_review"
-    },
-    {
-      "marker": "wa",
-      "category": "character",
-      "semantic": "aramaic_word",
-      "node_type": "span",
-      "review_status": "pending_review"
-    },
-    {
-      "marker": "k",
-      "category": "character",
-      "semantic": "keyword",
-      "node_type": "span",
-      "review_status": "pending_review"
-    },
-    {
-      "marker": "ord",
-      "category": "character",
-      "semantic": "ordinal",
+      "semantic": "subscript",
       "node_type": "span",
       "review_status": "pending_review"
     },
@@ -457,9 +526,58 @@
       "review_status": "pending_review"
     },
     {
-      "marker": "sub",
+      "marker": "tl",
       "category": "character",
-      "semantic": "subscript",
+      "semantic": "transliterated_text",
+      "node_type": "span",
+      "review_status": "pending_review"
+    },
+    {
+      "marker": "toc1",
+      "category": "metadata",
+      "semantic": "table_of_contents_title",
+      "node_type": "peripheral",
+      "review_status": "pending_review"
+    },
+    {
+      "marker": "toc2",
+      "category": "metadata",
+      "semantic": "table_of_contents_short_title",
+      "node_type": "peripheral",
+      "review_status": "pending_review"
+    },
+    {
+      "marker": "toc3",
+      "category": "metadata",
+      "semantic": "table_of_contents_abbreviation",
+      "node_type": "peripheral",
+      "review_status": "pending_review"
+    },
+    {
+      "marker": "v",
+      "category": "reference",
+      "semantic": "verse_boundary",
+      "node_type": "other",
+      "review_status": "pending_review"
+    },
+    {
+      "marker": "w",
+      "category": "character",
+      "semantic": "word_with_attributes",
+      "node_type": "span",
+      "review_status": "pending_review"
+    },
+    {
+      "marker": "wa",
+      "category": "character",
+      "semantic": "aramaic_word",
+      "node_type": "span",
+      "review_status": "pending_review"
+    },
+    {
+      "marker": "wh",
+      "category": "character",
+      "semantic": "hebrew_word",
       "node_type": "span",
       "review_status": "pending_review"
     },
@@ -471,59 +589,31 @@
       "review_status": "pending_review"
     },
     {
-      "marker": "jmp",
-      "category": "character",
-      "semantic": "link_or_jump",
-      "node_type": "span",
-      "review_status": "pending_review"
-    },
-    {
-      "marker": "fig",
-      "category": "character",
-      "semantic": "figure_or_illustration",
+      "marker": "x",
+      "category": "annotation",
+      "semantic": "cross_reference_container",
       "node_type": "other",
       "review_status": "pending_review"
     },
     {
-      "marker": "pb",
-      "category": "break",
-      "semantic": "page_break",
+      "marker": "xo",
+      "category": "annotation",
+      "semantic": "cross_reference_origin",
       "node_type": "other",
       "review_status": "pending_review"
     },
     {
-      "marker": "periph",
-      "category": "peripheral",
-      "semantic": "peripheral_section",
-      "node_type": "peripheral",
-      "review_status": "pending_review"
-    },
-    {
-      "marker": "rem",
-      "category": "metadata",
-      "semantic": "remark",
-      "node_type": "peripheral",
-      "review_status": "pending_review"
-    },
-    {
-      "marker": "fe",
+      "marker": "xq",
       "category": "annotation",
-      "semantic": "endnote_container",
-      "node_type": "footnote",
+      "semantic": "cross_reference_quotation",
+      "node_type": "other",
       "review_status": "pending_review"
     },
     {
-      "marker": "ef",
+      "marker": "xt",
       "category": "annotation",
-      "semantic": "extended_note_container",
-      "node_type": "footnote",
-      "review_status": "pending_review"
-    },
-    {
-      "marker": "ex",
-      "category": "annotation",
-      "semantic": "extended_cross_reference_container",
-      "node_type": "cross_reference",
+      "semantic": "cross_reference_target",
+      "node_type": "other",
       "review_status": "pending_review"
     }
   ]
