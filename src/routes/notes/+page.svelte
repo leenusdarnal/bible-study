@@ -149,6 +149,7 @@
       <p>Keep your reflections connected to Scripture references.</p>
     </div>
     <a class="library-link" href="/bible">Browse Bible</a>
+    <a class="library-link" href="/search">Search</a>
     <a class="library-link" href="/bookmarks">Bookmarks</a>
   </header>
 
