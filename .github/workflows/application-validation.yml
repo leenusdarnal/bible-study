@@ -9,6 +9,16 @@ on:
       - 'vite.config.ts'
       - 'tsconfig.json'
       - 'wrangler.jsonc'
+      - 'AGENTS.md'
+      - 'README.md'
+      - 'README-APP.md'
+      - 'docs/35-forgekit-adoption.md'
+      - 'skills/**'
+      - '.agents/skills/**'
+      - '.github/skills/**'
+      - 'tools/forgekit-skills.json'
+      - 'tools/validate_forgekit_adoption.py'
+      - 'tests/test_forgekit_adoption.py'
       - '.github/workflows/application-validation.yml'
   push:
     branches: [main]
@@ -31,6 +41,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+
+      - name: Validate ForgeKit skill provenance and mirrors
+        run: python3 tools/validate_forgekit_adoption.py
+      - name: Test ForgeKit adoption validator
+        run: python3 -m unittest discover -s tests -p 'test_forgekit_adoption.py' -v
 
       - name: Install dependencies
         run: npm install

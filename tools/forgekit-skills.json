@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "source_repository": "https://github.com/leenusdarnal/ForgeKit",
+  "source_branch": "main",
+  "source_commit": "beeefcb3349506c6de33624fb88b0365042e92c38bf9c0edbfc7a95c51963e89",
+  "source_commit_subject": "fix: avoid opacity animation reducing text contrast (#175)",
+  "license": "MIT",
+  "canonical_path": "skills/{name}/SKILL.md",
+  "mirrors": [
+    ".agents/skills/{name}/SKILL.md",
+    ".github/skills/{name}/SKILL.md"
+  ],
+  "skills": [
+    {
+      "name": "debug-and-verify",
+      "source_path": "skills/debug-and-verify/SKILL.md",
+      "version": "1.0.0",
+      "git_blob_sha256": "e48619a0e41adac111c1383a3c6d841ed3c8d3e18d034b410bdf538993eecb58"
+    },
+    {
+      "name": "production-code-review",
+      "source_path": "skills/production-code-review/SKILL.md",
+      "version": "1.0.0",
+      "git_blob_sha256": "9464a267d33ed036e0956adc89134c5f55117fe07aa47f1dc6729bc5a6416543"
+    },
+    {
+      "name": "research-and-documentation",
+      "source_path": "skills/research-and-documentation/SKILL.md",
+      "version": "1.1.0",
+      "git_blob_sha256": "13a67dfcd8bd1d3ea89140dcc23e2d251cf94c6c0dd4e2b503d6845ae5ab2784"
+    },
+    {
+      "name": "spec-driven-development",
+      "source_path": "skills/spec-driven-development/SKILL.md",
+      "version": "1.0.0",
+      "git_blob_sha256": "45e6c9cfa98523a0e86aa56f10404a43ce97ba6d0c8113beb5c3cd75dc7e6aea"
+    },
+    {
+      "name": "threat-modeling",
+      "source_path": "skills/threat-modeling/SKILL.md",
+      "version": "1.0.0",
+      "git_blob_sha256": "a09c74373da965f856d87242a5b53b48ebe2e7e342652638a45ae4db5d45e8d9"
+    }
+  ]
+}

@@ -31,4 +31,4 @@ The dashboard and `/bible` catalogue are connected to the staging D1 canon. The 
 
 ## Cloudflare deployment
 
-The Worker configuration is a starting point and includes the staging D1 binding. Before deployment, enable R2 and bind private source buckets using Wrangler environment bindings. Do not put API tokens, Bible source archives or licensed translation text in the repository. No production deployment is configured by this branch.
+The Worker configuration is a starting point and includes the staging D1 binding. Cloudflare deployment is not authorised yet. R2 is intentionally not enabled; do not enable it, create or bind buckets, deploy a Worker, or import real Scripture text without explicit owner authorisation and completion of the documented rights, source, security and publication reviews. Never put API tokens, source archives or licensed translation text in this public repository.
