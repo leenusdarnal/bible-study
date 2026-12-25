@@ -104,7 +104,7 @@ function validateCatalog(books: readonly BookChapterIndex[]): Map<string, Chapte
         chapter.chapterOrder < 1 ||
         chapterOrders.has(chapter.chapterOrder) ||
         chapter.bookName !== book.name ||
-        chapter.chapterLabel !== String(chapter.chapterOrder) ||
+        !chapter.chapterLabel ||
         chapters.has(chapter.id)
       ) {
         throw new Error(`Invalid or duplicate chapter identity in ${book.usfmCode}.`);
@@ -126,15 +126,15 @@ export function validateTrackerProgress(
   progress: readonly ChapterProgressRecord[]
 ): void {
   validateCatalog(books);
-  const scopedBooks = getScopedBooks(config, books);
-  const scopedChapters = validateCatalog(scopedBooks);
+  getScopedBooks(config, books);
+  const allChapters = validateCatalog(books);
   const seen = new Set<string>();
 
   for (const record of progress) {
     if (seen.has(record.chapterId)) throw new Error(`Duplicate progress record: ${record.chapterId}`);
     seen.add(record.chapterId);
-    if (!scopedChapters.has(record.chapterId)) {
-      throw new Error(`Progress chapter is outside the active tracker scope: ${record.chapterId}`);
+    if (!allChapters.has(record.chapterId)) {
+      throw new Error(`Progress references an unknown chapter: ${record.chapterId}`);
     }
     if (!isValidTimestamp(record.startedAt) || !isValidTimestamp(record.updatedAt)) {
       throw new Error(`Invalid progress timestamp: ${record.chapterId}`);
@@ -151,6 +151,35 @@ export function validateTrackerProgress(
       throw new Error(`Unsupported progress state: ${record.chapterId}`);
     }
   }
+}
+
+export function setTrackerChapterProgress(
+  config: TrackerConfig,
+  books: readonly BookChapterIndex[],
+  progress: readonly ChapterProgressRecord[],
+  chapterId: string,
+  state: RequestedChapterState,
+  now = new Date().toISOString()
+): ChapterProgressRecord[] {
+  const scopedChapters = validateCatalog(getScopedBooks(config, books));
+  if (!scopedChapters.has(chapterId)) {
+    throw new Error(`Chapter is outside the active tracker scope: ${chapterId}`);
+  }
+  return setChapterProgress(progress, chapterId, state, now);
+}
+
+export function setTrackerBookProgress(
+  config: TrackerConfig,
+  books: readonly BookChapterIndex[],
+  progress: readonly ChapterProgressRecord[],
+  workUsfmCode: string,
+  state: RequestedChapterState,
+  now = new Date().toISOString()
+): ChapterProgressRecord[] {
+  const scopedBooks = getScopedBooks(config, books);
+  const book = scopedBooks.find((item) => item.usfmCode === workUsfmCode);
+  if (!book) throw new Error(`Book is outside the active tracker scope: ${workUsfmCode}`);
+  return setBookProgress(progress, book, state, now);
 }
 
 export function setChapterProgress(
@@ -202,7 +231,7 @@ export function deriveTrackerProgress(
   progress: readonly ChapterProgressRecord[]
 ): TrackerProgressSummary {
   const scopedBooks = getScopedBooks(config, books);
-  validateTrackerProgress(config, scopedBooks, progress);
+  validateTrackerProgress(config, books, progress);
 
   const scopedChapterIds = new Set(scopedBooks.flatMap((book) => book.chapters.map((chapter) => chapter.id)));
   const scopedProgress = progress.filter((record) => scopedChapterIds.has(record.chapterId));
