@@ -78,6 +78,16 @@ class VersificationProposalValidationTests(unittest.TestCase):
         errors = validate_proposal(proposal)
         self.assertTrue(any("additional source anchor" in error for error in errors))
 
+    def test_rejects_malformed_json_field_types_without_crashing(self) -> None:
+        proposal = copy.deepcopy(self.valid_proposal)
+        proposal["status"] = []
+        proposal["group_type"] = {}
+        proposal["confidence"] = []
+        proposal["additional_source_anchor"]["reference"] = {}
+        proposal["evidence"][0]["reference"] = []
+        errors = validate_proposal(proposal)
+        self.assertTrue(errors)
+
 
 if __name__ == "__main__":
     unittest.main()
