@@ -58,8 +58,9 @@ def make_inputs():
             })
         members.append({
             "name": "LICENSE.txt",
-            "sha256_uncompressed": "c" * 64,
-            "book_ids": [],
+            "compressed_size_bytes": 100,
+            "uncompressed_size_bytes": 100,
+            "crc32": "01234567",
         })
         sources.append({
             "source_id": source_id,
@@ -159,6 +160,13 @@ class SourceNativeVersificationIndexTests(unittest.TestCase):
         self.assertEqual(report["totals"]["WEBP"]["verse_address_count"], 3)
         self.assertEqual(manifest["sources"][0]["archive"]["member_count"], 3)
         self.assertEqual(manifest["sources"][0]["archive"]["usfm_member_count"], 2)
+
+    def test_non_usfm_archive_members_do_not_require_parser_hashes(self):
+        manifest, semantic, chapter_index = make_inputs()
+        license_member = manifest["sources"][0]["member_inventory"][-1]
+        self.assertEqual(license_member["name"], "LICENSE.txt")
+        self.assertNotIn("sha256_uncompressed", license_member)
+        build_source_native_index(manifest, semantic, chapter_index)
 
     def test_rejects_incomplete_full_archive_member_inventory(self):
         manifest, semantic, chapter_index = make_inputs()
