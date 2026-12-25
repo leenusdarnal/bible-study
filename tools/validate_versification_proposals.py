@@ -188,7 +188,7 @@ def validate_proposal(proposal: Any) -> list[str]:
         for field in ("reviewer", "reviewed_at", "decision_reference"):
             if review.get(field) is not None:
                 errors.append(f"pending proposal must not pre-populate review.{field}")
-    elif status in {"approved", "rejected"}:
+    elif isinstance(status, str) and status in {"approved", "rejected"}:
         if not _non_empty_string(review.get("reviewer")) or not _non_empty_string(review.get("decision_reference")):
             errors.append("decided proposal requires reviewer and decision_reference")
         reviewed_at = review.get("reviewed_at")
