@@ -13,7 +13,7 @@ export const load: PageServerLoad = async ({ platform, url }) => {
     return {
       books: [] as SearchBook[],
       databaseAvailable: false,
-      initialSearch: url.searchParams.get('search') ?? ''
+      initialSearch: (url.searchParams.get('search') ?? '').slice(0, 160)
     };
   }
 
