@@ -2,10 +2,10 @@
 
 ## Status
 
-- **Status:** Deployment workflow prepared; no production deployment performed.
+- **Status:** D1 migration completed and validated; Worker deployment workflow prepared. No production Worker deployment performed.
 - **Target:** The single intended production Worker, `bible-study-platform`. No dedicated Bible Study Worker has been deployed yet.
 - **Runtime:** Cloudflare Workers with the SvelteKit Cloudflare adapter.
-- **Database:** Existing D1 binding retained exactly as configured in `wrangler.jsonc`. Its historical name, `bible-study-staging`, is not permission to create or rename an environment or database.
+- **Database:** `bible-study-production` (`e28465a5-abd5-423f-bfa6-513792d1b229`) is the application D1 binding. It was populated from the legacy `bible-study-staging` database on 25 December 2026 and structurally validated. The legacy database remains temporarily available as a rollback copy and is not bound to the Worker.
 - **Storage:** GitHub for public-safe project assets and browser-local storage for personal study data. No R2 or other object storage.
 
 ## Deployment workflow

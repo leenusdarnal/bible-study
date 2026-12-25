@@ -1,6 +1,6 @@
 # 27. Scripture Import Staging and Publication Contract
 
-- **Status:** Migrations 0001–0007 are deployed to the live APAC staging D1 database; real text staging/import remains pending.
+- **Status:** The import-staging schema has been copied into the APAC `bible-study-production` D1 database and structurally validated; real text staging/import remains pending.
 - **Date:** 18 November 2026
 - **Purpose:** Define the auditable, repeatable boundary between source archives, parsed import staging and published Scripture text.
 - **Related:** [Dual-text import pipeline](15-dual-bible-text-import-pipeline.md), [database schema](11-database-schema.md), [source archive audit](23-source-package-listing-review.md), [Romans versification review](25-romans-versification-review.md).
@@ -9,7 +9,7 @@
 
 The project has verified the selected WEBP and KJV source archives and parsed/round-tripped all 149 USFM members. It has **not** imported their Bible text into a live database or published either edition.
 
-Migration `0007_scripture_import_staging.sql` adds the staging/provenance layer. It is tested against fresh SQLite and temporary local Cloudflare D1 in CI and has also been applied to the live `bible-study-staging` D1 database. This is a staging database, not production.
+Migration `0007_scripture_import_staging.sql` adds the application-level staging/provenance layer. It is tested against fresh SQLite and temporary local Cloudflare D1 in CI. Its schema is present in the live `bible-study-production` database. The word “staging” here describes the import workflow, not a separate Cloudflare environment.
 
 The import pipeline has three separate data zones:
 
@@ -100,7 +100,7 @@ For a new edition version, keep the previous published run available until the n
 
 ## 27.7 Cloudflare and deployment boundary
 
-The connected Cloudflare account has a remote D1 database named `bible-study-staging`, created on 18 November 2026 with APAC as the primary location hint and read replication disabled. Migrations 0001–0007 were applied sequentially from the checked-in SQL files. Verification confirmed 25 application tables, 66 `scriptural_works`, 66 `canon_books`, and zero rows from `PRAGMA foreign_key_check`. The database currently has zero translation editions, translation text rows, import runs and staged units. No Scripture text has been loaded or published.
+The connected Cloudflare account's application database is now `bible-study-production` (ID `e28465a5-abd5-423f-bfa6-513792d1b229`), created on 25 December 2026 in APAC with read replication disabled. It was populated from the legacy `bible-study-staging` database (ID `0d805b79-01c6-4789-ab5a-7efbbf93610f`) using Cloudflare's D1 export/import API. Cloudflare reported 216 SQL statements processed, 23 application tables and a resulting database size of 507,904 bytes. Direct source/target comparison confirmed identical row counts for all 23 application tables and the same 35 trigger names; `PRAGMA foreign_key_check` on the new database returned no rows. Current data counts are 1 `canons`, 66 `canon_books`, 66 `scriptural_works`, and zero rows in each remaining application table, including `translation_editions`, `translation_texts`, import runs and staged units. No Scripture text has been loaded or published. The schema has no migration ledger table, so the exact sequence of previously applied migration files cannot be independently proven from database metadata. The legacy source database remains temporarily intact as a rollback copy and is not the application binding.
 
 R2 is not enabled on the connected Cloudflare account. The R2 API returned error 10042 and instructed that R2 be enabled through the Cloudflare Dashboard. Private source-archive and canonical-USX buckets therefore remain blocked. Once enabled, create private staging buckets and verify object-level access controls before uploading source archives. The application Worker is not deployed yet. Keep raw/canonical Scripture artefacts out of GitHub and public buckets.
 

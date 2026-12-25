@@ -7,8 +7,8 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "bible-study-staging",
-      "database_id": "0d805b79-01c6-4789-ab5a-7efbbf93610f"
+      "database_name": "bible-study-production",
+      "database_id": "e28465a5-abd5-423f-bfa6-513792d1b229"
     }
   ],
   "assets": {
