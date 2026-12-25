@@ -11,6 +11,7 @@ on:
       - "tools/validate_versification_proposals.py"
       - "tools/validate_romans_source_mapping.py"
       - "tools/audit_usfm_marker_coverage.py"
+      - "tools/build_source_native_versification_index.py"
       - "tests/versification_proposals/**"
       - "tools/validate_usfm_marker_registry.py"
       - "tools/usfm_to_structured_content.py"
@@ -37,6 +38,7 @@ on:
       - "tools/validate_versification_proposals.py"
       - "tools/validate_romans_source_mapping.py"
       - "tools/audit_usfm_marker_coverage.py"
+      - "tools/build_source_native_versification_index.py"
       - "tests/versification_proposals/**"
       - "tools/validate_usfm_marker_registry.py"
       - "tools/usfm_to_structured_content.py"
@@ -132,6 +134,16 @@ jobs:
           python tools/usfm_semantic_audit.py \
             --source-dir "$RUNNER_TEMP/usfm-source" \
             --output "$RUNNER_TEMP/source-audit-report/semantic-audit.json"
+
+      - name: Build metadata-only source-native verse-count index
+        if: github.event_name != 'pull_request'
+        run: |
+          python tools/build_source_native_versification_index.py \
+            --audit-manifest "$RUNNER_TEMP/source-audit-report/audit-manifest.json" \
+            --semantic-audit "$RUNNER_TEMP/source-audit-report/semantic-audit.json" \
+            --chapter-index data/versification/protestant-66-chapter-index.json \
+            --audit-run-id "$GITHUB_RUN_ID" \
+            --output "$RUNNER_TEMP/source-audit-report/source-native-verse-count-index.json"
 
       - name: Audit observed source markers against the editorial registry
         if: github.event_name != 'pull_request'
