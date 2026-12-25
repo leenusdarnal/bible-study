@@ -20,9 +20,9 @@
   let collection = $state<BookCollectionFilter>('all');
   let selectedId = $state(data.initialBook);
 
-  const selectedBook = $derived((data.books ?? []).find((book) => book.work_id === selectedId));
-  const selectedCollection = $derived(selectedBook ? getBookCollection(selectedBook.usfm_code) : undefined);
   const filteredBooks = $derived(filterCanonBooks(data.books ?? [], search, testament, collection));
+  const selectedBook = $derived(filteredBooks.find((book) => book.work_id === selectedId));
+  const selectedCollection = $derived(selectedBook ? getBookCollection(selectedBook.usfm_code) : undefined);
 
   $effect(() => {
     if (!selectedId && data.initialBook) selectedId = data.initialBook;
