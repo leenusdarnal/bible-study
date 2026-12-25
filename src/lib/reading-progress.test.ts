@@ -3,6 +3,7 @@ import {
   deriveTrackerProgress,
   setBookProgress,
   setChapterProgress,
+  setTrackerChapterProgress,
   validateTrackerProgress,
   type BookChapterIndex,
   type ChapterProgressRecord,
@@ -100,7 +101,7 @@ describe('reading progress domain', () => {
     }])).toThrow(/Invalid progress timestamp/);
   });
 
-  it('does not allow progress for a book outside the selected scope', () => {
+  it('retains excluded historical progress but omits it from selected-scope totals', () => {
     const outOfScope: ChapterProgressRecord = {
       chapterId: 'chapter-protestant-66-jhn-001',
       state: 'read',
@@ -108,7 +109,10 @@ describe('reading progress domain', () => {
       updatedAt: stamp,
       completedAt: stamp
     };
-    expect(() => deriveTrackerProgress(selectedGenesis, books, [outOfScope])).toThrow(/outside the active tracker scope/);
+    const summary = deriveTrackerProgress(selectedGenesis, books, [outOfScope]);
+    expect(summary.totalChapters).toBe(2);
+    expect(summary.readChapters).toBe(0);
+    expect(() => setTrackerChapterProgress(selectedGenesis, books, [], outOfScope.chapterId, 'read', stamp)).toThrow(/outside the active tracker scope/);
   });
 
   it('marks and resets a whole book without touching other books', () => {
