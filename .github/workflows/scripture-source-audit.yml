@@ -155,6 +155,6 @@ jobs:
         if: always() && github.event_name != 'pull_request'
         uses: actions/upload-artifact@v7
         with:
-          name: scripture-source-audit-\${{ github.run_id }}
-          path: \${{ runner.temp }}/source-audit-report/
+          name: scripture-source-audit-${{ github.run_id }}
+          path: ${{ runner.temp }}/source-audit-report/
           if-no-files-found: warn
