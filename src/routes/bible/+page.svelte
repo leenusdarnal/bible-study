@@ -4,14 +4,14 @@
   type PageData = {
     books: CanonBook[];
     initialBook: string;
+    initialSearch: string;
     databaseAvailable: boolean;
   };
 
   let { data }: { data: PageData } = $props();
-
-  let search = $state('');
+  let search = $state(data.initialSearch);
   let testament = $state<'all' | 'old' | 'new'>('all');
-  let selectedId = $state('');
+  let selectedId = $state(data.initialBook);
 
   $effect(() => {
     if (!selectedId && data.initialBook) selectedId = data.initialBook;
@@ -23,40 +23,41 @@
 
 <svelte:head>
   <title>Browse the Bible | Bible Study</title>
-  <meta name="description" content="Browse the 66 books of the Protestant Bible and open the Scripture reader." />
+  <meta name="description" content="Search and browse the 66 books of the Protestant Bible catalogue." />
 </svelte:head>
 
 <div class="library-page">
   <a class="skip-link" href="#reader-content">Skip to selected book</a>
   <header class="reader-header">
-    <a class="back-link" href="/">← Home</a>
+    <a class="back-link" href="/">← Overview</a>
     <div class="header-title"><span class="eyebrow">SCRIPTURE LIBRARY</span><h1>Browse the Bible</h1></div>
-    <span class="canon-label">Protestant canon · 66 books</span>
+    <span class="canon-label">Protestant canon · {data.books.length} books</span>
   </header>
 
   {#if !data.databaseAvailable}
     <div class="notice" role="status">
       <strong>Catalogue connection unavailable</strong>
       <p>The Bible catalogue could not be loaded. Please try again later.</p>
+      <a class="back-link" href="/">Return to overview</a>
     </div>
   {:else}
     <main class="library-layout" id="reader-content" tabindex="-1">
       <aside class="book-browser" aria-label="Bible book catalogue">
         <div class="browser-heading">
           <div><span class="eyebrow">THE CANON</span><h2>Books</h2></div>
-          <span class="count">{data.books.length}</span>
+          <span class="count">{filteredBooks.length} / {data.books.length}</span>
         </div>
 
         <label class="search-label" for="book-search">Find a book</label>
-        <input id="book-search" class="book-search" type="search" bind:value={search} placeholder="Search books…" />
+        <input id="book-search" class="book-search" type="search" bind:value={search} placeholder="Search books…" autocomplete="off" />
 
         <div class="filters" aria-label="Filter books by testament">
           <button class:chosen={testament === 'all'} aria-pressed={testament === 'all'} onclick={() => testament = 'all'}>All</button>
-          <button class:chosen={testament === 'old'} aria-pressed={testament === 'old'} onclick={() => testament = 'old'}>Old</button>
-          <button class:chosen={testament === 'new'} aria-pressed={testament === 'new'} onclick={() => testament = 'new'}>New</button>
+          <button class:chosen={testament === 'old'} aria-pressed={testament === 'old'} onclick={() => testament = 'old'}>Old Testament</button>
+          <button class:chosen={testament === 'new'} aria-pressed={testament === 'new'} onclick={() => testament = 'new'}>New Testament</button>
         </div>
 
-        <div class="book-list">
+        <div class="book-list" aria-live="polite">
           {#each filteredBooks as book}
             <button
               class="book-option"
@@ -70,19 +71,17 @@
             </button>
           {/each}
           {#if filteredBooks.length === 0}
-            <p class="empty-result">No books match that search.</p>
+            <div class="empty-result" role="status">No books match “{search}”. <button class="clear-search" onclick={() => { search = ''; testament = 'all'; }}>Clear filters</button></div>
           {/if}
         </div>
       </aside>
 
-      <section class="reader-panel">
+      <section class="reader-panel" aria-live="polite">
         {#if selectedBook}
           <div class="reader-kicker">{selectedBook.testament === 'old' ? 'OLD TESTAMENT' : 'NEW TESTAMENT'} <span>·</span> BOOK {selectedBook.position}</div>
           <h2>{selectedBook.display_name}</h2>
           <p class="book-intro">You are viewing the catalogue entry for {selectedBook.display_name}. Choose a chapter when verified chapter data is available.</p>
-
           <div class="reader-divider"></div>
-
           {#if selectedBook.chapter_count > 0}
             <div class="chapter-summary">
               <span class="eyebrow">VERIFIED CHAPTER STRUCTURE</span>
@@ -94,9 +93,9 @@
               <div class="empty-icon" aria-hidden="true">✧</div>
               <span class="eyebrow">READER CONTENT IN PREPARATION</span>
               <h3>Your reading space is being prepared.</h3>
-              <p>The book catalogue is connected, but verified chapter structure and licensed translation text have not yet been published. No chapter or verse wording is being fabricated.</p>
+              <p>The catalogue is connected, but verified chapter structure and licensed translation text have not yet been published. No chapter or verse wording is fabricated.</p>
               <div class="reader-checks">
-                <div><span class="check-dot"></span><span>66-book canon connected</span></div>
+                <div><span class="check-dot"></span><span>Book catalogue connected</span></div>
                 <div><span class="pending-dot"></span><span>Verified chapter data pending</span></div>
                 <div><span class="pending-dot"></span><span>Translation publication pending</span></div>
               </div>
@@ -109,7 +108,7 @@
     </main>
   {/if}
 
-  <footer class="library-footer">Scripture first · Context always <span>Translation text will appear only after rights and source review.</span></footer>
+  <footer class="library-footer">Scripture first · Context always <span>Translation text appears only after rights and source review.</span></footer>
 </div>
 
 <style>
@@ -129,16 +128,17 @@
   .count{font-size:11px;color:#687967;background:#e9ede5;padding:6px 9px;border-radius:20px}
   .search-label{display:block;font-size:10px;font-weight:700;color:#687568;margin-bottom:7px}
   .book-search{width:100%;border:1px solid #dedfd5;border-radius:7px;background:#fff;padding:11px 12px;font:inherit;font-size:12px;color:#29372d}
-  .book-search:focus-visible,.filters button:focus-visible,.book-option:focus-visible,.back-link:focus-visible{outline:3px solid #9b8659;outline-offset:2px}
-  .filters{display:flex;gap:6px;margin:13px 0 15px}
-  .filters button{border:1px solid #e2e3da;background:#f7f6f1;border-radius:6px;padding:7px 12px;font-size:10px;color:#737d70}
+  .book-search:focus-visible,.filters button:focus-visible,.book-option:focus-visible,.back-link:focus-visible,.clear-search:focus-visible{outline:3px solid #9b8659;outline-offset:2px}
+  .filters{display:flex;gap:6px;margin:13px 0 15px;flex-wrap:wrap}
+  .filters button{border:1px solid #e2e3da;background:#f7f6f1;border-radius:6px;padding:7px 10px;font-size:10px;color:#737d70}
   .filters button.chosen{background:#e4e9df;border-color:#cbd5c6;color:#344d3b;font-weight:700}
   .book-list{display:grid;gap:3px}
   .book-option{display:flex;align-items:center;gap:11px;width:100%;text-align:left;border:0;background:transparent;border-radius:6px;padding:9px 8px;color:#3d493f}
   .book-option:hover{background:#f2f2eb}.book-option.selected{background:#e8ede4;color:#304b37}
   .book-order{font-size:9px;color:#a3a492;width:19px}.book-option-name{font-family:Georgia,'Times New Roman',serif;font-size:14px;flex:1}
   .book-testament{font-size:8px;color:#9a9d91;letter-spacing:.7px}
-  .empty-result{font-size:12px;color:#858b80;padding:8px}
+  .empty-result{font-size:12px;color:#858b80;padding:8px;line-height:1.8}
+  .clear-search{display:block;border:0;background:transparent;color:#405b43;font-weight:700;padding:5px 0;font-size:11px}
   .reader-panel{min-height:590px;padding:clamp(25px,5vw,58px);background:linear-gradient(145deg,#fbfaf6,#f5f4ed)}
   .reader-kicker{font-size:9px;font-weight:700;letter-spacing:1.7px;color:#92988b}.reader-kicker span{padding:0 5px}
   .reader-panel>h2{font-size:clamp(38px,5vw,58px);margin:12px 0;color:#344638}
