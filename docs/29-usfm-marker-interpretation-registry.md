@@ -1,10 +1,10 @@
 # 29. USFM Marker Interpretation Registry
 
 - **Status:** Initial partial registry implemented; every mapping remains pending editorial review.
-- **Registry:** \`data/usfm/marker-registry.json\`
-- **Validator:** \`tools/validate_usfm_marker_registry.py\`
-- **Coverage audit:** \`tools/audit_usfm_marker_coverage.py\`
-- **Tests:** \`tests/usfm_registry/\`
+- **Registry:** `data/usfm/marker-registry.json`
+- **Validator:** `tools/validate_usfm_marker_registry.py`
+- **Coverage audit:** `tools/audit_usfm_marker_coverage.py`
+- **Tests:** `tests/usfm_registry/`
 - **Related:** [Source archive audit](24-source-archive-audit-tool.md), [Structured Scripture content model](26-structured-scripture-content-model.md), [Import staging and publication](27-scripture-import-staging-and-publication.md).
 
 ## 29.1 Purpose and evidence boundary
@@ -26,7 +26,7 @@ The initial mapping deliberately uses only target types already described by the
 
 ## 29.3 Unknown and extended markers
 
-An unknown marker must never be silently dropped, flattened into ordinary Scripture wording, or interpreted as an approved semantic. The resolver emits an \`unknown_marker\` node retaining:
+An unknown marker must never be silently dropped, flattened into ordinary Scripture wording, or interpreted as an approved semantic. The resolver emits an `unknown_marker` node retaining:
 - original marker identifier;
 - all parsed attributes;
 - text payload;
@@ -40,10 +40,10 @@ Unknown markers remain available for diagnostics and later registry upgrades. Th
 
 Run from the repository root:
 
-\`\`\`bash
+```bash
 python -m unittest discover -s tests/usfm_registry -v
 python tools/validate_usfm_marker_registry.py data/usfm/marker-registry.json
-\`\`\`
+```
 
 The validator rejects duplicate identifiers, unsupported categories/node types, missing fields, invalid review states, lossy unknown-marker policies and claims of complete coverage without editorial review. Tests exercise known resolution and exact unknown-marker retention.
 
@@ -60,13 +60,13 @@ No Bible text is imported or published by this implementation. R2 activation and
 
 ## 29.6 Metadata-only source coverage audit
 
-\`tools/audit_usfm_marker_coverage.py\` compares the style counts in the semantic-audit report with the registry. The main-branch source-audit workflow runs it after all 149 archive members pass semantic parsing and canonical-XML round-trip validation. Its report, \`usfm-marker-coverage.json\`, contains marker identifiers, occurrence counts, source-edition counts, registry status and unused registry entries only; it never includes Scripture wording.
+`tools/audit_usfm_marker_coverage.py` compares the style counts in the semantic-audit report with the registry. The main-branch source-audit workflow runs it after all 149 archive members pass semantic parsing and canonical-XML round-trip validation. Its report, `usfm-marker-coverage.json`, contains marker identifiers, occurrence counts, source-edition counts, registry status and unused registry entries only; it never includes Scripture wording.
 
 The 25 December 2026 source snapshot found:
 - 46 distinct marker styles across the two archives (41 observed in WEBP and 27 in KJV, with overlap);
 - 36 observed styles already represented in the registry;
-- 10 observed styles not yet registered: \`bk\`, \`cl\`, \`ili\`, \`imt1\`, \`ip\`, \`is1\`, \`mi\`, \`mt3\`, \`nb\` and \`qs\`;
-- all 36 registered styles observed in the sources remain \`pending_review\`;
+- 10 observed styles not yet registered: `bk`, `cl`, `ili`, `imt1`, `ip`, `is1`, `mi`, `mt3`, `nb` and `qs`;
+- all 36 registered styles observed in the sources remain `pending_review`;
 - 35 registered styles were not observed in these two archive editions.
 
 The audit distinguishes technical coverage from editorial approval. Unregistered styles use the converter's loss-preserving unknown-marker path and remain review-required. A marker registry is ready only when every observed style is registered, all observed mappings are reviewed and the registry's own coverage declaration is complete/reviewed. Even then, this is only one prerequisite: rights, source provenance, versification, restricted storage and publication controls remain separate gates.
