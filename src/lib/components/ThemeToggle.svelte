@@ -13,11 +13,18 @@
     }
     theme = resolveTheme(savedTheme, window.matchMedia('(prefers-color-scheme: dark)').matches);
     document.documentElement.dataset.theme = theme;
+    updateThemeColor(theme);
   });
+
+  function updateThemeColor(mode: ThemeMode) {
+    const color = mode === 'dark' ? '#141b18' : '#f3f0e8';
+    document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => meta.setAttribute('content', color));
+  }
 
   function toggleTheme() {
     theme = theme === 'dark' ? 'light' : 'dark';
     document.documentElement.dataset.theme = theme;
+    updateThemeColor(theme);
     try {
       localStorage.setItem(THEME_STORAGE_KEY, theme);
     } catch {
