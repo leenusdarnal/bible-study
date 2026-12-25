@@ -7,6 +7,8 @@
     type CanonBook
   } from '$lib/bible-catalogue';
 
+  import { CHAPTER_INDEX_STATUS, listBookChapterIdentities } from '$lib/scripture/chapter-index';
+
   type PageData = {
     books: CanonBook[];
     initialBook: string;
@@ -23,6 +25,7 @@
   const filteredBooks = $derived(filterCanonBooks(data.books ?? [], search, testament, collection));
   const selectedBook = $derived(filteredBooks.find((book) => book.work_id === selectedId));
   const selectedCollection = $derived(selectedBook ? getBookCollection(selectedBook.usfm_code) : undefined);
+  const selectedChapters = $derived(selectedBook ? listBookChapterIdentities(selectedBook.usfm_code) : []);
 
   $effect(() => {
     if (!selectedId && data.initialBook) selectedId = data.initialBook;
@@ -168,6 +171,30 @@
               <span class="selected-book-action-arrow" aria-hidden="true">↗</span>
             </a>
           </div>
+
+          <section class="mt-7 border border-[var(--line)] bg-[var(--surface-card)] p-4 sm:p-5" aria-labelledby="chapter-preview-heading">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <span class="bible-kicker">CHAPTER NAVIGATION</span>
+                <h3 id="chapter-preview-heading" class="mt-2 font-serif text-xl font-medium text-[var(--ink)]">Browse chapters</h3>
+              </div>
+              <span class="rounded-full border border-[var(--line)] px-3 py-1 text-[9px] font-bold tracking-wide text-[var(--ink-muted)]">
+                {CHAPTER_INDEX_STATUS === 'proposed_not_verified' ? 'PROPOSED · NOT VERIFIED' : 'REVIEW STATUS'}
+              </span>
+            </div>
+            <p class="mt-3 max-w-2xl text-xs leading-6 text-[var(--ink-soft)]">
+              This chapter map is a navigation preview based on proposed chapter-count metadata. It is not a verified versification scheme and must not be used for Scripture text, verse mapping or reading-progress totals.
+            </p>
+            <nav class="mt-4 grid grid-cols-[repeat(auto-fill,minmax(2.65rem,1fr))] gap-2" aria-label={selectedBook.display_name + ' chapter navigation preview'}>
+              {#each selectedChapters as chapter (chapter.id)}
+                <a
+                  href={'/read/' + selectedBook.usfm_code + '/' + chapter.chapterOrder}
+                  aria-label={'Open ' + selectedBook.display_name + ' chapter ' + chapter.chapterLabel}
+                  class="grid min-h-10 place-items-center border border-[var(--line)] bg-[var(--surface-panel)] text-xs font-semibold text-[var(--ink-soft)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent-soft)] hover:text-[var(--ink)]"
+                >{chapter.chapterLabel}</a>
+              {/each}
+            </nav>
+          </section>
 
           <div class="selected-book-divider"></div>
 
