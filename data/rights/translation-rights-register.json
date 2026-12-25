@@ -69,6 +69,84 @@
         "decision_reference": null,
         "notes": "Not approved. Public-domain status in one jurisdiction must not be treated as worldwide clearance."
       }
+    },
+    {
+      "schema_version": 1,
+      "edition_id": "NIV",
+      "display_name": "New International Version (exact current edition and source to be confirmed)",
+      "source_url": "https://www.biblica.com/permissions/",
+      "rights_holder": "Biblica, Inc.",
+      "rights_status": "review_required",
+      "territories": [],
+      "permissions": {
+        "display": "unknown",
+        "cache": "unknown",
+        "redistribute": "unknown",
+        "transform": "unknown",
+        "ai_use": "unknown"
+      },
+      "evidence": [
+        {
+          "kind": "publisher_permissions",
+          "reference": "https://www.biblica.com/permissions/",
+          "note": "Current publisher guidance: limited quotation is subject to all General Use Guidelines; full Bible and New Testament licences are granted only to registered legal entities. Some qualifying non-commercial, no-AI web/app uses may be eligible for express licensing through named ministry partners. This does not itself grant permission."
+        },
+        {
+          "kind": "permission_request",
+          "reference": "https://www.biblica.com/permission-request-form/",
+          "note": "Official permission request route. Completing the form is not permission or approval."
+        },
+        {
+          "kind": "review_note",
+          "reference": "docs/28-translation-rights-register.md",
+          "note": "Exact NIV edition, applicant eligibility, project maturity, partner terms, territories, online display, cache/offline behaviour and any applicable charges must be confirmed in writing."
+        }
+      ],
+      "review": {
+        "reviewer": null,
+        "reviewed_at": null,
+        "decision_reference": null,
+        "notes": "Not approved. Do not import, display, cache or redistribute NIV text. Current guidance states full-Bible and full-New-Testament licences are limited to registered legal entities. The express route for qualifying non-commercial, no-AI apps through a ministry partner is only a possible route; eligibility, partner terms and product maturity must be confirmed. No permission is inferred from a free website or account."
+      }
+    },
+    {
+      "schema_version": 1,
+      "edition_id": "NKJV",
+      "display_name": "New King James Version (exact current edition and source to be confirmed)",
+      "source_url": "https://www.thomasnelson.com/about-us/subsidiary-rights/",
+      "rights_holder": "Thomas Nelson / HarperCollins Christian Publishing",
+      "rights_status": "review_required",
+      "territories": [],
+      "permissions": {
+        "display": "unknown",
+        "cache": "unknown",
+        "redistribute": "unknown",
+        "transform": "unknown",
+        "ai_use": "unknown"
+      },
+      "evidence": [
+        {
+          "kind": "publisher_rights_and_licensing",
+          "reference": "https://www.thomasnelson.com/about-us/subsidiary-rights/",
+          "note": "Publisher rights and licensing division handles electronic reproduction and application/smart-device licensing requests. The page does not itself grant a licence for this project."
+        },
+        {
+          "kind": "edition_copyright_guidance",
+          "reference": "https://www.biblegateway.com/versions/New-King-James-Version-NKJV-Bible/",
+          "note": "NKJV version information identifies Thomas Nelson as publisher and states limited quotation conditions; the gratis-use wording excludes quotation in a commentary or other biblical reference work."
+        },
+        {
+          "kind": "review_note",
+          "reference": "docs/28-translation-rights-register.md",
+          "note": "A Bible-study/reference product must not assume that its use qualifies for limited quotation. Obtain written permission covering exact edition, digital display, storage/cache, territory and product functions."
+        }
+      ],
+      "review": {
+        "reviewer": null,
+        "reviewed_at": null,
+        "decision_reference": null,
+        "notes": "Not approved. Do not import, display, cache or redistribute NKJV text. Limited quotation rules do not establish permission for a full Bible reader or a biblical reference/study product. Written publisher permission and exact territory/use terms remain required."
+      }
     }
   ]
 }
