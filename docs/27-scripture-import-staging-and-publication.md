@@ -1,6 +1,6 @@
 # 27. Scripture Import Staging and Publication Contract
 
-- **Status:** The import-staging schema has been copied into the APAC `bible-study-production` D1 database and structurally validated; real text staging/import remains pending.
+- **Status:** The import-staging schema is present in the sole APAC `bible-study-production` D1 database and its constraints are validated in CI; real text staging/import remains blocked by the accepted no-object-storage decision, unapproved rights, pending marker and versification reviews, and incomplete source-provenance review.
 - **Date:** 18 November 2026
 - **Purpose:** Define the auditable, repeatable boundary between source archives, parsed import staging and published Scripture text.
 - **Related:** [Dual-text import pipeline](15-dual-bible-text-import-pipeline.md), [database schema](11-database-schema.md), [source archive audit](23-source-package-listing-review.md), [Romans versification review](25-romans-versification-review.md).
@@ -13,11 +13,11 @@ Migration `0007_scripture_import_staging.sql` adds the application-level staging
 
 The import pipeline has three separate data zones:
 
-1. **Immutable source archive:** the exact ZIP bytes in a restricted R2 bucket, addressed by archive SHA-256. Never overwrite an object when the source changes.
-2. **Canonical parse artefacts:** canonical USX per source file in a restricted R2 location, each with its own SHA-256, parser version and compatibility profile.
-3. **D1 import staging and published projection:** structured source inventory, source-specific verse-address units, text/annotation projections, validation evidence and controlled publication state.
+1. **Ephemeral source audit:** GitHub Actions downloads the exact ZIP bytes into its temporary runner workspace, checks the archive SHA-256 and CRC, and parses the source members. The workflow uploads only metadata-only audit reports; runner workspaces are not persistent archives.
+2. **Canonical parse artefacts:** canonical USX would contain Scripture wording and therefore requires a private, controlled storage location. No object-storage provider is currently approved or active; R2 is excluded by the free-only/no-card decision.
+3. **D1 import staging and published projection:** the production database contains the schema but has no real import runs, staging units or translation text. Its tables remain unused until the upstream gates pass.
 
-Do not put complete source ZIPs, parsed Bible wording, canonical USX files or other source text into this public documentation repository or public GitHub workflow artifacts. CI should emit metadata-only audit reports. Real import artefacts belong in controlled storage.
+Do not put complete source ZIPs, parsed Bible wording, canonical USX files or other source text into this public documentation repository, public GitHub workflow artifacts or the deployed Worker. CI emits metadata-only audit reports. Real text processing and staging remain blocked until a compliant private-storage design is separately approved.
 
 ## 27.2 Import-run state machine
 
@@ -29,9 +29,9 @@ Any non-terminal state may instead move to `failed` or `rejected`. Those states 
 
 | State | Required evidence |
 |---|---|
-| acquired | Archive URL, restricted R2 object key, byte size, SHA-256, retrieval timestamp, parser package/version/profile, source-edition and manifest metadata |
+| acquired | Archive URL, archive SHA-256/size, retrieval timestamp, parser package/version/profile, source-edition and manifest metadata; any private object locator is unavailable until approved storage exists |
 | inventoried | Safe ZIP checks, complete member inventory, file hashes, recognised/unknown book IDs, expected coverage check |
-| parsed | Every included USFM source member has a semantic parser result, canonical USX object key/hash, compatibility profile and per-file structural counts |
+| parsed | Every included USFM source member has a semantic parser result, canonical parse artefact checksum and location in an approved private store (not currently available), compatibility profile and per-file structural counts |
 | validated | Source units and structured content staged; duplicate/malformed references checked; marker coverage and source-address comparisons recorded; no blocking validation failures |
 | reviewed | A named reviewer and approval timestamp; unresolved source/versification/rights questions resolved or explicitly excluded from publication |
 | published | Staging promotion and edition availability committed atomically; immutable publication event and rollback reference recorded |
@@ -43,7 +43,7 @@ The parser profile is recorded as a compatibility test. Because the selected arc
 | Table | Purpose and key invariants |
 |---|---|
 | `scripture_import_runs` | One run binds edition, source scheme, exact archive URL/object key/hash/size, retrieval time, parser name/version/profile, manifest, status and approval/publication timestamps. Same edition + archive hash + parser/profile combination cannot be duplicated. Source provenance is immutable. |
-| `scripture_import_files` | Complete archive-member inventory, source member hash/size, book code/work ID, parse state, declared source version (nullable), tested compatibility profile, canonical USX R2 key/hash and marker counts. A member marked parsed must have a canonical USX key and checksum. |
+| `scripture_import_files` | Complete archive-member inventory, source member hash/size, book code/work ID, parse state, declared source version (nullable), tested compatibility profile, canonical USX storage key/hash (reserved; no object-storage provider is active) and marker counts. A member marked parsed must have a canonical USX key and checksum. |
 | `scripture_import_staging_units` | Per-source-unit staging rows with source file, source-specific scheme/work, chapter/unit labels and order, marker order, unit kind, text, annotation metadata, structured content JSON and validation state. Native labels are never silently rewritten. |
 | `scripture_import_validation_results` | Append-only machine validation outcomes, severity, rule code and optional source reference. Reports should describe the failure without copying long Bible text into error details. |
 | `scripture_import_run_events` | Append-only creation and status-transition history. Published run history and source artefacts are retained. |
@@ -55,7 +55,7 @@ The staging-unit content states mirror migration 0005:
 
 The WEBP Romans 16:25 note-only anchor is the first real source example for `annotation_only`. It must not be discarded or interpreted as a duplicate copy of WEBP Romans 14:24–26.
 
-The staging schema stores a plain-text projection plus structured-content JSON for the D1 import process. The canonical USX R2 object remains the authoritative full parsed source representation, including headings, paragraph/poetry structure, inline character markers, word attributes, footnotes and cross-references. The display/search projection must be reproducible from that canonical representation.
+The staging schema stores a plain-text projection plus structured-content JSON for a future D1 import process. The canonical USX source would remain the authoritative full parsed representation, including headings, paragraph/poetry structure, inline character markers, word attributes, footnotes and cross-references, but the required private object store is not available under the accepted infrastructure. No canonical USX object is currently retained. A future display/search projection must be reproducible from an approved canonical source artefact.
 
 ## 27.4 Safety and integrity rules
 
@@ -63,7 +63,7 @@ Migration 0007 enforces the following database-level controls:
 
 - An import run must start in `acquired` and can only follow the declared forward state transitions.
 - Source archive hash/URL/object key/size, source scheme, parser identity/profile and manifest are immutable after run creation.
-- A parsed source file must point to a canonical USX R2 object and its SHA-256.
+- A parsed source file must point to a canonical USX object in an approved private store and its SHA-256; this gate currently cannot be satisfied.
 - A staging unit must belong to a source file in the same import run and to the run's declared versification scheme.
 - The same source reference cannot be duplicated inside a run; source marker order must be unique within its source file.
 - Text, annotation-only and empty-marker states must be structurally consistent.
@@ -79,9 +79,9 @@ The D1 triggers do not replace application-level validation. The publication ser
 The application must publish one edition/run in a single transactional operation (or a controlled, idempotent workflow if the dataset exceeds one transaction):
 
 1. Confirm the run is `reviewed`, all source/staging validation is green, and the exact archive/parser/scheme are the approved versions.
-2. Confirm all canonical USX artefacts exist in the restricted R2 bucket and their hashes match the run manifest.
+2. Confirm all canonical USX artefacts exist in an approved private storage service and their hashes match the run manifest. No current import may proceed while this service is unavailable.
 3. Confirm each staged source reference can be materialised into the run's source-specific `scheme_chapters` and `scripture_units` without changing its original label/order.
-4. Insert or upsert the corresponding `translation_texts` rows, retaining `content_state`, footnotes and structured content projection; preserve source-to-R2 provenance.
+4. Insert or upsert the corresponding `translation_texts` rows, retaining `content_state`, footnotes and structured content projection; preserve source-to-private-storage provenance.
 5. Apply only those mapping groups that have a human-approved status. The pending Romans proposal must not be inserted as approved.
 6. Verify expected book/chapter/unit counts, unique source addresses, foreign keys, text/annotation states and required marker coverage.
 7. Update the import run to `published`, insert the immutable event, update the edition status to `available`, and record the publication manifest—all within the transaction.
@@ -100,9 +100,9 @@ For a new edition version, keep the previous published run available until the n
 
 ## 27.7 Cloudflare and deployment boundary
 
-The connected Cloudflare account's application database is now `bible-study-production` (ID `e28465a5-abd5-423f-bfa6-513792d1b229`), created on 25 December 2026 in APAC with read replication disabled. It was populated from the legacy `bible-study-staging` database (ID `0d805b79-01c6-4789-ab5a-7efbbf93610f`) using Cloudflare's D1 export/import API. Cloudflare reported 216 SQL statements processed, 23 application tables and a resulting database size of 507,904 bytes. Direct source/target comparison confirmed identical row counts for all 23 application tables and the same 35 trigger names; `PRAGMA foreign_key_check` on the new database returned no rows. Current data counts are 1 `canons`, 66 `canon_books`, 66 `scriptural_works`, and zero rows in each remaining application table, including `translation_editions`, `translation_texts`, import runs and staged units. No Scripture text has been loaded or published. The schema has no migration ledger table, so the exact sequence of previously applied migration files cannot be independently proven from database metadata. The legacy source database remains temporarily intact as a rollback copy and is not the application binding.
+The connected Cloudflare account's application database is now `bible-study-production` (ID `e28465a5-abd5-423f-bfa6-513792d1b229`), created on 25 December 2026 in APAC with read replication disabled. It was populated from the legacy `bible-study-staging` database (ID `0d805b79-01c6-4789-ab5a-7efbbf93610f`) using Cloudflare's D1 export/import API. Cloudflare reported 216 SQL statements processed, 23 application tables and a resulting database size of 507,904 bytes. Direct source/target comparison confirmed identical row counts for all 23 application tables and the same 35 trigger names; `PRAGMA foreign_key_check` on the new database returned no rows. Current data counts are 1 `canons`, 66 `canon_books`, 66 `scriptural_works`, and zero rows in each remaining application table, including `translation_editions`, `translation_texts`, import runs and staged units. No Scripture text has been loaded or published. The schema has no migration ledger table, so the exact sequence of previously applied migration files cannot be independently proven from database metadata. The legacy `bible-study-staging` database was deleted after the migration was verified on 25 December 2026. `bible-study-production` is the sole remote database.
 
-R2 is not enabled on the connected Cloudflare account. The R2 API returned error 10042 and instructed that R2 be enabled through the Cloudflare Dashboard. Private source-archive and canonical-USX buckets therefore remain blocked. Once enabled, create private staging buckets and verify object-level access controls before uploading source archives. The application Worker is not deployed yet. Keep raw/canonical Scripture artefacts out of GitHub and public buckets.
+An earlier R2 capability probe returned error 10042. The accepted free-only/no-card decision subsequently excluded R2 and all object storage; do not enable it or create buckets. No alternative private text-storage service has been approved. The production Worker is deployed, but it serves no Bible wording. Keep raw archives, canonical USX and all parsed Scripture text out of GitHub and public artifacts. The import pipeline remains fail-closed until a compliant private-storage option and all content approvals exist.
 
 ## 27.8 Acceptance tests and CI
 
@@ -128,10 +128,10 @@ CI coverage is implemented in `tests/sqlite/test_scripture_import_staging_migrat
 
 The first fail-closed preflight engine is implemented in tools/scripture_import_preflight.py; its contract and usage are documented in [31. Scripture Import Preflight and Validation Engine](31-scripture-import-preflight-engine.md).
 
-Preflight checks that the manifest covers the complete archive inventory, every member passed semantic parsing and canonical XML round-trip, all canonical USX objects are checksum-verified in private storage, and each release-included member has a matching converter output. It also checks the marker registry, source-native verse references and content states, rights for the requested territory and required uses, source-specific versification approval, and explicit treatment of pending cross-edition mapping proposals.
+Preflight checks that the manifest covers the complete archive inventory, every member passed semantic parsing and canonical XML round-trip, all canonical USX objects are checksum-verified in an approved private storage service (this requirement is intentionally unsatisfied under the current no-object-storage decision), and each release-included member has a matching converter output. It also checks the marker registry, source-native verse references and content states, rights for the requested territory and required uses, source-specific versification approval, and explicit treatment of pending cross-edition mapping proposals.
 
 The archive inventory and release scope are deliberately separate. All source USFM members must be retained in the audit record; members outside the initial 66-book Protestant canon must be explicitly marked as excluded with a reason. They must not be silently dropped or included in the public edition.
 
 The preflight report contains metadata and finding codes only. A successful preflight does not publish content or create D1 import rows; it only permits a later, separately reviewed staging transition to be considered. Synthetic preflight regression tests use test-only approvals and content and do not change the real WEBP/KJV rights or marker-review status.
 
-The real WEBP and KJV packages remain blocked by pending rights/marker review, pending versification work, unfinished detached-signature verification and the unavailable private R2 object storage. No real Scripture text has been processed by this preflight implementation.
+The real WEBP and KJV packages remain blocked by pending territorial rights review, all 46 observed marker mappings awaiting editorial review, pending source-specific versification work (including the stale-checksum Romans proposal), unfinished source-provenance/signature verification and the absence of an approved private text-storage option. R2 is excluded and must not be enabled as a workaround. No real Scripture text has been staged into D1 or published; GitHub Actions processes the archives only in an ephemeral runner and retains metadata-only reports.
