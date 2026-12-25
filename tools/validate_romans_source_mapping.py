@@ -45,7 +45,7 @@ def projection_index(rows: Any) -> tuple[dict[str, dict[str, Any]], list[str]]:
             errors.append(f"duplicate projected source reference: {reference}")
             continue
         state = row.get("content_state")
-        if state not in {"text", "annotation_only", "empty_marker"}:
+        if not isinstance(state, str) or state not in {"text", "annotation_only", "empty_marker"}:
             errors.append(f"{reference} has an unsupported content state")
             continue
         annotation_count = row.get("annotation_count")
@@ -62,10 +62,9 @@ def projection_index(rows: Any) -> tuple[dict[str, dict[str, Any]], list[str]]:
 
 def validate_romans_source_projections(webp_rows: Any, kjv_rows: Any) -> list[str]:
     """Check source-native verse presence and annotation-only anchor semantics."""
-    webp, errors = projection_index(webp_rows)
+    webp, webp_errors = projection_index(webp_rows)
     kjv, kjv_errors = projection_index(kjv_rows)
-    errors.extend(f"WEBP: {error}" for error in errors[:])
-    # Keep the two edition diagnostics distinct while preserving the WEBP checks.
+    errors = [f"WEBP: {error}" for error in webp_errors]
     errors.extend(f"KJV: {error}" for error in kjv_errors)
 
     for reference in EXPECTED_WEBP_REFERENCES:
