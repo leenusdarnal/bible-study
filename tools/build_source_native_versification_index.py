@@ -116,17 +116,13 @@ def _validate_parser_evidence(
             if not isinstance(member, dict):
                 raise VersificationIndexError(f"{source_id} member inventory entry is invalid")
             name = member.get("name")
-            digest = member.get("sha256_uncompressed")
-            if (
-                not isinstance(name, str)
-                or not name
-                or name in inventory_names
-                or not isinstance(digest, str)
-                or not SHA256_RE.fullmatch(digest)
-            ):
-                raise VersificationIndexError(f"{source_id} member identity or hash is invalid")
+            if not isinstance(name, str) or not name or name in inventory_names:
+                raise VersificationIndexError(f"{source_id} member identity is invalid")
             inventory_names.add(name)
             if name.lower().endswith(".usfm"):
+                digest = member.get("sha256_uncompressed")
+                if not isinstance(digest, str) or not SHA256_RE.fullmatch(digest):
+                    raise VersificationIndexError(f"{source_id}/{name} USFM member hash is invalid")
                 usfm_inventory.append(member)
 
         if len(usfm_inventory) != member_count:
