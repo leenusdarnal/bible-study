@@ -41,7 +41,7 @@ The accepted infrastructure decision is [Free-Only Infrastructure and Single-Pro
 - **Styling:** Tailwind CSS; shadcn-svelte and Bits UI.
 - **Hosting/runtime:** Cloudflare Workers.
 - **Database:** Cloudflare D1 with Drizzle ORM.
-- **Object storage:** Cloudflare R2.
+- **Storage (current constraint):** GitHub for public-safe project files; browser-local storage for personal study data. No object-storage service is in scope under the free-only/no-card decision.
 - **Background processing:** Cloudflare Queues and Workflows where appropriate.
 - **Knowledge graph:** Cytoscape.js.
 - **Maps:** MapLibre GL JS, with separately licensed and attributed map data/tiles.
@@ -76,6 +76,7 @@ See [Technical Architecture](docs/03-technical-architecture.md).
 | [YouVersion product reference](docs/19-product-reference-youversion.md) | Reading engagement, personal library, offline and developer platform benchmark |
 | [Competitive benchmark and product blueprint](docs/20-competitive-benchmark-and-product-blueprint.md) | Consolidated comparison, information architecture, release priorities and integration recommendations |
 | [My Bible Tracker product reference](docs/21-product-reference-my-bible-tracker.md) | Chapter-level progress, multiple trackers, statistics and low-pressure motivation benchmark |
+| [Protestant chapter identity index](docs/38-protestant-chapter-identity-index.md) | Proposed 66-book chapter IDs and validation gates |
 | [Reading Progress Tracker specification](docs/22-reading-progress-tracker-spec.md) | User stories, tracker scope, chapter states, calculations, guest data, privacy and acceptance tests |
 | [Source package listing review](docs/23-source-package-listing-review.md) | eBible.org source evidence, archive checksums, ZIP inventory and WEBP/KJV versification comparison |
 | [Source archive audit tool](docs/24-source-archive-audit-tool.md) | Reproducible download, ZIP safety, checksum, USFM marker and verse-address audit process |
