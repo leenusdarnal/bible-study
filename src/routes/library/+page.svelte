@@ -26,7 +26,7 @@
 
 <div class="mx-auto max-w-5xl space-y-8 px-4 py-8 sm:px-6">
   <header class="space-y-3">
-    <a class="text-sm text-stone-500 hover:text-stone-900" href="/">← Overview</a>
+    <div class="flex flex-wrap gap-4"><a class="text-sm text-stone-500 hover:text-stone-900" href="/">← Overview</a><a class="text-sm text-stone-500 hover:text-stone-900" href="/search">Search</a></div>
     <p class="mt-5 text-xs font-semibold uppercase tracking-[0.2em] text-emerald-700">Personal workspace</p>
     <h1 class="text-3xl font-semibold text-stone-900">My library</h1>
     <p class="max-w-2xl text-sm leading-6 text-stone-600">A private place for the passages you save and the thoughts you record while studying Scripture.</p>

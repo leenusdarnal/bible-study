@@ -42,7 +42,7 @@
   <header class="reader-header">
     <a class="back-link" href="/">← Overview</a>
     <div class="header-title"><span class="eyebrow">SCRIPTURE LIBRARY</span><h1>Browse the Bible</h1></div>
-    <span class="canon-label">Protestant canon · {data.books.length} books</span>
+    <span class="canon-label">Protestant canon · {data.books.length} books · <a href="/search">Search all ↗</a></span>
   </header>
 
   {#if !data.databaseAvailable}
