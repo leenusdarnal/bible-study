@@ -572,3 +572,17 @@ button { color: inherit; }
   .search-results-heading h2{font-size:24px}
   .search-result-card{gap:10px;padding:12px}
 }
+
+
+/* Browser-local Scripture bookmark backups */
+.bookmark-backup-actions{display:flex;justify-content:flex-end;gap:8px;margin:0 0 12px}
+.bookmark-backup-actions button,.bookmark-import-button{border:1px solid #dfe2d8;border-radius:0;background:#f0efe7;color:#52634f;padding:9px 11px;font-size:10px;font-weight:750;cursor:pointer}
+.bookmark-backup-actions button:disabled{opacity:.5;cursor:not-allowed}
+.bookmark-import-button{position:relative;display:inline-flex;align-items:center}
+.bookmark-import-button input{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;inset:auto}
+.bookmark-import-button:focus-within{outline:3px solid #b78a54;outline-offset:3px}
+.bookmark-backup-message{margin:0 0 13px;color:#526b4e;font-size:10px;line-height:1.6}
+:root[data-theme='dark'] .bookmark-backup-actions button,
+:root[data-theme='dark'] .bookmark-import-button{background:#2a392f;border-color:#45584a;color:#d6e0ce}
+:root[data-theme='dark'] .bookmark-backup-message{color:#c4d5ba}
+@media(max-width:520px){.bookmark-backup-actions{justify-content:flex-start;flex-wrap:wrap}}

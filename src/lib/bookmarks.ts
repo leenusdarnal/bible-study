@@ -63,3 +63,55 @@ export function updateBookmark(items: readonly ScriptureBookmark[], id: string,
 export function deleteBookmark(items: readonly ScriptureBookmark[], id: string): ScriptureBookmark[] {
   return items.filter((item) => item.id !== id);
 }
+
+
+export type BookmarksBackup = {
+  format: 'bible-study-bookmarks';
+  version: 1;
+  exportedAt: string;
+  bookmarks: ScriptureBookmark[];
+};
+
+export const MAX_BOOKMARK_BACKUP_LENGTH = 6_000_000;
+
+export function createBookmarksBackup(
+  items: readonly ScriptureBookmark[],
+  exportedAt = new Date().toISOString()
+): BookmarksBackup {
+  if (!Number.isFinite(Date.parse(exportedAt))) throw new Error('Backup timestamp is invalid.');
+  return {
+    format: 'bible-study-bookmarks',
+    version: 1,
+    exportedAt,
+    bookmarks: parseBookmarks(serializeBookmarks(items))
+  };
+}
+
+export function serializeBookmarksBackup(
+  items: readonly ScriptureBookmark[],
+  exportedAt?: string
+): string {
+  return JSON.stringify(createBookmarksBackup(items, exportedAt), null, 2);
+}
+
+export function parseBookmarksBackup(serialized: string): ScriptureBookmark[] {
+  if (serialized.length > MAX_BOOKMARK_BACKUP_LENGTH) throw new Error('Backup file is too large.');
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(serialized);
+  } catch {
+    throw new Error('This is not a valid JSON backup.');
+  }
+  if (!parsed || typeof parsed !== 'object') throw new Error('Backup format is not supported.');
+  const backup = parsed as Record<string, unknown>;
+  if (backup.format !== 'bible-study-bookmarks' || backup.version !== 1 ||
+      typeof backup.exportedAt !== 'string' || !Number.isFinite(Date.parse(backup.exportedAt)) ||
+      !Array.isArray(backup.bookmarks)) {
+    throw new Error('Backup format or version is not supported.');
+  }
+  const items = parseBookmarks(JSON.stringify(backup.bookmarks));
+  if (items.length !== backup.bookmarks.length) {
+    throw new Error('Backup contains invalid or duplicate bookmarks.');
+  }
+  return items;
+}

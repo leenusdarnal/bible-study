@@ -4,7 +4,8 @@
   import { readPrefilledReference } from '$lib/reference-prefill';
   import {
     BOOKMARKS_STORAGE_KEY, createBookmark, deleteBookmark, parseBookmarks,
-    serializeBookmarks, updateBookmark, type ScriptureBookmark
+    serializeBookmarks, updateBookmark, parseBookmarksBackup, serializeBookmarksBackup,
+    MAX_BOOKMARK_BACKUP_LENGTH, type ScriptureBookmark
   } from '$lib/bookmarks';
 
   let bookmarks = $state<ScriptureBookmark[]>([]);
@@ -16,6 +17,8 @@
   let label = $state('');
   let note = $state('');
   let error = $state('');
+  let backupMessage = $state('');
+  let importInput: HTMLInputElement;
 
   onMount(() => {
     try { bookmarks = parseBookmarks(localStorage.getItem(BOOKMARKS_STORAGE_KEY)); }
@@ -55,6 +58,46 @@
   }
   function remove(id: string) {
     if (persist(deleteBookmark(bookmarks, id)) && editingId === id) resetForm();
+  }
+
+  function exportBackup() {
+    try {
+      const backup = serializeBookmarksBackup(bookmarks);
+      const blob = new Blob([backup], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `bible-study-bookmarks-${new Date().toISOString().slice(0, 10)}.json`;
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      backupMessage = 'Backup downloaded. Keep it somewhere safe; it contains your private bookmarks.';
+      error = '';
+    } catch (cause) {
+      error = cause instanceof Error ? cause.message : 'Unable to export bookmarks.';
+    }
+  }
+
+  async function importBackup(event: Event) {
+    const input = event.currentTarget as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+    backupMessage = '';
+    try {
+      if (file.size > MAX_BOOKMARK_BACKUP_LENGTH) throw new Error('Backup file is too large.');
+      const imported = parseBookmarksBackup(await file.text());
+      const accepted = window.confirm(
+        `Replace your current ${bookmarks.length} bookmarks with ${imported.length} bookmarks from this backup? This cannot be undone.`
+      );
+      if (!accepted) return;
+      if (persist(imported)) {
+        resetForm();
+        backupMessage = `Imported ${imported.length} bookmarks successfully.`;
+      }
+    } catch (cause) {
+      error = cause instanceof Error ? cause.message : 'Unable to import this backup.';
+    } finally {
+      input.value = '';
+    }
   }
 </script>
 
@@ -106,6 +149,11 @@
       </section>
 
       <section>
+        <div class="bookmark-backup-actions">
+          <button type="button" onclick={exportBackup} disabled={!storageAvailable}>Export backup</button>
+          <label class="bookmark-import-button">Import backup<input bind:this={importInput} type="file" accept="application/json,.json" onchange={importBackup} /></label>
+        </div>
+        {#if backupMessage}<p class="bookmark-backup-message" role="status">{backupMessage}</p>{/if}
         <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
           <h2 class="text-lg font-semibold text-stone-900">Saved passages <span class="text-sm font-normal text-stone-500">({bookmarks.length})</span></h2>
           <input class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm sm:w-52" aria-label="Search bookmarks" bind:value={search} placeholder="Search bookmarks…" />

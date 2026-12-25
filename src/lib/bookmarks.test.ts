@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { createBookmark, deleteBookmark, parseBookmarks, serializeBookmarks, updateBookmark } from './bookmarks';
+import {
+  createBookmark, deleteBookmark, parseBookmarks, serializeBookmarks, updateBookmark,
+  MAX_BOOKMARK_BACKUP_LENGTH, parseBookmarksBackup, serializeBookmarksBackup
+} from './bookmarks';
 
 const timestamp = '2026-12-25T12:00:00.000Z';
 
@@ -27,5 +30,35 @@ describe('private Scripture bookmarks', () => {
   it('rejects empty references and missing updates', () => {
     expect(() => createBookmark({ reference: '  ' }, timestamp, 'bad')).toThrow();
     expect(() => updateBookmark([], 'missing', { reference: 'John 3' }, timestamp)).toThrow(/not found/);
+  });
+});
+
+describe('private bookmark backups', () => {
+  it('exports and restores a versioned backup', () => {
+    const item = createBookmark({ reference: 'John 1:1', label: 'The Word' }, timestamp, 'backup-1');
+    const backup = serializeBookmarksBackup([item], timestamp);
+    expect(parseBookmarksBackup(backup)).toEqual([item]);
+    expect(JSON.parse(backup)).toMatchObject({
+      format: 'bible-study-bookmarks',
+      version: 1,
+      exportedAt: timestamp
+    });
+  });
+
+  it('rejects malformed, unsupported and invalid backups', () => {
+    expect(() => parseBookmarksBackup('{bad json')).toThrow(/valid JSON/);
+    expect(() => parseBookmarksBackup(JSON.stringify({ format: 'other', version: 1 }))).toThrow(/not supported/);
+    expect(() => parseBookmarksBackup(JSON.stringify({
+      format: 'bible-study-bookmarks',
+      version: 1,
+      exportedAt: timestamp,
+      bookmarks: [{ id: 'bad', reference: '', label: '', note: '', createdAt: timestamp, updatedAt: timestamp }]
+    }))).toThrow(/invalid or duplicate/);
+  });
+
+  it('rejects duplicate bookmark IDs and oversized backups', () => {
+    const item = createBookmark({ reference: 'Romans 8' }, timestamp, 'duplicate-1');
+    expect(() => serializeBookmarksBackup([item, item], timestamp)).toThrow(/invalid/);
+    expect(() => parseBookmarksBackup(' '.repeat(MAX_BOOKMARK_BACKUP_LENGTH + 1))).toThrow(/too large/);
   });
 });
