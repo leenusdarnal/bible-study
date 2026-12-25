@@ -1,4 +1,5 @@
 """Synthetic regression tests for USFM-to-structured-content conversion."""
+import copy
 import sys
 import unittest
 import xml.etree.ElementTree as ET
@@ -112,7 +113,7 @@ class USFMToStructuredContentTests(unittest.TestCase):
         self.assertEqual(first["verse_projections"], second["verse_projections"])
 
     def test_unused_pending_registry_markers_do_not_block_conversion(self):
-        fixture = self.registry
+        fixture = copy.deepcopy(REGISTRY)
         fixture["markers"].append({
             "marker": "unused-draft",
             "category": "paragraph",
