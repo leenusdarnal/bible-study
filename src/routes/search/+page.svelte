@@ -14,7 +14,7 @@
   };
 
   let { data }: { data: PageData } = $props();
-  let query = $state(data.initialSearch);
+  let query = $state(data.initialSearch.slice(0, 160));
   let category = $state<SearchCategory>('all');
   let notes = $state<StudyNote[]>([]);
   let bookmarks = $state<ScriptureBookmark[]>([]);
@@ -69,7 +69,7 @@
       <form action="/search" method="GET" class="global-search-form">
         <label class="sr-only" for="global-search-input">Search books, notes and bookmarks</label>
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
-        <input id="global-search-input" name="search" type="search" bind:value={query} placeholder="Try Genesis, John, prayer, or a saved reference…" autocomplete="off" />
+        <input id="global-search-input" name="search" type="search" maxlength="160" bind:value={query} placeholder="Try Genesis, John, prayer, or a saved reference…" autocomplete="off" />
         <button type="submit">Search <span aria-hidden="true">↗</span></button>
       </form>
       <div class="search-source-note">
@@ -135,7 +135,7 @@
               <div class="search-group-heading"><h3>Private study notes</h3><span>{matchingNotes.length}</span></div>
               <div class="search-result-list">
                 {#each matchingNotes as note (note.id)}
-                  <a class="search-result-card" href={`/notes?search=${encodeURIComponent(note.title)}`}>
+                  <a class="search-result-card" href={`/notes?search=${encodeURIComponent(query.trim())}`}>
                     <span class="search-result-icon note-icon" aria-hidden="true">✎</span>
                     <span class="search-result-copy">
                       <strong>{note.title}</strong>
@@ -156,7 +156,7 @@
               <div class="search-group-heading"><h3>Private bookmarks</h3><span>{matchingBookmarks.length}</span></div>
               <div class="search-result-list">
                 {#each matchingBookmarks as bookmark (bookmark.id)}
-                  <a class="search-result-card" href={`/bookmarks?search=${encodeURIComponent(bookmark.reference)}`}>
+                  <a class="search-result-card" href={`/bookmarks?search=${encodeURIComponent(query.trim())}`}>
                     <span class="search-result-icon bookmark-icon" aria-hidden="true">☆</span>
                     <span class="search-result-copy">
                       <strong>{bookmark.reference}</strong>
