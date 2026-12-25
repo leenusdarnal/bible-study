@@ -1,11 +1,12 @@
 """Tests for the fail-closed translation rights validator."""
+import json
 import sys
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
-from validate_translation_rights import validate_document  # noqa: E402
+from validate_translation_rights import validate_document, validate_record  # noqa: E402
 
 
 def approved_record():
@@ -53,6 +54,27 @@ class RightsValidatorTests(unittest.TestCase):
         record = approved_record()
         result = validate_document({"schema_version": 1, "editions": [record, record]})
         self.assertFalse(result["valid"])
+
+    def test_niv_and_nkjv_are_registered_without_publication_approval(self):
+        register_path = ROOT / "data" / "rights" / "translation-rights-register.json"
+        document = json.loads(register_path.read_text(encoding="utf-8"))
+        result = validate_document(document)
+        self.assertTrue(result["valid"], result["errors"])
+
+        records = {item["edition_id"]: item for item in document["editions"]}
+        for edition_id in ("NIV", "NKJV"):
+            with self.subTest(edition=edition_id):
+                record = records[edition_id]
+                self.assertEqual(record["rights_status"], "review_required")
+                self.assertEqual(record["territories"], [])
+                self.assertTrue(all(value == "unknown" for value in record["permissions"].values()))
+                self.assertIsNone(record["review"]["reviewer"])
+                self.assertTrue(any(
+                    item.get("kind") in {"publisher_permissions", "publisher_rights_and_licensing"}
+                    for item in record["evidence"]
+                ))
+                errors = validate_record(record, "IN")
+                self.assertTrue(any("not approved" in error for error in errors))
 
 
 if __name__ == "__main__":
