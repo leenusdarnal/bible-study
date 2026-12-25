@@ -266,6 +266,46 @@ class ScriptureImportPreflightTests(unittest.TestCase):
         report = self.run_check()
         self.assertIn("PENDING_MAPPING_NOT_EXPLICITLY_EXCLUDED", self.findings(report))
 
+    def test_verified_webp_public_domain_content_can_use_production_d1(self):
+        self.rights["editions"][0]["permissions"]["redistribute"] = True
+        self.manifest["storage"] = {
+            "mode": "d1_public_domain",
+            "d1_database_id": "e28465a5-abd5-423f-bfa6-513792d1b229",
+            "archive_object_status": "signature_verified_external",
+            "canonical_usx_objects_status": "verified_in_d1",
+            "unchanged_source_text": True,
+        }
+        report = self.run_check()
+        self.assertTrue(report["ready_for_import"], report["findings"])
+
+    def test_public_domain_d1_mode_is_restricted_to_webp(self):
+        self.manifest["edition_id"] = "KJV"
+        self.manifest["source_id"] = "eng-kjv"
+        self.rights["editions"][0]["edition_id"] = "KJV"
+        self.rights["editions"][0]["permissions"]["redistribute"] = True
+        self.manifest["storage"] = {
+            "mode": "d1_public_domain",
+            "d1_database_id": "e28465a5-abd5-423f-bfa6-513792d1b229",
+            "archive_object_status": "signature_verified_external",
+            "canonical_usx_objects_status": "verified_in_d1",
+            "unchanged_source_text": True,
+        }
+        report = self.run_check()
+        self.assertIn("D1_PUBLIC_DOMAIN_MODE_NOT_ALLOWED", self.findings(report))
+        self.assertFalse(report["ready_for_import"])
+
+    def test_unused_pending_registry_entry_does_not_block_import(self):
+        self.registry["markers"].append({
+            "marker": "unused-draft",
+            "category": "paragraph",
+            "semantic": "unused_draft",
+            "node_type": "paragraph",
+            "review_status": "pending_review",
+        })
+        self.registry["_index"] = {item["marker"]: item for item in self.registry["markers"]}
+        report = self.run_check()
+        self.assertTrue(report["ready_for_import"], report["findings"])
+
     def test_storage_must_be_private_and_checksum_verified(self):
         self.manifest["storage"]["private_bucket"] = False
         self.manifest["storage"]["canonical_usx_objects_status"] = "pending"
