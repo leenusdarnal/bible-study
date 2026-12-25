@@ -586,3 +586,59 @@ button { color: inherit; }
 :root[data-theme='dark'] .bookmark-import-button{background:#2a392f;border-color:#45584a;color:#d6e0ce}
 :root[data-theme='dark'] .bookmark-backup-message{color:#c4d5ba}
 @media(max-width:520px){.bookmark-backup-actions{justify-content:flex-start;flex-wrap:wrap}}
+
+
+/* Shared Bible Study workspace frame */
+.workspace-nav{
+  position:sticky;top:0;z-index:40;min-height:72px;
+  display:grid;grid-template-columns:minmax(190px,1fr) auto minmax(190px,1fr);
+  align-items:center;gap:24px;padding:10px clamp(18px,4vw,58px);
+  background:rgba(246,243,235,.96);border-bottom:1px solid #dedacd;
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+}
+.workspace-brand{display:inline-flex;align-items:center;gap:11px;width:max-content;color:#263c34}
+.workspace-brand-mark{width:38px;height:38px;display:grid;place-items:center;background:#263c34;color:#e6d6b5;font:22px var(--font-serif)}
+.workspace-brand strong{display:block;font:600 18px/1.05 var(--font-serif);letter-spacing:-.35px}
+.workspace-brand small{display:block;margin-top:5px;color:#858779;font-size:7px;font-weight:800;letter-spacing:1.35px}
+.workspace-nav nav{display:flex;align-items:center;gap:4px}
+.workspace-nav nav a{display:flex;align-items:center;gap:8px;padding:10px 12px;color:#657064;border:1px solid transparent;font-size:11px;font-weight:650;white-space:nowrap;transition:background .18s,color .18s,border-color .18s}
+.workspace-nav nav a:hover{background:#e9e9df;color:#2b4437}
+.workspace-nav nav a.active{background:#e3e8dd;border-color:#d5ddcf;color:#294435}
+.workspace-nav-icon{display:grid;place-items:center;width:17px;height:17px;color:#8c8e7c;font:17px var(--font-serif)}
+.workspace-nav nav a.active .workspace-nav-icon{color:#9b784c}
+.workspace-privacy{justify-self:end;display:flex;align-items:center;gap:8px;color:#7e887a;font-size:8px;font-weight:800;letter-spacing:1.15px;white-space:nowrap}
+.workspace-privacy i{width:7px;height:7px;border-radius:50%;background:#81977b;box-shadow:0 0 0 3px #81977b20}
+.editorial-shell .sidebar{display:none}
+.editorial-shell .main-area{margin-left:0}
+.editorial-shell .topbar{display:none}
+.editorial-shell .content{padding-top:55px}
+:root[data-theme='dark'] .workspace-nav{background:rgba(20,27,24,.96);border-color:#35443a}
+:root[data-theme='dark'] .workspace-brand{color:#e9eee5}
+:root[data-theme='dark'] .workspace-brand-mark{background:#d5dfcb;color:#263b30}
+:root[data-theme='dark'] .workspace-brand small{color:#a0ac9b}
+:root[data-theme='dark'] .workspace-nav nav a{color:#b2beaf}
+:root[data-theme='dark'] .workspace-nav nav a:hover{background:#29392f;color:#f0f2e9}
+:root[data-theme='dark'] .workspace-nav nav a.active{background:#304438;border-color:#45594a;color:#f0f2e9}
+:root[data-theme='dark'] .workspace-nav-icon{color:#b1bdab}
+:root[data-theme='dark'] .workspace-privacy{color:#aab6a5}
+@media(max-width:1000px){
+  .workspace-nav{grid-template-columns:auto 1fr;gap:12px;padding-inline:18px}
+  .workspace-nav nav{grid-column:1/-1;grid-row:2;justify-content:space-between;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+  .workspace-nav nav::-webkit-scrollbar{display:none}
+  .workspace-privacy{grid-column:2;grid-row:1}
+  .workspace-nav nav a{padding:8px 10px}
+}
+@media(max-width:520px){
+  .workspace-nav{min-height:unset;padding:9px 12px 7px;gap:8px}
+  .workspace-brand-mark{width:33px;height:33px;font-size:19px}
+  .workspace-brand strong{font-size:16px}
+  .workspace-brand small{font-size:6px;letter-spacing:1px}
+  .workspace-privacy{font-size:7px;letter-spacing:.65px}
+  .workspace-nav nav{gap:3px;margin-inline:-2px}
+  .workspace-nav nav a{display:grid;justify-items:center;gap:2px;min-width:54px;padding:6px 7px;font-size:9px}
+  .workspace-nav-icon{font-size:15px}
+  .editorial-shell .content{padding:34px 16px 24px}
+}
+@media(prefers-reduced-motion:reduce){
+  .workspace-nav *, .workspace-nav *::before, .workspace-nav *::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
