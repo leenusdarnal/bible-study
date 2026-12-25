@@ -11,7 +11,7 @@ The project must use services that are genuinely free for the required usage and
 
 There will be exactly one remote production environment. Do not create a remote staging, preview or duplicate production environment. Local development and CI are permitted; CI must use synthetic fixtures and disposable local databases only.
 
-No deployment, subscription activation, paid add-on, card entry or production resource mutation is authorised by this decision.
+Production deployment, subscription activation, paid add-ons and card entry remain unauthorized by this decision. A one-time replacement of the legacy D1 resource was separately and explicitly authorized on 25 December 2026; this is not permission to create further databases or environments.
 
 ## Approved baseline
 
@@ -19,7 +19,7 @@ No deployment, subscription activation, paid add-on, card entry or production re
 |---|---|
 | Application | Existing SvelteKit application and Cloudflare Workers adapter |
 | Production runtime | Cloudflare Workers Free only, provided the account can use it without adding payment details and usage remains within free limits |
-| Production database | Reuse the existing D1 database and its existing ID as the only remote database; do not create another database |
+| Production database | Use `bible-study-production` (`e28465a5-abd5-423f-bfa6-513792d1b229`) as the sole application database. The prior `bible-study-staging` database is retained temporarily as a verified migration source/rollback copy pending retirement. |
 | ORM/schema | Drizzle and checked-in, versioned SQL migrations |
 | Project file storage | Use the existing GitHub repository as the canonical, version-controlled store for public-safe source files, documentation, schemas, metadata, static assets and synthetic fixtures; keep large binaries out of Git where possible |
 | User-local preferences/offline data | Browser storage where appropriate; clearly identify data as device-local and provide export where practical |
@@ -27,7 +27,7 @@ No deployment, subscription activation, paid add-on, card entry or production re
 | User-specific study data | Browser-local storage for now; no server-side personal-data storage until separately designed and approved |\n| File uploads/object storage | No external object storage for now; GitHub repository storage only for suitable, public-safe project files |
 | Background jobs/cache/realtime | Defer until a concrete requirement exists and a no-card free option is verified |
 
-The existing D1 resource has the legacy Cloudflare name `bible-study-staging`. Its name does not create a second environment. It is the only existing remote D1 resource and is to be treated as the sole production database going forward. Do not rename, delete, recreate or migrate it merely to change its display name. Keep the actual database name and ID in Wrangler configuration until a separately approved, safe rename/migration path is verified.
+D1 resource history: the original database `bible-study-staging` (ID `0d805b79-01c6-4789-ab5a-7efbbf93610f`) was replaced through a separately authorized export/import migration on 25 December 2026. The new `bible-study-production` database (ID `e28465a5-abd5-423f-bfa6-513792d1b229`) is the sole application binding. The old database is retained temporarily as a rollback source and is not referenced by the application. Do not create further remote databases or environments.
 
 ## Explicit exclusions
 
@@ -72,7 +72,7 @@ If any part is unclear or requires a payment method, stop and do not proceed.
 
 ## Implementation consequences
 
-1. Keep the current single D1 binding and database ID; do not create a new database.
+1. Keep the application bound only to `bible-study-production`; retire the legacy source database after the post-migration hold is complete.
 2. Use GitHub as the canonical store for public-safe project files; keep R2 and other object storage out of the near-term roadmap. Preserve the import pipeline's storage and rights gates so real imports remain blocked.
 3. Keep the Worker deployment workflow manual and approval-gated; do not deploy automatically on pushes.
 4. Continue building and validating the reader/catalogue, accessible UI, local study features and synthetic import tooling.
@@ -83,6 +83,6 @@ If any part is unclear or requires a payment method, stop and do not proceed.
 - No repository workflow creates a remote staging environment or a second D1 database.
 - GitHub is the canonical version-controlled store for public-safe project files; no required feature depends on R2, paid storage or payment-card activation.\n- No secrets, private user data or uncleared Scripture text are committed to the public repository.
 - CI uses synthetic content and does not publish real Scripture text or import artefacts.
-- The existing D1 ID/name remains unchanged unless separately approved.
+- The production binding points to `bible-study-production`; no additional remote database or environment may be created without separate approval.
 - No production deployment occurs without explicit approval.
 - Any service with uncertain card requirements is excluded until verified.
