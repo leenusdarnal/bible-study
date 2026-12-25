@@ -8,7 +8,7 @@
   };
 
   let { data }: { data: { books: HomeBook[] } } = $props();
-  const navigation = [{ label: 'Home', href: '/' }, { label: 'Bible', href: '/bible' }];
+  const navigation = [{ label: 'Home', href: '/' }, { label: 'Bible', href: '/bible' }, { label: 'Library', href: '/library' }];
 </script>
 
 <svelte:head>
@@ -37,6 +37,7 @@
     <div class="sidebar-bottom">
       <div class="side-label">YOUR SPACE</div>
       <a class="nav-item" href="/bible"><span class="nav-symbol">▧</span> Browse books</a>
+      <a class="nav-item" href="/library"><span class="nav-symbol">▤</span> Personal library</a>
       <div class="sidebar-note">
         <span class="note-icon">✧</span>
         <p>Small steps in the Word. A deeper understanding over time.</p>
@@ -111,7 +112,8 @@
         <article class="progress-card">
           <div class="eyebrow">YOUR READING JOURNEY</div>
           <h3>Every chapter is a step forward.</h3>
-          <p>Your reading progress and notes will live here as you build your personal study library.</p>
+          <p>Keep your observations and questions in a private library stored on this device.</p>
+          <a class="text-link" href="/library">Open personal library <span>→</span></a>
           <div class="progress-track"><span></span></div>
           <small>Ready when you are</small>
         </article>
