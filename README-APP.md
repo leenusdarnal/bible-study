@@ -18,7 +18,10 @@ Follow [the free-only, single-production decision](docs/36-free-only-single-prod
 - Use only services that are free for the required usage and do not require payment-card details.
 - Exactly one remote production environment; no staging or preview environment.
 - Use `bible-study-production` (`e28465a5-abd5-423f-bfa6-513792d1b229`) as the sole application D1 database. The legacy `bible-study-staging` database was deleted after the migration was verified on 25 December 2026.
-- GitHub is the canonical storage for public-safe project files, documentation, schemas, metadata, small static assets and synthetic fixtures.\n- The repository is public: never commit secrets, private user data, original Bible archives or translation text without explicit public redistribution clearance.\n- User-specific notes, highlights and preferences remain browser-local for now.\n- R2, paid add-ons, paid plans and card-required trials are excluded.
+- GitHub is the canonical storage for public-safe project files, documentation, schemas, metadata, small static assets and synthetic fixtures.
+- The repository is public: never commit secrets, private user data, original Bible archives or translation text without explicit public redistribution clearance.
+- User-specific notes, highlights and preferences remain browser-local for now.
+- R2, paid add-ons, paid plans and card-required trials are excluded.
 - Local development and CI are allowed. Application tests use synthetic fixtures and local databases; the separate source-audit workflow downloads official archives into an ephemeral runner workspace and publishes metadata-only reports.
 - Merging a validated pull request to `main` authorizes deployment of that application build to the existing production Worker. Database migrations and real Scripture import/publication remain separate, explicitly gated operations.
 
