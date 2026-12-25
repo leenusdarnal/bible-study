@@ -13,11 +13,12 @@
 The manual workflow is `.github/workflows/cloudflare-deploy.yml`.
 
 1. It runs only through **workflow_dispatch**; pushes and pull requests never deploy.
-2. Validation installs npm dependencies, runs Svelte/TypeScript checks and unit tests, builds the application, and runs Wrangler's deployment dry-run.
-3. The deployment job is skipped unless the workflow input `deploy_to_production` is explicitly set to `true`.
-4. The deploy job targets the GitHub Environment named `production` and serializes production deployments.
-5. It deploys the intended single Worker using `wrangler.jsonc`; it does not create another Worker, database, preview or staging environment.
-6. D1 migrations are deliberately not run automatically. Database changes require a separately reviewed, explicit operation.
+2. It validates dependencies, Svelte/TypeScript checks, unit tests, the application build and Wrangler's deployment dry-run.
+3. The normal Application validation workflow also runs `npx wrangler deploy --dry-run` after the build. Its path filters include application code, `wrangler.jsonc`, this deployment workflow and this runbook, so relevant pull requests and main pushes validate the Worker bundle without Cloudflare credentials or production changes.
+4. The deployment job is skipped unless the workflow input `deploy_to_production` is explicitly set to `true`.
+5. The deploy job targets the GitHub Environment named `production` and serializes production deployments.
+6. It deploys the intended single Worker using `wrangler.jsonc`; it does not create another Worker, database, preview or staging environment.
+7. D1 migrations are deliberately not run automatically. Database changes require a separately reviewed, explicit operation.
 
 ## One-time owner configuration
 
@@ -52,5 +53,6 @@ This repository change only prepares the workflow. It does not authorize or perf
 
 - Confirm the repository's current Cloudflare account and API token permissions with the owner; credentials are intentionally not requested in chat.
 - Verify whether GitHub Environment required reviewers are available for this repository's plan.
-- Run the workflow's dry-run on GitHub and resolve any build/configuration findings before the first production deployment.
+- Confirm a successful hosted Application validation run includes the Wrangler dry-run on the current `main` commit.
+- Run the manual workflow with `deploy_to_production=false` once owner-side GitHub access is available to verify manual workflow wiring. Never set the input to `true` as part of validation.
 - Document a tested smoke-check URL and rollback commit after the first approved deployment.
