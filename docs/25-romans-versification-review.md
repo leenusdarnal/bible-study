@@ -105,3 +105,11 @@ The resulting `romans-source-structure.json` is metadata-only: it records the pr
 
 **Limit:** This verifies source structure and the footnote-only anchor against the currently downloaded source members. When archive hashes differ, the earlier proposal's archive-specific evidence is stale until re-reviewed. The check does not compare or certify word-for-word semantic equivalence between WEBP and KJV, approve the mapping, create database mapping rows, or authorise translation publication. Human editorial review and source-scheme staging remain pending.
 
+
+## 25.8 Source-native address inventory
+
+The source-audit workflow now builds `source-native-verse-count-index.json` using `tools/build_source_native_versification_index.py`. It reconciles the archive audit's book/chapter/verse labels with all 149 successful USFMTC parser round-trips and verifies the uncompressed member SHA-256 values match the archive inventory.
+
+The index keeps WEBP and KJV native chapter/verse counts separate. For the audited 66-book Protestant scope, both editions contain 1,189 chapters and every chapter has contiguous numeric verse labels starting at 1. The current metadata comparison identifies three WEBP-only addresses at Romans 14:24–26 and two KJV-only addresses at Romans 16:26–27. The WEBP Romans 16:25 marker is still present in the address inventory; this count-only index does not claim that the anchor contains verse wording. The Romans structural audit remains authoritative for that distinction.
+
+The index contains no Scripture wording. It does not normalize, merge or approve the source-specific address schemes and cannot be used to authorize import or publication. The report is included in the expiring metadata-only GitHub Actions artifact until the source snapshot is deliberately reviewed for any application use.
