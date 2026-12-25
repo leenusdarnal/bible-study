@@ -63,9 +63,6 @@ CREATE INDEX IF NOT EXISTS idx_translation_chapter_documents_lookup
   ON translation_chapter_documents(edition_id, work_id, chapter_order);
 CREATE INDEX IF NOT EXISTS idx_translation_chapter_documents_source
   ON translation_chapter_documents(import_run_id, source_file_id);
-CREATE INDEX IF NOT EXISTS idx_translation_chapter_documents_search
-  ON translation_chapter_documents(edition_id, work_id, search_text);
-
 CREATE TRIGGER IF NOT EXISTS trg_import_files_canonical_usx_content_required
 BEFORE INSERT ON scripture_import_files
 WHEN NEW.parse_status = 'parsed'
@@ -175,6 +172,69 @@ WHEN EXISTS (
 )
 BEGIN
   SELECT RAISE(ABORT, 'published chapter documents are immutable');
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_scripture_units_no_insert_after_webp_publish
+BEFORE INSERT ON scripture_units
+WHEN EXISTS (
+  SELECT 1 FROM translation_editions e
+  JOIN scripture_import_runs r ON r.edition_id = e.id
+  WHERE e.id = 'edition-webp-updated'
+    AND e.versification_scheme_id = NEW.scheme_id
+    AND r.status = 'published'
+)
+BEGIN
+  SELECT RAISE(ABORT, 'published WEBP source-native units are immutable');
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_translation_texts_no_insert_after_webp_publish
+BEFORE INSERT ON translation_texts
+WHEN NEW.edition_id = 'edition-webp-updated'
+AND EXISTS (
+  SELECT 1 FROM scripture_import_runs r
+  WHERE r.edition_id = NEW.edition_id AND r.status = 'published'
+)
+BEGIN
+  SELECT RAISE(ABORT, 'published WEBP text is immutable');
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_scheme_chapters_no_insert_after_webp_publish
+BEFORE INSERT ON scheme_chapters
+WHEN EXISTS (
+  SELECT 1 FROM translation_editions e
+  JOIN scripture_import_runs r ON r.edition_id = e.id
+  WHERE e.id = 'edition-webp-updated'
+    AND e.versification_scheme_id = NEW.scheme_id
+    AND r.status = 'published'
+)
+BEGIN
+  SELECT RAISE(ABORT, 'published WEBP chapter identities are immutable');
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_scheme_chapters_no_update_after_webp_publish
+BEFORE UPDATE ON scheme_chapters
+WHEN EXISTS (
+  SELECT 1 FROM translation_editions e
+  JOIN scripture_import_runs r ON r.edition_id = e.id
+  WHERE e.id = 'edition-webp-updated'
+    AND e.versification_scheme_id = OLD.scheme_id
+    AND r.status = 'published'
+)
+BEGIN
+  SELECT RAISE(ABORT, 'published WEBP chapter identities are immutable');
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_scheme_chapters_no_delete_after_webp_publish
+BEFORE DELETE ON scheme_chapters
+WHEN EXISTS (
+  SELECT 1 FROM translation_editions e
+  JOIN scripture_import_runs r ON r.edition_id = e.id
+  WHERE e.id = 'edition-webp-updated'
+    AND e.versification_scheme_id = OLD.scheme_id
+    AND r.status = 'published'
+)
+BEGIN
+  SELECT RAISE(ABORT, 'published WEBP chapter identities are immutable');
 END;
 
 CREATE TRIGGER IF NOT EXISTS trg_scripture_units_no_update_after_webp_publish
