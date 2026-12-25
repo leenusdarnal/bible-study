@@ -57,7 +57,7 @@
         {#if bookmarksCount !== null}<span class="text-sm text-stone-500">{bookmarksCount} saved</span>{/if}
       </div>
       <h2 class="mt-5 text-xl font-semibold text-stone-900 group-hover:text-emerald-800">Scripture bookmarks</h2>
-      <p class="mt-2 text-sm leading-6 text-stone-600">Save references with optional labels and notes so you can return to important passages.</p>
+      <p class="mt-2 text-sm leading-6 text-stone-600">Save references with optional labels and notes, and export or restore a private bookmark backup.</p>
       <span class="mt-5 inline-flex text-sm font-semibold text-emerald-800">Open bookmarks <span aria-hidden="true">→</span></span>
     </a>
   </section>
