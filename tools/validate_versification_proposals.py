@@ -151,8 +151,8 @@ def validate_proposal(proposal: Any) -> list[str]:
             evidence_by_kind.setdefault(kind, []).append(item)
         else:
             errors.append(f"evidence[{index}].kind must be a non-empty string")
-        if not _non_empty_string(item.get("finding")):
-            errors.append(f"evidence[{index}].finding must be a non-empty string")
+        if not _non_empty_string(item.get("finding")) and not _non_empty_string(item.get("limitation")):
+            errors.append(f"evidence[{index}] must include a non-empty finding or limitation")
 
     note_matches = [item for item in evidence_by_kind.get("primary_source_note", [])
                     if item.get("source_id") == source_id
