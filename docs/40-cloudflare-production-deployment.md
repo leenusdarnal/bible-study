@@ -3,7 +3,7 @@
 ## Status
 
 - **Status:** Deployment workflow prepared; no production deployment performed.
-- **Target:** The single existing production Worker, `bible-study-platform`.
+- **Target:** The single intended production Worker, `bible-study-platform`. No dedicated Bible Study Worker has been deployed yet.
 - **Runtime:** Cloudflare Workers with the SvelteKit Cloudflare adapter.
 - **Database:** Existing D1 binding retained exactly as configured in `wrangler.jsonc`. Its historical name, `bible-study-staging`, is not permission to create or rename an environment or database.
 - **Storage:** GitHub for public-safe project assets and browser-local storage for personal study data. No R2 or other object storage.
@@ -13,10 +13,10 @@
 The manual workflow is `.github/workflows/cloudflare-deploy.yml`.
 
 1. It runs only through **workflow_dispatch**; pushes and pull requests never deploy.
-2. Validation installs the lockfile dependencies, runs Svelte/TypeScript checks and unit tests, builds the application, and runs Wrangler's deployment dry-run.
+2. Validation installs npm dependencies, runs Svelte/TypeScript checks and unit tests, builds the application, and runs Wrangler's deployment dry-run.
 3. The deployment job is skipped unless the workflow input `deploy_to_production` is explicitly set to `true`.
 4. The deploy job targets the GitHub Environment named `production` and serializes production deployments.
-5. It deploys the existing Worker using `wrangler.jsonc`; it does not create another Worker, database, preview or staging environment.
+5. It deploys the intended single Worker using `wrangler.jsonc`; it does not create another Worker, database, preview or staging environment.
 6. D1 migrations are deliberately not run automatically. Database changes require a separately reviewed, explicit operation.
 
 ## One-time owner configuration
@@ -28,7 +28,7 @@ Before a real deployment is possible:
    - `CLOUDFLARE_API_TOKEN`: a narrowly scoped Cloudflare API token with permission to deploy this Worker.
    - `CLOUDFLARE_ACCOUNT_ID`: the Cloudflare account ID.
 3. Confirm the Cloudflare account is eligible for the genuinely free, no-card service tier and that no paid add-on or card-required activation is needed.
-4. Review the current Worker name, compatibility date, D1 binding and migration state before authorizing deployment.
+4. Review the Worker name, compatibility date, D1 binding and migration state before authorizing deployment.
 
 Never place tokens in repository files, workflow inputs, commits, issue comments or logs. Do not use Global API Keys.
 
