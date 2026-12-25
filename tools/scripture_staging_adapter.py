@@ -41,14 +41,16 @@ class SyntheticStagingAdapter:
 
     @staticmethod
     def _validate(run_id: str, source_fingerprint: str, units: list[dict[str, Any]]) -> None:
-        if not run_id.startswith("synthetic-"):
+        if not isinstance(run_id, str) or not run_id.startswith("synthetic-"):
             raise StagingError("Only synthetic-* run IDs are accepted.")
-        if not source_fingerprint.startswith("synthetic:"):
+        if not isinstance(source_fingerprint, str) or not source_fingerprint.startswith("synthetic:"):
             raise StagingError("Only synthetic source fingerprints are accepted.")
-        if not units:
-            raise StagingError("At least one synthetic unit is required.")
+        if not isinstance(units, list) or not units:
+            raise StagingError("At least one synthetic unit is required in a list.")
         seen: set[str] = set()
         for unit in units:
+            if not isinstance(unit, dict):
+                raise StagingError("Each synthetic unit must be an object.")
             if set(unit) != {"unit_key", "fixture_value"}:
                 raise StagingError("Unit schema must contain only unit_key and fixture_value.")
             key = unit["unit_key"]
@@ -61,6 +63,10 @@ class SyntheticStagingAdapter:
 
     def stage(self, run_id: str, source_fingerprint: str, units: list[dict[str, Any]], *, fail_after: int | None = None) -> dict[str, Any]:
         self._validate(run_id, source_fingerprint, units)
+        if fail_after is not None and (
+            isinstance(fail_after, bool) or not isinstance(fail_after, int) or fail_after < 1
+        ):
+            raise StagingError("fail_after must be a positive integer or None.")
         source_hash = hashlib.sha256(source_fingerprint.encode()).hexdigest()
         try:
             with self.db:
