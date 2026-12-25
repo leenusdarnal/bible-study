@@ -62,11 +62,6 @@ No Bible text is imported or published by this implementation. R2 activation and
 
 `tools/audit_usfm_marker_coverage.py` compares the style counts in the semantic-audit report with the registry. The main-branch source-audit workflow runs it after all 149 archive members pass semantic parsing and canonical-XML round-trip validation. Its report, `usfm-marker-coverage.json`, contains marker identifiers, occurrence counts, source-edition counts, registry status and unused registry entries only; it never includes Scripture wording.
 
-The 25 December 2026 source snapshot found:
-- 46 distinct marker styles across the two archives (41 observed in WEBP and 27 in KJV, with overlap);
-- 36 observed styles already represented in the registry;
-- 10 observed styles not yet registered: `bk`, `cl`, `ili`, `imt1`, `ip`, `is1`, `mi`, `mt3`, `nb` and `qs`;
-- all 36 registered styles observed in the sources remain `pending_review`;
-- 35 registered styles were not observed in these two archive editions.
+The 25 December 2026 source snapshot found 46 distinct marker styles across the archives (41 observed in WEBP and 27 in KJV, with overlap). The inventory originally exposed 10 unregistered styles: `bk`, `cl`, `ili`, `imt1`, `ip`, `is1`, `mi`, `mt3`, `nb` and `qs`. Draft entries for these markers have now been added using the official USFM standard descriptions as supporting references. They remain `pending_review`, like every other registered marker. The registry now contains 81 entries; 46 are observed in the two source archives and 35 are not observed in these editions.
 
-The audit distinguishes technical coverage from editorial approval. Unregistered styles use the converter's loss-preserving unknown-marker path and remain review-required. A marker registry is ready only when every observed style is registered, all observed mappings are reviewed and the registry's own coverage declaration is complete/reviewed. Even then, this is only one prerequisite: rights, source provenance, versification, restricted storage and publication controls remain separate gates.
+This is a coverage improvement, not editorial approval. Technical inventory coverage is complete only when the source-observed styles are all registered; editorial readiness additionally requires every observed mapping to be reviewed and the registry's own coverage declaration to be marked complete/reviewed. The registry deliberately remains `initial_partial` with `pending_editorial_review`. Unreviewed mappings remain blocking in the real import preflight, and unknown or unreviewed structures must not be rendered as approved content. Rights, source provenance, versification, restricted storage and publication controls remain separate gates.
