@@ -1,6 +1,6 @@
 # 28. Translation Rights Register and Publication Gate
 
-- **Status:** Machine-readable register and fail-closed validator implemented; WEBP, KJV, NIV and NKJV remain unapproved.
+- **Status:** WEBP unchanged-source public-domain use approved for worldwide app display and redistribution based on eBible.org's explicit public-domain statement and authenticated source package. KJV, NIV and NKJV remain unapproved.
 - **Date:** 25 December 2026
 - **Related:** [Licensing and attribution](09-licensing-attribution.md), [Import staging and publication](27-scripture-import-staging-and-publication.md).
 
@@ -80,3 +80,14 @@ These requirements matter to the app's privacy promise, offline plan, typography
 ## 28.7 Current boundary
 
 All four records remain unapproved. The API.Bible route is documented only as a conditional candidate, not as access granted to this app. This change adds only rights metadata and documentation: it does not change D1, enable R2, acquire or import translation text, create an API.Bible or publisher account, accept terms, request a licence, submit a permission request or publish any translation.
+
+
+## 28.8 WEBP approval — unchanged World English Bible Updated (Protestant Edition)
+
+The project owner approved the exact WEBP Protestant Edition on 26 December 2026 after checking the publisher's copyright statement, FAQ and authenticated source package. The eBible.org copyright statement identifies the World English Bible Updated as Public Domain and explicitly permits copying, publication, redistribution and app/digital use. The current source archive is `engwebp_usfm.zip`, SHA-256 `0f08bed55ed9806c0f49390f824f5b6a05ce9b3de9546c39a190e7fd406b4a10`; its GnuPG signature and signed SHA-256 member inventory were verified using the pinned World English Bible editors fingerprint `54D714D76956DA6673DC1EEA5F62009D93505F26`.
+
+Approval is limited to this exact unchanged edition. Keep every source word and punctuation mark unchanged. Formatting into app structure is permitted by the publisher's FAQ, including retention of headings and footnotes. Do not paraphrase, correct, silently normalize punctuation, or mix in another translation. Retain the “World English Bible Updated” name and attribution only while the wording remains unchanged; any changed or adapted text must not be represented as the World English Bible. The approval covers India and worldwide distribution under the public-domain notice, subject to any applicable non-copyright laws. AI training/use is not approved by this project decision.
+
+The source signature proves the identity and integrity of the acquired archive; it is distinct from the publisher's public-domain permission. The owner approval and published licence are recorded in the machine-readable rights entry. This is a project rights decision based on the publisher's express statement, not a legal opinion about other editions.
+
+KJV remains separately blocked due to the UK Letters Patent/crown-territory restriction pending a country-specific publication policy. NIV and NKJV remain blocked pending the exact publisher/provider licence and terms. A free API plan or catalogue listing is not treated as a licence.
