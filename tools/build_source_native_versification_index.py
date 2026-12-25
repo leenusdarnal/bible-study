@@ -104,15 +104,37 @@ def _validate_parser_evidence(
             raise VersificationIndexError(f"{source_id} has source members requiring semantic review")
 
         inventory = source.get("member_inventory")
-        if not isinstance(inventory, list) or len(inventory) != member_count:
-            raise VersificationIndexError(f"{source_id} member inventory does not reconcile")
+        archive_member_count = _require_int(
+            archive.get("member_count"), f"{source_id}.archive.member_count", minimum=1
+        )
+        if not isinstance(inventory, list) or len(inventory) != archive_member_count:
+            raise VersificationIndexError(f"{source_id} complete archive inventory does not reconcile")
+
+        inventory_names: set[str] = set()
+        usfm_inventory: list[dict[str, Any]] = []
         for member in inventory:
             if not isinstance(member, dict):
                 raise VersificationIndexError(f"{source_id} member inventory entry is invalid")
             name = member.get("name")
             digest = member.get("sha256_uncompressed")
-            if not isinstance(name, str) or not isinstance(digest, str) or not SHA256_RE.fullmatch(digest):
+            if (
+                not isinstance(name, str)
+                or not name
+                or name in inventory_names
+                or not isinstance(digest, str)
+                or not SHA256_RE.fullmatch(digest)
+            ):
                 raise VersificationIndexError(f"{source_id} member identity or hash is invalid")
+            inventory_names.add(name)
+            if name.lower().endswith(".usfm"):
+                usfm_inventory.append(member)
+
+        if len(usfm_inventory) != member_count:
+            raise VersificationIndexError(f"{source_id} USFM member inventory does not reconcile")
+
+        for member in usfm_inventory:
+            name = member["name"]
+            digest = member["sha256_uncompressed"]
             parsed = semantic_files.get((source_id, name))
             if parsed is None or parsed.get("source_sha256") != digest:
                 raise VersificationIndexError(f"{source_id}/{name} semantic hash does not match audited archive member")
