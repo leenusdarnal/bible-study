@@ -2,7 +2,7 @@
 
 ## Status
 
-- **Status:** Production Worker deployed and serving the application. Automatic deployment on every push to `main` is being enabled by this workflow change.
+- **Status:** Production Worker deployed and serving the application. Automatic deployment after successful validation of every push to `main` is enabled and verified; the latest deployment after PR #47 passed the production homepage smoke test.
 - **Target:** The single production Worker, `bible-study`, at [https://bible-study.leenusdarnal.workers.dev](https://bible-study.leenusdarnal.workers.dev). The older `bible-study-platform` Worker is retained temporarily as a rollback fallback.
 - **Runtime:** Cloudflare Workers. Do not activate a paid plan, subscription or payment method to maintain this deployment.
 - **Database:** `bible-study-production` (`e28465a5-abd5-423f-bfa6-513792d1b229`) is the sole application D1 binding. It was imported and structurally validated on 25 December 2026; the legacy database was deleted after verification.
@@ -82,7 +82,7 @@ This automation deploys application code only. It never applies D1 migrations, i
 
 ## Known follow-up checks
 
-- Confirm the automatic deployment after this workflow change merges by checking the post-merge `Application validation and production deployment` run, including the production smoke-test step.
+- Continue monitoring the automatic `Application validation and production deployment` workflow and its production homepage smoke-test step after every merge.
 - Confirm the `production` Environment permits unattended deployments from `main` and that the environment-scoped secrets remain available.
 - Monitor Worker requests/CPU and D1 rows read/written/storage against free limits; pause work rather than enabling paid services if limits are reached.
 - Keep the previous Worker only until the renamed production deployment has been stable; then consider retirement in a separate explicitly validated change.
