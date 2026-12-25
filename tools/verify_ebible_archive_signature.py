@@ -22,7 +22,7 @@ from pathlib import Path, PurePosixPath
 from typing import Any
 
 EXPECTED_SIGNER_FINGERPRINT = "54D714D76956DA6673DC1EEA5F62009D93505F26"
-OFFICIAL_KEY_URL = "https://ebible.org/key.asc"
+OFFICIAL_KEY_URL = "https://ebible.org/keys.asc"
 SOURCE_IDS = {"engwebp", "eng-kjv"}
 MAX_KEY_BYTES = 256 * 1024
 MAX_SIGNATURE_BYTES = 512 * 1024
@@ -142,8 +142,14 @@ def download_official_key(url: str = OFFICIAL_KEY_URL) -> bytes:
             if final.scheme != "https" or final.hostname not in {"ebible.org", "www.ebible.org"}:
                 raise SignatureVerificationError("Official key request redirected to an unexpected host.")
             data = response.read(MAX_KEY_BYTES + 1)
+    except urllib.error.HTTPError as exc:
+        raise SignatureVerificationError(
+            f"Official eBible.org verification-key endpoint returned HTTP {exc.code}."
+        ) from exc
     except (urllib.error.URLError, TimeoutError) as exc:
-        raise SignatureVerificationError("Could not download the official eBible.org verification key.") from exc
+        raise SignatureVerificationError(
+            f"Could not download the official eBible.org verification key ({type(exc).__name__})."
+        ) from exc
     if not data or len(data) > MAX_KEY_BYTES:
         raise SignatureVerificationError("Official verification key is empty or exceeds the size limit.")
     return data

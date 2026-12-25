@@ -6,6 +6,7 @@ import zipfile
 
 from tools.verify_ebible_archive_signature import (
     EXPECTED_SIGNER_FINGERPRINT,
+    OFFICIAL_KEY_URL,
     SignatureVerificationError,
     _valid_signer,
     parse_sha256_manifest,
@@ -87,6 +88,9 @@ class SignedChecksumManifestTests(unittest.TestCase):
     def test_rejects_unsupported_source_id(self) -> None:
         with self.assertRaises(SignatureVerificationError):
             verify_manifest_against_archive(b"not a zip", b"x", "unknown")
+
+    def test_uses_publisher_faq_key_endpoint(self) -> None:
+        self.assertEqual(OFFICIAL_KEY_URL, "https://ebible.org/keys.asc")
 
     def test_accepts_only_pinned_primary_or_signing_fingerprint(self) -> None:
         self.assertTrue(_valid_signer(
