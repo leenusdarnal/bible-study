@@ -71,7 +71,7 @@
       <h1 class="mt-2 text-3xl font-semibold text-stone-900">Scripture bookmarks</h1>
       <p class="mt-2 text-sm text-stone-600">Keep important passages close for your next study.</p>
     </div>
-    <a class="rounded-lg border border-stone-300 px-4 py-2 text-sm font-medium text-stone-700 hover:bg-stone-100" href="/bible">Browse Bible</a>
+    <div class="flex gap-2"><a class="rounded-lg border border-stone-300 px-4 py-2 text-sm font-medium text-stone-700 hover:bg-stone-100" href="/search">Search</a><a class="rounded-lg border border-stone-300 px-4 py-2 text-sm font-medium text-stone-700 hover:bg-stone-100" href="/bible">Browse Bible</a></div>
   </header>
 
   <aside class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-950">
