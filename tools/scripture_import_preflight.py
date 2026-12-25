@@ -495,9 +495,10 @@ def run_preflight(
         add("MARKER_REGISTRY_INVALID", "blocking", "A valid marker registry is required.")
     else:
         if registry_coverage.get("status") != "complete" or registry_coverage.get("review_status") != "reviewed":
-            add("MARKER_REGISTRY_NOT_APPROVED", "blocking", "Marker registry coverage is incomplete or awaiting editorial approval.")
-        if any(item.get("review_status") != "reviewed" for item in registry_index.values()):
-            add("MARKER_MAPPINGS_PENDING", "blocking", "One or more marker mappings remain unreviewed.")
+            add("MARKER_REGISTRY_NOT_APPROVED", "blocking", "Source-observed marker coverage is incomplete or awaiting technical review.")
+        # Unused registry entries are allowed to remain draft. Every marker
+        # encountered in each converted source file is checked against this
+        # registry below; only those source-used mappings gate publication.
 
     rights = _rights_record(rights_register, edition_id if isinstance(edition_id, str) else "")
     if rights is None:
@@ -506,7 +507,7 @@ def run_preflight(
         if rights.get("rights_status") != "approved":
             add("RIGHTS_NOT_APPROVED", "blocking", "Translation rights are not approved for publication.")
         territories = rights.get("territories")
-        if not isinstance(territories, list) or territory not in territories:
+        if not isinstance(territories, list) or (territory not in territories and "WORLDWIDE" not in territories):
             add("RIGHTS_TERRITORY_NOT_APPROVED", "blocking", "The selected publication territory is not explicitly approved.")
         permissions = rights.get("permissions")
         required_permissions = manifest.get("required_permissions")
@@ -551,12 +552,34 @@ def run_preflight(
 
     if not isinstance(storage, dict):
         storage = {}
-    if storage.get("private_bucket") is not True:
-        add("STORAGE_NOT_PRIVATE", "blocking", "Source archive and canonical USX storage must use private object storage.")
-    if storage.get("archive_object_status") != "verified":
-        add("ARCHIVE_OBJECT_NOT_VERIFIED", "blocking", "The immutable source archive object has not been verified in restricted storage.")
-    if storage.get("canonical_usx_objects_status") != "verified":
-        add("CANONICAL_USX_OBJECTS_NOT_VERIFIED", "blocking", "Canonical USX objects have not all been checksum-verified in restricted storage.")
+    storage_mode = storage.get("mode", "private_object_storage")
+    if storage_mode == "d1_public_domain":
+        if edition_id != "WEBP":
+            add("D1_PUBLIC_DOMAIN_MODE_NOT_ALLOWED", "blocking", "D1 public-domain storage mode is restricted to the explicitly approved WEBP edition.")
+        if not isinstance(rights, dict) or rights.get("rights_status") != "approved":
+            add("D1_PUBLIC_DOMAIN_RIGHTS_NOT_APPROVED", "blocking", "Public-domain D1 storage requires an approved rights record.")
+        d1_permissions = rights.get("permissions", {}) if isinstance(rights, dict) else {}
+        if not isinstance(d1_permissions, dict) or d1_permissions.get("redistribute") is not True:
+            add("D1_PUBLIC_DOMAIN_REDISTRIBUTION_NOT_APPROVED", "blocking", "Public-domain D1 storage requires explicit redistribution permission.")
+        if not isinstance(signature, dict) or signature.get("status") != "verified":
+            add("D1_PUBLIC_DOMAIN_SIGNATURE_NOT_VERIFIED", "blocking", "D1 public-domain storage requires a cryptographically verified publisher signature.")
+        if storage.get("archive_object_status") != "signature_verified_external":
+            add("ARCHIVE_SIGNATURE_EVIDENCE_MISSING", "blocking", "The external source archive must be bound to verified publisher signature evidence.")
+        if storage.get("canonical_usx_objects_status") != "verified_in_d1":
+            add("CANONICAL_USX_D1_CONTENT_NOT_VERIFIED", "blocking", "Canonical USX content must be checksum-verified after insertion into D1.")
+        if storage.get("d1_database_id") != "e28465a5-abd5-423f-bfa6-513792d1b229":
+            add("D1_PUBLIC_DOMAIN_DATABASE_INVALID", "blocking", "Public-domain text may be stored only in the approved single production D1 database.")
+        if storage.get("unchanged_source_text") is not True:
+            add("D1_PUBLIC_DOMAIN_TEXT_MODIFIED", "blocking", "Only unchanged source text and punctuation may use the public-domain import path.")
+    elif storage_mode == "private_object_storage":
+        if storage.get("private_bucket") is not True:
+            add("STORAGE_NOT_PRIVATE", "blocking", "Source archive and canonical USX storage must use private object storage.")
+        if storage.get("archive_object_status") != "verified":
+            add("ARCHIVE_OBJECT_NOT_VERIFIED", "blocking", "The immutable source archive object has not been verified in restricted storage.")
+        if storage.get("canonical_usx_objects_status") != "verified":
+            add("CANONICAL_USX_OBJECTS_NOT_VERIFIED", "blocking", "Canonical USX objects have not all been checksum-verified in restricted storage.")
+    else:
+        add("STORAGE_MODE_INVALID", "blocking", "Storage mode must be private_object_storage or d1_public_domain.")
 
     proposals = _read_proposals(proposals_dir, findings)
     matching = _matching_proposals(

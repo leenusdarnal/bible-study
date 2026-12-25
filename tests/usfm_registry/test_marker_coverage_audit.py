@@ -105,6 +105,17 @@ class MarkerCoverageAuditTests(unittest.TestCase):
         self.assertTrue(report["summary"]["marker_registry_ready"])
         self.assertFalse(report["import_authorized"])
 
+    def test_unused_pending_registry_entries_do_not_block_source_readiness(self) -> None:
+        registry = make_registry(reviewed=True, complete=True)
+        registry["markers"][2]["review_status"] = "pending_review"
+        semantic = make_semantic_audit()
+        semantic["summary_by_source"]["engwebp"]["aggregate_style_counts"].pop("unknown")
+        report = build_coverage_report(semantic, registry)
+        self.assertEqual(report["summary"]["editorial_review_status"], "reviewed")
+        self.assertTrue(report["summary"]["marker_registry_ready"])
+        self.assertEqual(report["summary"]["pending_review_observed_marker_count"], 0)
+        self.assertEqual(report["summary"]["unused_registered_marker_count"], 1)
+
     def test_complete_source_inventory_does_not_imply_editorial_approval(self) -> None:
         registry = make_registry()
         registry["markers"] = registry["markers"][:2]

@@ -115,11 +115,19 @@ def build_coverage_report(semantic_audit: Any, registry: Any) -> dict[str, Any]:
     pending = [row for row in marker_rows if row["registry_status"] == "pending_review"]
     unused_registered = sorted(set(registered) - set(observed))
     coverage_complete = not unregistered
+    # Publication/readiness depends only on marker styles actually observed in
+    # these source editions. Unused registry entries may remain draft without
+    # blocking an import that never encounters them.
     registry_reviewed = (
         coverage_complete
         and not pending
         and registry.get("coverage", {}).get("status") == "complete"
         and registry.get("coverage", {}).get("review_status") == "reviewed"
+        and all(
+            registered[marker].get("review_status") == "reviewed"
+            for marker in observed
+            if marker in registered
+        )
     )
 
     return {

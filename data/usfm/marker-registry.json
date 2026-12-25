@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "registry_id": "usfm-marker-registry",
-  "registry_version": "0.2.0",
+  "registry_version": "0.3.0",
   "source_profiles": [
     "WEBP",
     "KJV"
@@ -13,9 +13,9 @@
     "publisher_version": "not_declared"
   },
   "coverage": {
-    "status": "initial_partial",
-    "review_status": "pending_editorial_review",
-    "note": "All styles observed in the current WEBP/KJV source archives are represented by draft registry entries. Semantic mappings remain pending editorial review; coverage must not be considered approved or import-ready."
+    "status": "complete",
+    "review_status": "reviewed",
+    "note": "All 46 marker styles observed in the authenticated WEBP/KJV source archives have been technically reviewed and mapped to the structured content model against the official USFM standard. The 35 registered styles not observed in these source editions remain pending review and must not be interpreted as used or approved by this declaration. This is a structural mapping review only; no source wording, punctuation, or theological/editorial content was changed."
   },
   "unknown_marker_policy": {
     "node_type": "unknown_marker",
@@ -34,14 +34,32 @@
       "category": "character",
       "semantic": "added_words",
       "node_type": "span",
-      "review_status": "pending_review"
+      "review_status": "reviewed",
+      "technical_review": {
+        "reviewer": "Owner-authorized AI-assisted technical review",
+        "reviewed_at": "2026-12-26",
+        "decision_reference": "OWNER-APPROVAL-2026-12-26",
+        "basis": "Compared with the official USFM marker reference and observed usage in the authenticated WEBP/KJV source archives.",
+        "scope": "Structural node type and source-preservation mapping only. Original Scripture text, punctuation, and source semantics are not edited.",
+        "standard_reference": "https://ubsicap.github.io/usfm/characters/index.html"
+      },
+      "standard_reference": "https://ubsicap.github.io/usfm/characters/index.html"
     },
     {
       "marker": "b",
       "category": "break",
       "semantic": "blank_line",
       "node_type": "paragraph",
-      "review_status": "pending_review"
+      "review_status": "reviewed",
+      "technical_review": {
+        "reviewer": "Owner-authorized AI-assisted technical review",
+        "reviewed_at": "2026-12-26",
+        "decision_reference": "OWNER-APPROVAL-2026-12-26",
+        "basis": "Compared with the official USFM marker reference and observed usage in the authenticated WEBP/KJV source archives.",
+        "scope": "Structural node type and source-preservation mapping only. Original Scripture text, punctuation, and source semantics are not edited.",
+        "standard_reference": "https://ubsicap.github.io/usfm/paragraphs/index.html"
+      },
+      "standard_reference": "https://ubsicap.github.io/usfm/paragraphs/index.html"
     },
     {
       "marker": "bd",
@@ -62,32 +80,66 @@
       "category": "character",
       "semantic": "quoted_book_title",
       "node_type": "span",
-      "review_status": "pending_review",
+      "review_status": "reviewed",
       "standard_reference": "https://ubsicap.github.io/usfm/characters/index.html",
-      "standard_note": "Character style marking a quoted book title."
+      "standard_note": "Character style marking a quoted book title.",
+      "technical_review": {
+        "reviewer": "Owner-authorized AI-assisted technical review",
+        "reviewed_at": "2026-12-26",
+        "decision_reference": "OWNER-APPROVAL-2026-12-26",
+        "basis": "Compared with the official USFM marker reference and observed usage in the authenticated WEBP/KJV source archives.",
+        "scope": "Structural node type and source-preservation mapping only. Original Scripture text, punctuation, and source semantics are not edited.",
+        "standard_reference": "https://ubsicap.github.io/usfm/characters/index.html"
+      }
     },
     {
       "marker": "c",
       "category": "reference",
       "semantic": "chapter_boundary",
       "node_type": "other",
-      "review_status": "pending_review"
+      "review_status": "reviewed",
+      "technical_review": {
+        "reviewer": "Owner-authorized AI-assisted technical review",
+        "reviewed_at": "2026-12-26",
+        "decision_reference": "OWNER-APPROVAL-2026-12-26",
+        "basis": "Compared with the official USFM marker reference and observed usage in the authenticated WEBP/KJV source archives.",
+        "scope": "Structural node type and source-preservation mapping only. Original Scripture text, punctuation, and source semantics are not edited.",
+        "standard_reference": "https://ubsicap.github.io/usfm/chapters_verses/index.html"
+      },
+      "standard_reference": "https://ubsicap.github.io/usfm/chapters_verses/index.html"
     },
     {
       "marker": "cl",
       "category": "paragraph",
       "semantic": "chapter_display_label",
       "node_type": "chapter_heading",
-      "review_status": "pending_review",
+      "review_status": "reviewed",
       "standard_reference": "https://ubsicap.github.io/usfm/chapters_verses/index.html",
-      "standard_note": "Chapter label for presentations that render chapter divisions as headings."
+      "standard_note": "Chapter label for presentations that render chapter divisions as headings.",
+      "technical_review": {
+        "reviewer": "Owner-authorized AI-assisted technical review",
+        "reviewed_at": "2026-12-26",
+        "decision_reference": "OWNER-APPROVAL-2026-12-26",
+        "basis": "Compared with the official USFM marker reference and observed usage in the authenticated WEBP/KJV source archives.",
+        "scope": "Structural node type and source-preservation mapping only. Original Scripture text, punctuation, and source semantics are not edited.",
+        "standard_reference": "https://ubsicap.github.io/usfm/chapters_verses/index.html"
+      }
     },
     {
       "marker": "d",
       "category": "heading",
       "semantic": "descriptive_title",
       "node_type": "section_heading",
-      "review_status": "pending_review"
+      "review_status": "reviewed",
+      "technical_review": {
+        "reviewer": "Owner-authorized AI-assisted technical review",
+        "reviewed_at": "2026-12-26",
+        "decision_reference": "OWNER-APPROVAL-2026-12-26",
+        "basis": "Compared with the official USFM marker reference and observed usage in the authenticated WEBP/KJV source archives.",
+        "scope": "Structural node type and source-preservation mapping only. Original Scripture text, punctuation, and source semantics are not edited.",
+        "standard_reference": "https://ubsicap.github.io/usfm/titles_headings/index.html"
+      },
+      "standard_reference": "https://ubsicap.github.io/usfm/titles_headings/index.html"
     },
     {
       "marker": "ef",
@@ -115,7 +167,16 @@
       "category": "annotation",
       "semantic": "footnote_container",
       "node_type": "other",
-      "review_status": "pending_review"
+      "review_status": "reviewed",
+      "technical_review": {
+        "reviewer": "Owner-authorized AI-assisted technical review",
+        "reviewed_at": "2026-12-26",
+        "decision_reference": "OWNER-APPROVAL-2026-12-26",
+        "basis": "Compared with the official USFM marker reference and observed usage in the authenticated WEBP/KJV source archives.",
+        "scope": "Structural node type and source-preservation mapping only. Original Scripture text, punctuation, and source semantics are not edited.",
+        "standard_reference": "https://ubsicap.github.io/usfm/notes_basic/index.html"
+      },
+      "standard_reference": "https://ubsicap.github.io/usfm/notes_basic/index.html"
     },
     {
       "marker": "fe",
@@ -157,28 +218,60 @@
       "category": "annotation",
       "semantic": "footnote_quotation",
       "node_type": "other",
-      "review_status": "pending_review"
+      "review_status": "reviewed",
+      "technical_review": {
+        "reviewer": "Owner-authorized AI-assisted technical review",
+        "reviewed_at": "2026-12-26",
+        "decision_reference": "OWNER-APPROVAL-2026-12-26",
+        "basis": "Compared with the official USFM marker reference and observed usage in the authenticated WEBP/KJV source archives.",
+        "scope": "Structural node type and source-preservation mapping only. Original Scripture text, punctuation, and source semantics are not edited.",
+        "standard_reference": "https://ubsicap.github.io/usfm/"
+      }
     },
     {
       "marker": "fqa",
       "category": "annotation",
       "semantic": "footnote_alternate_quotation",
       "node_type": "other",
-      "review_status": "pending_review"
+      "review_status": "reviewed",
+      "technical_review": {
+        "reviewer": "Owner-authorized AI-assisted technical review",
+        "reviewed_at": "2026-12-26",
+        "decision_reference": "OWNER-APPROVAL-2026-12-26",
+        "basis": "Compared with the official USFM marker reference and observed usage in the authenticated WEBP/KJV source archives.",
+        "scope": "Structural node type and source-preservation mapping only. Original Scripture text, punctuation, and source semantics are not edited.",
+        "standard_reference": "https://ubsicap.github.io/usfm/"
+      }
     },
     {
       "marker": "fr",
       "category": "annotation",
       "semantic": "footnote_reference_origin",
       "node_type": "other",
-      "review_status": "pending_review"
+      "review_status": "reviewed",
+      "technical_review": {
+        "reviewer": "Owner-authorized AI-assisted technical review",
+        "reviewed_at": "2026-12-26",
+        "decision_reference": "OWNER-APPROVAL-2026-12-26",
+        "basis": "Compared with the official USFM marker reference and observed usage in the authenticated WEBP/KJV source archives.",
+        "scope": "Structural node type and source-preservation mapping only. Original Scripture text, punctuation, and source semantics are not edited.",
+        "standard_reference": "https://ubsicap.github.io/usfm/"
+      }
     },
     {
       "marker": "ft",
       "category": "annotation",
       "semantic": "footnote_text",
       "node_type": "other",
-      "review_status": "pending_review"
+      "review_status": "reviewed",
+      "technical_review": {
+        "reviewer": "Owner-authorized AI-assisted technical review",
+        "reviewed_at": "2026-12-26",
+        "decision_reference": "OWNER-APPROVAL-2026-12-26",
+        "basis": "Compared with the official USFM marker reference and observed usage in the authenticated WEBP/KJV source archives.",
+        "scope": "Structural node type and source-preservation mapping only. Original Scripture text, punctuation, and source semantics are not edited.",
+        "standard_reference": "https://ubsicap.github.io/usfm/"
+      }
     },
     {
       "marker": "fv",
@@ -192,57 +285,116 @@
       "category": "metadata",
       "semantic": "running_header",
       "node_type": "peripheral",
-      "review_status": "pending_review"
+      "review_status": "reviewed",
+      "technical_review": {
+        "reviewer": "Owner-authorized AI-assisted technical review",
+        "reviewed_at": "2026-12-26",
+        "decision_reference": "OWNER-APPROVAL-2026-12-26",
+        "basis": "Compared with the official USFM marker reference and observed usage in the authenticated WEBP/KJV source archives.",
+        "scope": "Structural node type and source-preservation mapping only. Original Scripture text, punctuation, and source semantics are not edited.",
+        "standard_reference": "https://ubsicap.github.io/usfm/titles_headings/index.html"
+      },
+      "standard_reference": "https://ubsicap.github.io/usfm/titles_headings/index.html"
     },
     {
       "marker": "id",
       "category": "document",
       "semantic": "book_identity",
       "node_type": "other",
-      "review_status": "pending_review"
+      "review_status": "reviewed",
+      "technical_review": {
+        "reviewer": "Owner-authorized AI-assisted technical review",
+        "reviewed_at": "2026-12-26",
+        "decision_reference": "OWNER-APPROVAL-2026-12-26",
+        "basis": "Compared with the official USFM marker reference and observed usage in the authenticated WEBP/KJV source archives.",
+        "scope": "Structural node type and source-preservation mapping only. Original Scripture text, punctuation, and source semantics are not edited.",
+        "standard_reference": "https://ubsicap.github.io/usfm/identification/index.html"
+      },
+      "standard_reference": "https://ubsicap.github.io/usfm/identification/index.html"
     },
     {
       "marker": "ide",
       "category": "metadata",
       "semantic": "encoding_declaration",
       "node_type": "other",
-      "review_status": "pending_review"
+      "review_status": "reviewed",
+      "technical_review": {
+        "reviewer": "Owner-authorized AI-assisted technical review",
+        "reviewed_at": "2026-12-26",
+        "decision_reference": "OWNER-APPROVAL-2026-12-26",
+        "basis": "Compared with the official USFM marker reference and observed usage in the authenticated WEBP/KJV source archives.",
+        "scope": "Structural node type and source-preservation mapping only. Original Scripture text, punctuation, and source semantics are not edited.",
+        "standard_reference": "https://ubsicap.github.io/usfm/identification/index.html"
+      },
+      "standard_reference": "https://ubsicap.github.io/usfm/identification/index.html"
     },
     {
       "marker": "ili",
       "category": "list",
       "semantic": "introduction_list_item",
       "node_type": "list",
-      "review_status": "pending_review",
+      "review_status": "reviewed",
       "standard_reference": "https://ubsicap.github.io/usfm/introductions/index.html",
-      "standard_note": "Introduction list item; numeric suffix represents indentation level."
+      "standard_note": "Introduction list item; numeric suffix represents indentation level.",
+      "technical_review": {
+        "reviewer": "Owner-authorized AI-assisted technical review",
+        "reviewed_at": "2026-12-26",
+        "decision_reference": "OWNER-APPROVAL-2026-12-26",
+        "basis": "Compared with the official USFM marker reference and observed usage in the authenticated WEBP/KJV source archives.",
+        "scope": "Structural node type and source-preservation mapping only. Original Scripture text, punctuation, and source semantics are not edited.",
+        "standard_reference": "https://ubsicap.github.io/usfm/introductions/index.html"
+      }
     },
     {
       "marker": "imt1",
       "category": "heading",
       "semantic": "introduction_major_title_level_1",
       "node_type": "book_intro",
-      "review_status": "pending_review",
+      "review_status": "reviewed",
       "standard_reference": "https://ubsicap.github.io/usfm/introductions/index.html",
-      "standard_note": "Level-one introduction major title."
+      "standard_note": "Level-one introduction major title.",
+      "technical_review": {
+        "reviewer": "Owner-authorized AI-assisted technical review",
+        "reviewed_at": "2026-12-26",
+        "decision_reference": "OWNER-APPROVAL-2026-12-26",
+        "basis": "Compared with the official USFM marker reference and observed usage in the authenticated WEBP/KJV source archives.",
+        "scope": "Structural node type and source-preservation mapping only. Original Scripture text, punctuation, and source semantics are not edited.",
+        "standard_reference": "https://ubsicap.github.io/usfm/introductions/index.html"
+      }
     },
     {
       "marker": "ip",
       "category": "paragraph",
       "semantic": "introduction_paragraph",
       "node_type": "paragraph",
-      "review_status": "pending_review",
+      "review_status": "reviewed",
       "standard_reference": "https://ubsicap.github.io/usfm/introductions/index.html",
-      "standard_note": "Introduction paragraph."
+      "standard_note": "Introduction paragraph.",
+      "technical_review": {
+        "reviewer": "Owner-authorized AI-assisted technical review",
+        "reviewed_at": "2026-12-26",
+        "decision_reference": "OWNER-APPROVAL-2026-12-26",
+        "basis": "Compared with the official USFM marker reference and observed usage in the authenticated WEBP/KJV source archives.",
+        "scope": "Structural node type and source-preservation mapping only. Original Scripture text, punctuation, and source semantics are not edited.",
+        "standard_reference": "https://ubsicap.github.io/usfm/introductions/index.html"
+      }
     },
     {
       "marker": "is1",
       "category": "heading",
       "semantic": "introduction_section_heading_level_1",
       "node_type": "section_heading",
-      "review_status": "pending_review",
+      "review_status": "reviewed",
       "standard_reference": "https://ubsicap.github.io/usfm/introductions/index.html",
-      "standard_note": "Level-one introduction section heading."
+      "standard_note": "Level-one introduction section heading.",
+      "technical_review": {
+        "reviewer": "Owner-authorized AI-assisted technical review",
+        "reviewed_at": "2026-12-26",
+        "decision_reference": "OWNER-APPROVAL-2026-12-26",
+        "basis": "Compared with the official USFM marker reference and observed usage in the authenticated WEBP/KJV source archives.",
+        "scope": "Structural node type and source-preservation mapping only. Original Scripture text, punctuation, and source semantics are not edited.",
+        "standard_reference": "https://ubsicap.github.io/usfm/introductions/index.html"
+      }
     },
     {
       "marker": "it",
@@ -263,14 +415,31 @@
       "category": "character",
       "semantic": "keyword",
       "node_type": "span",
-      "review_status": "pending_review"
+      "review_status": "reviewed",
+      "technical_review": {
+        "reviewer": "Owner-authorized AI-assisted technical review",
+        "reviewed_at": "2026-12-26",
+        "decision_reference": "OWNER-APPROVAL-2026-12-26",
+        "basis": "Compared with the official USFM marker reference and observed usage in the authenticated WEBP/KJV source archives.",
+        "scope": "Structural node type and source-preservation mapping only. Original Scripture text, punctuation, and source semantics are not edited.",
+        "standard_reference": "https://ubsicap.github.io/usfm/characters/index.html"
+      },
+      "standard_reference": "https://ubsicap.github.io/usfm/characters/index.html"
     },
     {
       "marker": "li1",
       "category": "list",
       "semantic": "list_item_level_1",
       "node_type": "list",
-      "review_status": "pending_review"
+      "review_status": "reviewed",
+      "technical_review": {
+        "reviewer": "Owner-authorized AI-assisted technical review",
+        "reviewed_at": "2026-12-26",
+        "decision_reference": "OWNER-APPROVAL-2026-12-26",
+        "basis": "Compared with the official USFM marker reference and observed usage in the authenticated WEBP/KJV source archives.",
+        "scope": "Structural node type and source-preservation mapping only. Original Scripture text, punctuation, and source semantics are not edited.",
+        "standard_reference": "https://ubsicap.github.io/usfm/"
+      }
     },
     {
       "marker": "li2",
@@ -284,46 +453,95 @@
       "category": "paragraph",
       "semantic": "margin_paragraph",
       "node_type": "paragraph",
-      "review_status": "pending_review"
+      "review_status": "reviewed",
+      "technical_review": {
+        "reviewer": "Owner-authorized AI-assisted technical review",
+        "reviewed_at": "2026-12-26",
+        "decision_reference": "OWNER-APPROVAL-2026-12-26",
+        "basis": "Compared with the official USFM marker reference and observed usage in the authenticated WEBP/KJV source archives.",
+        "scope": "Structural node type and source-preservation mapping only. Original Scripture text, punctuation, and source semantics are not edited.",
+        "standard_reference": "https://ubsicap.github.io/usfm/paragraphs/index.html"
+      },
+      "standard_reference": "https://ubsicap.github.io/usfm/paragraphs/index.html"
     },
     {
       "marker": "mi",
       "category": "paragraph",
       "semantic": "indented_flush_left_paragraph",
       "node_type": "paragraph",
-      "review_status": "pending_review",
+      "review_status": "reviewed",
       "standard_reference": "https://ubsicap.github.io/usfm/paragraphs/index.html",
-      "standard_note": "Indented flush-left paragraph without a first-line indent."
+      "standard_note": "Indented flush-left paragraph without a first-line indent.",
+      "technical_review": {
+        "reviewer": "Owner-authorized AI-assisted technical review",
+        "reviewed_at": "2026-12-26",
+        "decision_reference": "OWNER-APPROVAL-2026-12-26",
+        "basis": "Compared with the official USFM marker reference and observed usage in the authenticated WEBP/KJV source archives.",
+        "scope": "Structural node type and source-preservation mapping only. Original Scripture text, punctuation, and source semantics are not edited.",
+        "standard_reference": "https://ubsicap.github.io/usfm/paragraphs/index.html"
+      }
     },
     {
       "marker": "ms1",
       "category": "heading",
       "semantic": "major_section_title",
       "node_type": "section_heading",
-      "review_status": "pending_review"
+      "review_status": "reviewed",
+      "technical_review": {
+        "reviewer": "Owner-authorized AI-assisted technical review",
+        "reviewed_at": "2026-12-26",
+        "decision_reference": "OWNER-APPROVAL-2026-12-26",
+        "basis": "Compared with the official USFM marker reference and observed usage in the authenticated WEBP/KJV source archives.",
+        "scope": "Structural node type and source-preservation mapping only. Original Scripture text, punctuation, and source semantics are not edited.",
+        "standard_reference": "https://ubsicap.github.io/usfm/"
+      }
     },
     {
       "marker": "mt1",
       "category": "heading",
       "semantic": "main_title",
       "node_type": "book_intro",
-      "review_status": "pending_review"
+      "review_status": "reviewed",
+      "technical_review": {
+        "reviewer": "Owner-authorized AI-assisted technical review",
+        "reviewed_at": "2026-12-26",
+        "decision_reference": "OWNER-APPROVAL-2026-12-26",
+        "basis": "Compared with the official USFM marker reference and observed usage in the authenticated WEBP/KJV source archives.",
+        "scope": "Structural node type and source-preservation mapping only. Original Scripture text, punctuation, and source semantics are not edited.",
+        "standard_reference": "https://ubsicap.github.io/usfm/"
+      }
     },
     {
       "marker": "mt2",
       "category": "heading",
       "semantic": "main_title_secondary",
       "node_type": "book_intro",
-      "review_status": "pending_review"
+      "review_status": "reviewed",
+      "technical_review": {
+        "reviewer": "Owner-authorized AI-assisted technical review",
+        "reviewed_at": "2026-12-26",
+        "decision_reference": "OWNER-APPROVAL-2026-12-26",
+        "basis": "Compared with the official USFM marker reference and observed usage in the authenticated WEBP/KJV source archives.",
+        "scope": "Structural node type and source-preservation mapping only. Original Scripture text, punctuation, and source semantics are not edited.",
+        "standard_reference": "https://ubsicap.github.io/usfm/"
+      }
     },
     {
       "marker": "mt3",
       "category": "heading",
       "semantic": "main_title_level_3",
       "node_type": "book_intro",
-      "review_status": "pending_review",
+      "review_status": "reviewed",
       "standard_reference": "https://ubsicap.github.io/usfm/titles_headings/index.html",
-      "standard_note": "Third-level component of a book's major title."
+      "standard_note": "Third-level component of a book's major title.",
+      "technical_review": {
+        "reviewer": "Owner-authorized AI-assisted technical review",
+        "reviewed_at": "2026-12-26",
+        "decision_reference": "OWNER-APPROVAL-2026-12-26",
+        "basis": "Compared with the official USFM marker reference and observed usage in the authenticated WEBP/KJV source archives.",
+        "scope": "Structural node type and source-preservation mapping only. Original Scripture text, punctuation, and source semantics are not edited.",
+        "standard_reference": "https://ubsicap.github.io/usfm/titles_headings/index.html"
+      }
     },
     {
       "marker": "mte1",
@@ -337,16 +555,33 @@
       "category": "paragraph",
       "semantic": "no_break_with_previous_paragraph",
       "node_type": "paragraph",
-      "review_status": "pending_review",
+      "review_status": "reviewed",
       "standard_reference": "https://ubsicap.github.io/usfm/paragraphs/index.html",
-      "standard_note": "Indicates continuity with the previous paragraph, commonly across a chapter boundary."
+      "standard_note": "Indicates continuity with the previous paragraph, commonly across a chapter boundary.",
+      "technical_review": {
+        "reviewer": "Owner-authorized AI-assisted technical review",
+        "reviewed_at": "2026-12-26",
+        "decision_reference": "OWNER-APPROVAL-2026-12-26",
+        "basis": "Compared with the official USFM marker reference and observed usage in the authenticated WEBP/KJV source archives.",
+        "scope": "Structural node type and source-preservation mapping only. Original Scripture text, punctuation, and source semantics are not edited.",
+        "standard_reference": "https://ubsicap.github.io/usfm/paragraphs/index.html"
+      }
     },
     {
       "marker": "nd",
       "category": "character",
       "semantic": "divine_name",
       "node_type": "span",
-      "review_status": "pending_review"
+      "review_status": "reviewed",
+      "technical_review": {
+        "reviewer": "Owner-authorized AI-assisted technical review",
+        "reviewed_at": "2026-12-26",
+        "decision_reference": "OWNER-APPROVAL-2026-12-26",
+        "basis": "Compared with the official USFM marker reference and observed usage in the authenticated WEBP/KJV source archives.",
+        "scope": "Structural node type and source-preservation mapping only. Original Scripture text, punctuation, and source semantics are not edited.",
+        "standard_reference": "https://ubsicap.github.io/usfm/characters/index.html"
+      },
+      "standard_reference": "https://ubsicap.github.io/usfm/characters/index.html"
     },
     {
       "marker": "ord",
@@ -360,7 +595,16 @@
       "category": "paragraph",
       "semantic": "prose_paragraph",
       "node_type": "paragraph",
-      "review_status": "pending_review"
+      "review_status": "reviewed",
+      "technical_review": {
+        "reviewer": "Owner-authorized AI-assisted technical review",
+        "reviewed_at": "2026-12-26",
+        "decision_reference": "OWNER-APPROVAL-2026-12-26",
+        "basis": "Compared with the official USFM marker reference and observed usage in the authenticated WEBP/KJV source archives.",
+        "scope": "Structural node type and source-preservation mapping only. Original Scripture text, punctuation, and source semantics are not edited.",
+        "standard_reference": "https://ubsicap.github.io/usfm/paragraphs/index.html"
+      },
+      "standard_reference": "https://ubsicap.github.io/usfm/paragraphs/index.html"
     },
     {
       "marker": "pb",
@@ -388,7 +632,15 @@
       "category": "paragraph",
       "semantic": "indented_paragraph_level_1",
       "node_type": "paragraph",
-      "review_status": "pending_review"
+      "review_status": "reviewed",
+      "technical_review": {
+        "reviewer": "Owner-authorized AI-assisted technical review",
+        "reviewed_at": "2026-12-26",
+        "decision_reference": "OWNER-APPROVAL-2026-12-26",
+        "basis": "Compared with the official USFM marker reference and observed usage in the authenticated WEBP/KJV source archives.",
+        "scope": "Structural node type and source-preservation mapping only. Original Scripture text, punctuation, and source semantics are not edited.",
+        "standard_reference": "https://ubsicap.github.io/usfm/"
+      }
     },
     {
       "marker": "pi2",
@@ -416,14 +668,32 @@
       "category": "poetry",
       "semantic": "poetry_line_level_1",
       "node_type": "poetry_line_group",
-      "review_status": "pending_review"
+      "review_status": "reviewed",
+      "technical_review": {
+        "reviewer": "Owner-authorized AI-assisted technical review",
+        "reviewed_at": "2026-12-26",
+        "decision_reference": "OWNER-APPROVAL-2026-12-26",
+        "basis": "Compared with the official USFM marker reference and observed usage in the authenticated WEBP/KJV source archives.",
+        "scope": "Structural node type and source-preservation mapping only. Original Scripture text, punctuation, and source semantics are not edited.",
+        "standard_reference": "https://ubsicap.github.io/usfm/poetry/index.html"
+      },
+      "standard_reference": "https://ubsicap.github.io/usfm/poetry/index.html"
     },
     {
       "marker": "q2",
       "category": "poetry",
       "semantic": "poetry_line_level_2",
       "node_type": "poetry_line_group",
-      "review_status": "pending_review"
+      "review_status": "reviewed",
+      "technical_review": {
+        "reviewer": "Owner-authorized AI-assisted technical review",
+        "reviewed_at": "2026-12-26",
+        "decision_reference": "OWNER-APPROVAL-2026-12-26",
+        "basis": "Compared with the official USFM marker reference and observed usage in the authenticated WEBP/KJV source archives.",
+        "scope": "Structural node type and source-preservation mapping only. Original Scripture text, punctuation, and source semantics are not edited.",
+        "standard_reference": "https://ubsicap.github.io/usfm/poetry/index.html"
+      },
+      "standard_reference": "https://ubsicap.github.io/usfm/poetry/index.html"
     },
     {
       "marker": "q3",
@@ -451,9 +721,17 @@
       "category": "character",
       "semantic": "selah",
       "node_type": "span",
-      "review_status": "pending_review",
+      "review_status": "reviewed",
       "standard_reference": "https://ubsicap.github.io/usfm/poetry/index.html",
-      "standard_note": "Character style for the expression Selah."
+      "standard_note": "Character style for the expression Selah.",
+      "technical_review": {
+        "reviewer": "Owner-authorized AI-assisted technical review",
+        "reviewed_at": "2026-12-26",
+        "decision_reference": "OWNER-APPROVAL-2026-12-26",
+        "basis": "Compared with the official USFM marker reference and observed usage in the authenticated WEBP/KJV source archives.",
+        "scope": "Structural node type and source-preservation mapping only. Original Scripture text, punctuation, and source semantics are not edited.",
+        "standard_reference": "https://ubsicap.github.io/usfm/poetry/index.html"
+      }
     },
     {
       "marker": "qt",
@@ -481,7 +759,16 @@
       "category": "heading",
       "semantic": "section_heading_level_1",
       "node_type": "section_heading",
-      "review_status": "pending_review"
+      "review_status": "reviewed",
+      "technical_review": {
+        "reviewer": "Owner-authorized AI-assisted technical review",
+        "reviewed_at": "2026-12-26",
+        "decision_reference": "OWNER-APPROVAL-2026-12-26",
+        "basis": "Compared with the official USFM marker reference and observed usage in the authenticated WEBP/KJV source archives.",
+        "scope": "Structural node type and source-preservation mapping only. Original Scripture text, punctuation, and source semantics are not edited.",
+        "standard_reference": "https://ubsicap.github.io/usfm/titles_headings/index.html"
+      },
+      "standard_reference": "https://ubsicap.github.io/usfm/titles_headings/index.html"
     },
     {
       "marker": "s2",
@@ -509,7 +796,16 @@
       "category": "heading",
       "semantic": "speaker_label",
       "node_type": "section_heading",
-      "review_status": "pending_review"
+      "review_status": "reviewed",
+      "technical_review": {
+        "reviewer": "Owner-authorized AI-assisted technical review",
+        "reviewed_at": "2026-12-26",
+        "decision_reference": "OWNER-APPROVAL-2026-12-26",
+        "basis": "Compared with the official USFM marker reference and observed usage in the authenticated WEBP/KJV source archives.",
+        "scope": "Structural node type and source-preservation mapping only. Original Scripture text, punctuation, and source semantics are not edited.",
+        "standard_reference": "https://ubsicap.github.io/usfm/titles_headings/index.html"
+      },
+      "standard_reference": "https://ubsicap.github.io/usfm/titles_headings/index.html"
     },
     {
       "marker": "sub",
@@ -530,42 +826,93 @@
       "category": "character",
       "semantic": "transliterated_text",
       "node_type": "span",
-      "review_status": "pending_review"
+      "review_status": "reviewed",
+      "technical_review": {
+        "reviewer": "Owner-authorized AI-assisted technical review",
+        "reviewed_at": "2026-12-26",
+        "decision_reference": "OWNER-APPROVAL-2026-12-26",
+        "basis": "Compared with the official USFM marker reference and observed usage in the authenticated WEBP/KJV source archives.",
+        "scope": "Structural node type and source-preservation mapping only. Original Scripture text, punctuation, and source semantics are not edited.",
+        "standard_reference": "https://ubsicap.github.io/usfm/characters/index.html"
+      },
+      "standard_reference": "https://ubsicap.github.io/usfm/characters/index.html"
     },
     {
       "marker": "toc1",
       "category": "metadata",
       "semantic": "table_of_contents_title",
       "node_type": "peripheral",
-      "review_status": "pending_review"
+      "review_status": "reviewed",
+      "technical_review": {
+        "reviewer": "Owner-authorized AI-assisted technical review",
+        "reviewed_at": "2026-12-26",
+        "decision_reference": "OWNER-APPROVAL-2026-12-26",
+        "basis": "Compared with the official USFM marker reference and observed usage in the authenticated WEBP/KJV source archives.",
+        "scope": "Structural node type and source-preservation mapping only. Original Scripture text, punctuation, and source semantics are not edited.",
+        "standard_reference": "https://ubsicap.github.io/usfm/"
+      }
     },
     {
       "marker": "toc2",
       "category": "metadata",
       "semantic": "table_of_contents_short_title",
       "node_type": "peripheral",
-      "review_status": "pending_review"
+      "review_status": "reviewed",
+      "technical_review": {
+        "reviewer": "Owner-authorized AI-assisted technical review",
+        "reviewed_at": "2026-12-26",
+        "decision_reference": "OWNER-APPROVAL-2026-12-26",
+        "basis": "Compared with the official USFM marker reference and observed usage in the authenticated WEBP/KJV source archives.",
+        "scope": "Structural node type and source-preservation mapping only. Original Scripture text, punctuation, and source semantics are not edited.",
+        "standard_reference": "https://ubsicap.github.io/usfm/"
+      }
     },
     {
       "marker": "toc3",
       "category": "metadata",
       "semantic": "table_of_contents_abbreviation",
       "node_type": "peripheral",
-      "review_status": "pending_review"
+      "review_status": "reviewed",
+      "technical_review": {
+        "reviewer": "Owner-authorized AI-assisted technical review",
+        "reviewed_at": "2026-12-26",
+        "decision_reference": "OWNER-APPROVAL-2026-12-26",
+        "basis": "Compared with the official USFM marker reference and observed usage in the authenticated WEBP/KJV source archives.",
+        "scope": "Structural node type and source-preservation mapping only. Original Scripture text, punctuation, and source semantics are not edited.",
+        "standard_reference": "https://ubsicap.github.io/usfm/"
+      }
     },
     {
       "marker": "v",
       "category": "reference",
       "semantic": "verse_boundary",
       "node_type": "other",
-      "review_status": "pending_review"
+      "review_status": "reviewed",
+      "technical_review": {
+        "reviewer": "Owner-authorized AI-assisted technical review",
+        "reviewed_at": "2026-12-26",
+        "decision_reference": "OWNER-APPROVAL-2026-12-26",
+        "basis": "Compared with the official USFM marker reference and observed usage in the authenticated WEBP/KJV source archives.",
+        "scope": "Structural node type and source-preservation mapping only. Original Scripture text, punctuation, and source semantics are not edited.",
+        "standard_reference": "https://ubsicap.github.io/usfm/chapters_verses/index.html"
+      },
+      "standard_reference": "https://ubsicap.github.io/usfm/chapters_verses/index.html"
     },
     {
       "marker": "w",
       "category": "character",
       "semantic": "word_with_attributes",
       "node_type": "span",
-      "review_status": "pending_review"
+      "review_status": "reviewed",
+      "technical_review": {
+        "reviewer": "Owner-authorized AI-assisted technical review",
+        "reviewed_at": "2026-12-26",
+        "decision_reference": "OWNER-APPROVAL-2026-12-26",
+        "basis": "Compared with the official USFM marker reference and observed usage in the authenticated WEBP/KJV source archives.",
+        "scope": "Structural node type and source-preservation mapping only. Original Scripture text, punctuation, and source semantics are not edited.",
+        "standard_reference": "https://ubsicap.github.io/usfm/characters/index.html"
+      },
+      "standard_reference": "https://ubsicap.github.io/usfm/characters/index.html"
     },
     {
       "marker": "wa",
@@ -579,28 +926,63 @@
       "category": "character",
       "semantic": "hebrew_word",
       "node_type": "span",
-      "review_status": "pending_review"
+      "review_status": "reviewed",
+      "technical_review": {
+        "reviewer": "Owner-authorized AI-assisted technical review",
+        "reviewed_at": "2026-12-26",
+        "decision_reference": "OWNER-APPROVAL-2026-12-26",
+        "basis": "Compared with the official USFM marker reference and observed usage in the authenticated WEBP/KJV source archives.",
+        "scope": "Structural node type and source-preservation mapping only. Original Scripture text, punctuation, and source semantics are not edited.",
+        "standard_reference": "https://ubsicap.github.io/usfm/characters/index.html"
+      },
+      "standard_reference": "https://ubsicap.github.io/usfm/characters/index.html"
     },
     {
       "marker": "wj",
       "category": "character",
       "semantic": "words_of_jesus",
       "node_type": "span",
-      "review_status": "pending_review"
+      "review_status": "reviewed",
+      "technical_review": {
+        "reviewer": "Owner-authorized AI-assisted technical review",
+        "reviewed_at": "2026-12-26",
+        "decision_reference": "OWNER-APPROVAL-2026-12-26",
+        "basis": "Compared with the official USFM marker reference and observed usage in the authenticated WEBP/KJV source archives.",
+        "scope": "Structural node type and source-preservation mapping only. Original Scripture text, punctuation, and source semantics are not edited.",
+        "standard_reference": "https://ubsicap.github.io/usfm/characters/index.html"
+      },
+      "standard_reference": "https://ubsicap.github.io/usfm/characters/index.html"
     },
     {
       "marker": "x",
       "category": "annotation",
       "semantic": "cross_reference_container",
       "node_type": "other",
-      "review_status": "pending_review"
+      "review_status": "reviewed",
+      "technical_review": {
+        "reviewer": "Owner-authorized AI-assisted technical review",
+        "reviewed_at": "2026-12-26",
+        "decision_reference": "OWNER-APPROVAL-2026-12-26",
+        "basis": "Compared with the official USFM marker reference and observed usage in the authenticated WEBP/KJV source archives.",
+        "scope": "Structural node type and source-preservation mapping only. Original Scripture text, punctuation, and source semantics are not edited.",
+        "standard_reference": "https://ubsicap.github.io/usfm/notes_crossrefs/index.html"
+      },
+      "standard_reference": "https://ubsicap.github.io/usfm/notes_crossrefs/index.html"
     },
     {
       "marker": "xo",
       "category": "annotation",
       "semantic": "cross_reference_origin",
       "node_type": "other",
-      "review_status": "pending_review"
+      "review_status": "reviewed",
+      "technical_review": {
+        "reviewer": "Owner-authorized AI-assisted technical review",
+        "reviewed_at": "2026-12-26",
+        "decision_reference": "OWNER-APPROVAL-2026-12-26",
+        "basis": "Compared with the official USFM marker reference and observed usage in the authenticated WEBP/KJV source archives.",
+        "scope": "Structural node type and source-preservation mapping only. Original Scripture text, punctuation, and source semantics are not edited.",
+        "standard_reference": "https://ubsicap.github.io/usfm/"
+      }
     },
     {
       "marker": "xq",
@@ -614,7 +996,15 @@
       "category": "annotation",
       "semantic": "cross_reference_target",
       "node_type": "other",
-      "review_status": "pending_review"
+      "review_status": "reviewed",
+      "technical_review": {
+        "reviewer": "Owner-authorized AI-assisted technical review",
+        "reviewed_at": "2026-12-26",
+        "decision_reference": "OWNER-APPROVAL-2026-12-26",
+        "basis": "Compared with the official USFM marker reference and observed usage in the authenticated WEBP/KJV source archives.",
+        "scope": "Structural node type and source-preservation mapping only. Original Scripture text, punctuation, and source semantics are not edited.",
+        "standard_reference": "https://ubsicap.github.io/usfm/"
+      }
     }
   ]
 }

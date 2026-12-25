@@ -37,6 +37,19 @@ class RightsValidatorTests(unittest.TestCase):
         self.assertTrue(validate_document(doc, "IN")["valid"])
         self.assertFalse(validate_document(doc, "GB")["valid"])
 
+    def test_worldwide_public_domain_approval_covers_india(self):
+        record = approved_record()
+        record["territories"] = ["WORLDWIDE"]
+        doc = {"schema_version": 1, "editions": [record]}
+        self.assertTrue(validate_document(doc, "IN")["valid"])
+        self.assertTrue(validate_document(doc, "US")["valid"])
+
+    def test_unknown_or_partial_territory_does_not_become_worldwide(self):
+        record = approved_record()
+        record["territories"] = ["IN"]
+        doc = {"schema_version": 1, "editions": [record]}
+        self.assertFalse(validate_document(doc, "US")["valid"])
+
     def test_approval_requires_evidence_and_named_review(self):
         record = approved_record()
         record["evidence"] = []

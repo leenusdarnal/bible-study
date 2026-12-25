@@ -5,35 +5,48 @@
     {
       "schema_version": 1,
       "edition_id": "WEBP",
-      "display_name": "World English Bible Protestant Edition",
+      "display_name": "World English Bible Updated — Protestant Edition (engwebp)",
       "source_url": "https://ebible.org/engwebp/",
-      "rights_holder": "Requires source-specific confirmation",
-      "rights_status": "review_required",
-      "territories": [],
+      "rights_holder": "Public-domain dedication by the World English Bible editors / eBible.org",
+      "rights_status": "approved",
+      "territories": [
+        "WORLDWIDE"
+      ],
       "permissions": {
-        "display": "unknown",
-        "cache": "unknown",
-        "redistribute": "unknown",
-        "transform": "unknown",
-        "ai_use": "unknown"
+        "display": true,
+        "cache": true,
+        "redistribute": true,
+        "transform": true,
+        "ai_use": false
       },
       "evidence": [
         {
           "kind": "source_archive",
-          "reference": "eBible.org engwebp USFM archive",
-          "sha256": "707aea4a010c535af87c6d919f43674f076590d343137eb9f3e264c2b782a424"
+          "reference": "https://ebible.org/Scriptures/engwebp_usfm.zip",
+          "sha256": "0f08bed55ed9806c0f49390f824f5b6a05ce9b3de9546c39a190e7fd406b4a10",
+          "note": "Exact archive SHA-256 from the source-audit run; cryptographic package signature and signed SHA-256 manifest verified against the pinned eBible editors public key."
         },
         {
-          "kind": "review_note",
-          "reference": "docs/09-licensing-attribution.md",
-          "note": "Verify exact source edition, licence and intended digital distribution use."
+          "kind": "official_copyright_statement",
+          "reference": "https://ebible.org/engwebp/copyright.htm",
+          "note": "eBible.org identifies World English Bible Updated (Protestant Edition) as Public Domain and explicitly permits copying, publication, redistribution and digital/app use. Source file date 24 December 2026. The World English Bible name is a trademark; only unchanged source text may retain this name."
+        },
+        {
+          "kind": "publisher_faq",
+          "reference": "https://ebible.org/faq.php",
+          "note": "FAQ says a translation shown as Public Domain has no copyright restrictions; headings and footnotes are included unless specifically excluded; formatting/storage for app display is allowed if text and punctuation are not altered; USFM ZIP signatures include signed SHA-256 checksums and a GPG signature."
+        },
+        {
+          "kind": "publisher_signature_verification",
+          "reference": "https://ebible.org/faq.php#checksums",
+          "note": "Archive signature and checksum manifest verified by tools/verify_ebible_archive_signature.py against public key fingerprint 54D714D76956DA6673DC1EEA5F62009D93505F26. Signature verification is an integrity check, separate from the public-domain statement."
         }
       ],
       "review": {
-        "reviewer": null,
-        "reviewed_at": null,
-        "decision_reference": null,
-        "notes": "Not approved. Do not infer redistribution or digital-app permission from public availability."
+        "reviewer": "Repository owner (explicit approval in project conversation; evidence checked by GPT-6)",
+        "reviewed_at": "2026-12-26",
+        "decision_reference": "OWNER-APPROVAL-2026-12-26",
+        "notes": "Approved for unchanged publication of this exact public-domain WEBP Protestant Edition in the Bible Study app. Preserve all source words, punctuation, headings and footnotes. Styling/format conversion is allowed but must not alter text or punctuation. Retain the World English Bible Updated name only while the source text is unchanged. This is the project owner's rights-gate decision based on the publisher's published public-domain statement; it is not a legal opinion about other editions. AI use is not authorized by this project decision."
       }
     },
     {
