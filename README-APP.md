@@ -1,6 +1,6 @@
 # Bible Study application foundation
 
-This is the initial application layer for the Bible Study project.
+This is the application layer for the Bible Study project.
 
 ## Stack
 
@@ -18,7 +18,10 @@ Follow [the free-only, single-production decision](docs/36-free-only-single-prod
 - Use only services that are free for the required usage and do not require payment-card details.
 - Exactly one remote production environment; no staging or preview environment.
 - Reuse the existing D1 database and ID. Its legacy name, `bible-study-staging`, does not mean a staging environment should be created.
-- GitHub is the canonical storage for public-safe project files, documentation, schemas, metadata, small static assets and synthetic fixtures.\n- The repository is public: never commit secrets, private user data, original Bible archives or translation text without explicit public redistribution clearance.\n- User-specific notes, highlights and preferences remain browser-local for now.\n- R2, paid add-ons, paid plans and card-required trials are excluded.
+- GitHub is the canonical storage for public-safe project files, documentation, schemas, metadata, small static assets and synthetic fixtures.
+- The repository is public: never commit secrets, private user data, original Bible archives or translation text without explicit public redistribution clearance.
+- User-specific notes remain browser-local for now.
+- R2, paid add-ons, paid plans and card-required trials are excluded.
 - Local development and CI are allowed; CI uses synthetic fixtures and local databases.
 - Production deployment requires explicit owner approval.
 
@@ -40,11 +43,13 @@ npm run build
 
 The dashboard and `/bible` catalogue are connected to the existing D1 canon. The Bible page supports searching the 66-book catalogue, filtering by testament, selecting a book and checking for verified chapter structure.
 
-Chapter navigation and verse text are intentionally unavailable until a verified versification scheme and rights-cleared translation edition are approved for publication. Account features, personal library, reading plans, offline support and passage search remain future work.
+The `/library` route provides guest-local study notes with create, edit, search, delete, JSON export and validated import. Notes are stored in the current browser only; they are not encrypted, backed up remotely or synchronised across devices. Export a backup regularly.
+
+Chapter navigation and verse text remain unavailable until a verified versification scheme and rights-cleared translation edition are approved for publication. Reading trackers, account features, reading plans, offline support and passage search remain future work.
 
 ## Storage and Scripture-content boundary
 
-The application currently needs no object-storage service. Static application assets are served through the Worker assets configuration. User-local preferences may use browser storage where appropriate and must be described as device-local.
+The application currently needs no object-storage service. Static application assets are served through the Worker assets configuration. User-local notes and preferences may use browser storage and must be described as device-local.
 
 Do not put source archives, parsed Bible wording or licensed translation text in this public repository, public web assets or CI artifacts. Continue local conversion and synthetic-only CI. Do not import or publish real Scripture text until the rights, source, marker, versification and publication gates pass.
 
