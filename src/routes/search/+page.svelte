@@ -50,60 +50,70 @@
 </script>
 
 <svelte:head>
-  <title>Search | Bible Study</title>
-  <meta name="description" content="Search the Bible book catalogue and your private browser-local study notes and bookmarks." />
+  <title>Search your study | Bible Study</title>
+  <meta name="description" content="Search the Bible catalogue and private study notes and bookmarks stored in this browser." />
 </svelte:head>
 
-<div class="global-search-page">
-  <header class="search-page-header">
-    <a class="search-back-link" href="/">← Home</a>
-    <div>
-      <span class="search-eyebrow">DISCOVER & RETURN</span>
+<div class="search-workspace workspace-content">
+  <header class="tool-page-header">
+    <div class="tool-page-heading">
+      <span class="tool-page-kicker">DISCOVER AND RETURN</span>
       <h1>Search your study</h1>
       <p>Find a Bible book or return to something you saved.</p>
     </div>
-    <a class="search-library-link" href="/library">My library ↗</a>
+    <a class="tool-header-link" href="/library">My library <span aria-hidden="true">↗</span></a>
   </header>
 
-  <main class="search-page-main">
-    <section class="global-search-panel" aria-label="Search the Bible study workspace">
-      <form action="/search" method="GET" class="global-search-form">
+  <main class="search-workspace-main">
+    <section class="search-command-panel" aria-label="Search the Bible study workspace">
+      <form action="/search" method="GET" class="search-command-form" role="search">
         <label class="sr-only" for="global-search-input">Search books, notes and bookmarks</label>
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
-        <input id="global-search-input" name="search" type="search" maxlength="160" bind:value={query} placeholder="Try Genesis, John, prayer, or a saved reference…" autocomplete="off" />
-        <button type="submit">Search <span aria-hidden="true">↗</span></button>
+        <input id="global-search-input" name="search" type="search" maxlength="160" bind:value={query} placeholder="Search a book, reference, note or keyword…" autocomplete="off" />
+        {#if query}
+          <button class="search-clear-input" type="button" aria-label="Clear search" onclick={() => { query = ''; category = 'all'; }}>×</button>
+        {/if}
+        <button class="search-command-submit" type="submit">Search <span aria-hidden="true">↗</span></button>
       </form>
-      <div class="search-source-note">
-        <span aria-hidden="true">⌂</span>
-        Search includes the public book catalogue and private notes/bookmarks stored in this browser. Personal study data is never sent to the server.
+      <div class="search-command-foot">
+        <span><i></i> Catalogue search</span>
+        <span><i></i> Private browser-only notes and bookmarks</span>
+        <span class="search-command-privacy">Personal data is never sent to the server.</span>
       </div>
     </section>
 
     {#if !hasQuery}
-      <section class="search-empty-start">
-        <div class="search-empty-mark" aria-hidden="true">⌕</div>
-        <span class="search-eyebrow">ONE PLACE TO LOOK</span>
-        <h2>What are you looking for?</h2>
-        <p>Search book names and codes, or look through your own saved reflections and passages.</p>
+      <section class="search-welcome" aria-labelledby="search-welcome-heading">
+        <div class="search-welcome-symbol" aria-hidden="true">⌕</div>
+        <span class="tool-page-kicker">ONE PLACE TO LOOK</span>
+        <h2 id="search-welcome-heading">What are you looking for?</h2>
+        <p>Search the book catalogue or find something from your private study library.</p>
+        <div class="search-suggestion-list" aria-label="Suggested searches">
+          {#each ['Genesis', 'Psalms', 'John', 'Romans'] as suggestion}
+            <button type="button" onclick={() => query = suggestion}>{suggestion}</button>
+          {/each}
+        </div>
         {#if personalDataReady}
-          <div class="search-local-counts">
-            <a href="/notes"><strong>{notes.length}</strong><span>Private notes</span></a>
-            <a href="/bookmarks"><strong>{bookmarks.length}</strong><span>Bookmarks</span></a>
-            <a href="/bible"><strong>{data.books.length}</strong><span>Books in catalogue</span></a>
+          <div class="search-overview-stats">
+            <a href="/notes"><strong>{notes.length}</strong><span>Private notes</span><i>↗</i></a>
+            <a href="/bookmarks"><strong>{bookmarks.length}</strong><span>Bookmarks</span><i>↗</i></a>
+            <a href="/bible"><strong>{data.books.length}</strong><span>Books in catalogue</span><i>↗</i></a>
           </div>
+        {:else}
+          <p class="search-local-loading" role="status">Opening your private library…</p>
         {/if}
       </section>
     {:else}
-      <section class="search-results" aria-live="polite">
-        <div class="search-results-heading">
+      <section class="search-results-workspace" aria-live="polite">
+        <div class="search-results-top">
           <div>
-            <span class="search-eyebrow">YOUR RESULTS</span>
-            <h2>{resultCount} {resultCount === 1 ? 'result' : 'results'} for <em>“{query.trim()}”</em></h2>
+            <span class="tool-page-kicker">SEARCH RESULTS</span>
+            <h2>{resultCount} {resultCount === 1 ? 'match' : 'matches'} <em>for “{query.trim()}”</em></h2>
           </div>
-          <button type="button" class="clear-global-search" onclick={() => { query = ''; category = 'all'; }}>Clear search</button>
+          <button class="search-reset-button" type="button" onclick={() => { query = ''; category = 'all'; }}>Clear search</button>
         </div>
 
-        <div class="search-category-tabs" aria-label="Filter result types">
+        <div class="search-filter-tabs" aria-label="Filter result types">
           <button class:active={category === 'all'} aria-pressed={category === 'all'} onclick={() => selectCategory('all')}>All <span>{resultCount}</span></button>
           <button class:active={category === 'books'} aria-pressed={category === 'books'} onclick={() => selectCategory('books')}>Bible books <span>{matchingBooks.length}</span></button>
           <button class:active={category === 'notes'} aria-pressed={category === 'notes'} onclick={() => selectCategory('notes')}>My notes <span>{matchingNotes.length}</span></button>
@@ -112,17 +122,17 @@
 
         {#if category === 'all' || category === 'books'}
           {#if matchingBooks.length}
-            <section class="search-result-group">
-              <div class="search-group-heading"><h3>Bible books</h3><span>{matchingBooks.length}</span></div>
-              <div class="search-result-list">
+            <section class="search-result-section">
+              <div class="search-result-section-heading"><h3>Bible books</h3><span>{matchingBooks.length} results</span></div>
+              <div class="search-result-cards">
                 {#each matchingBooks as book (book.work_id)}
-                  <a class="search-result-card" href={`/bible?book=${encodeURIComponent(book.work_id)}`}>
-                    <span class="search-result-icon" aria-hidden="true">▤</span>
-                    <span class="search-result-copy">
+                  <a class="search-work-card" href={`/bible?book=${encodeURIComponent(book.work_id)}`}>
+                    <span class="search-work-card-icon" aria-hidden="true">▤</span>
+                    <span class="search-work-card-copy">
                       <strong>{book.display_name}</strong>
-                      <small>{getBookCollection(book.usfm_code)?.label ?? (book.testament === 'old' ? 'Old Testament' : 'New Testament')} · {book.usfm_code}</small>
+                      <small>{getBookCollection(book.usfm_code)?.label ?? (book.testament === 'old' ? 'Old Testament' : 'New Testament')} <i>·</i> {book.usfm_code}</small>
                     </span>
-                    <span class="search-result-arrow" aria-hidden="true">↗</span>
+                    <span class="search-work-card-arrow" aria-hidden="true">↗</span>
                   </a>
                 {/each}
               </div>
@@ -132,18 +142,18 @@
 
         {#if category === 'all' || category === 'notes'}
           {#if matchingNotes.length}
-            <section class="search-result-group">
-              <div class="search-group-heading"><h3>Private study notes</h3><span>{matchingNotes.length}</span></div>
-              <div class="search-result-list">
+            <section class="search-result-section">
+              <div class="search-result-section-heading"><h3>Private study notes</h3><span>{matchingNotes.length} results</span></div>
+              <div class="search-result-cards">
                 {#each matchingNotes as note (note.id)}
-                  <a class="search-result-card" href={`/notes?search=${encodeURIComponent(query.trim())}`}>
-                    <span class="search-result-icon note-icon" aria-hidden="true">✎</span>
-                    <span class="search-result-copy">
+                  <a class="search-work-card" href={`/notes?search=${encodeURIComponent(query.trim())}`}>
+                    <span class="search-work-card-icon note" aria-hidden="true">✎</span>
+                    <span class="search-work-card-copy">
                       <strong>{note.title}</strong>
-                      <small>{note.reference || 'Personal reflection'} · Updated {new Date(note.updatedAt).toLocaleDateString()}</small>
-                      <span>{note.content.slice(0, 150)}{note.content.length > 150 ? '…' : ''}</span>
+                      <small>{note.reference || 'Personal reflection'} <i>·</i> Updated {new Date(note.updatedAt).toLocaleDateString()}</small>
+                      <span>{note.content.slice(0, 170)}{note.content.length > 170 ? '…' : ''}</span>
                     </span>
-                    <span class="search-result-arrow" aria-hidden="true">↗</span>
+                    <span class="search-work-card-arrow" aria-hidden="true">↗</span>
                   </a>
                 {/each}
               </div>
@@ -153,18 +163,18 @@
 
         {#if category === 'all' || category === 'bookmarks'}
           {#if matchingBookmarks.length}
-            <section class="search-result-group">
-              <div class="search-group-heading"><h3>Private bookmarks</h3><span>{matchingBookmarks.length}</span></div>
-              <div class="search-result-list">
+            <section class="search-result-section">
+              <div class="search-result-section-heading"><h3>Private bookmarks</h3><span>{matchingBookmarks.length} results</span></div>
+              <div class="search-result-cards">
                 {#each matchingBookmarks as bookmark (bookmark.id)}
-                  <a class="search-result-card" href={`/bookmarks?search=${encodeURIComponent(query.trim())}`}>
-                    <span class="search-result-icon bookmark-icon" aria-hidden="true">☆</span>
-                    <span class="search-result-copy">
+                  <a class="search-work-card" href={`/bookmarks?search=${encodeURIComponent(query.trim())}`}>
+                    <span class="search-work-card-icon bookmark" aria-hidden="true">◇</span>
+                    <span class="search-work-card-copy">
                       <strong>{bookmark.reference}</strong>
-                      <small>{bookmark.label || 'Saved Scripture reference'} · Updated {new Date(bookmark.updatedAt).toLocaleDateString()}</small>
-                      {#if bookmark.note}<span>{bookmark.note.slice(0, 150)}{bookmark.note.length > 150 ? '…' : ''}</span>{/if}
+                      <small>{bookmark.label || 'Saved Scripture reference'} <i>·</i> Updated {new Date(bookmark.updatedAt).toLocaleDateString()}</small>
+                      {#if bookmark.note}<span>{bookmark.note.slice(0, 170)}{bookmark.note.length > 170 ? '…' : ''}</span>{/if}
                     </span>
-                    <span class="search-result-arrow" aria-hidden="true">↗</span>
+                    <span class="search-work-card-arrow" aria-hidden="true">↗</span>
                   </a>
                 {/each}
               </div>
@@ -173,22 +183,22 @@
         {/if}
 
         {#if noResultsCanBeConfirmed && (resultCount === 0 || (category === 'books' && matchingBooks.length === 0) || (category === 'notes' && matchingNotes.length === 0) || (category === 'bookmarks' && matchingBookmarks.length === 0))}
-          <div class="search-no-results">
+          <div class="search-empty-results">
             <strong>No matching results</strong>
-            <p>Try a shorter term, a different spelling, or search another result type.</p>
+            <p>Try a shorter term or switch to another result type.</p>
           </div>
         {/if}
 
         {#if !personalDataReady}
-          <p class="search-loading" role="status">Checking your private notes and bookmarks in this browser…</p>
+          <p class="search-local-loading" role="status">Checking private notes and bookmarks in this browser…</p>
         {:else if !personalStorageAvailable}
-          <p class="search-loading" role="status">Browser storage could not be read. Bible book results are still available.</p>
+          <p class="search-local-loading" role="status">Browser storage could not be read. Bible book results are still available.</p>
         {/if}
       </section>
     {/if}
 
     {#if !data.databaseAvailable}
-      <p class="search-loading" role="status">The Bible catalogue could not be loaded. Your private notes and bookmarks can still be searched.</p>
+      <p class="search-local-loading" role="status">The Bible catalogue could not be loaded. Your private notes and bookmarks can still be searched.</p>
     {/if}
   </main>
 </div>
