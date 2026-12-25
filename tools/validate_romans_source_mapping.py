@@ -8,8 +8,14 @@ import json
 from pathlib import Path, PurePosixPath
 from typing import Any
 
-from tools.usfm_to_structured_content import USXConverter, load_registry, parse_input
-from tools.validate_versification_proposals import validate_proposal
+try:
+    from tools.usfm_to_structured_content import USXConverter, load_registry, parse_input
+    from tools.validate_versification_proposals import validate_proposal
+except ModuleNotFoundError:
+    # When invoked as `python tools/validate_romans_source_mapping.py`, the
+    # script directory rather than the repository root is first on sys.path.
+    from usfm_to_structured_content import USXConverter, load_registry, parse_input
+    from validate_versification_proposals import validate_proposal
 
 
 class RomansSourceAuditError(RuntimeError):
