@@ -3,6 +3,7 @@
 - **Status:** Initial partial registry implemented; every mapping remains pending editorial review.
 - **Registry:** `data/usfm/marker-registry.json`
 - **Validator:** `tools/validate_usfm_marker_registry.py`
+- **Coverage audit:** `tools/audit_usfm_marker_coverage.py`
 - **Tests:** `tests/usfm_registry/`
 - **Related:** [Source archive audit](24-source-archive-audit-tool.md), [Structured Scripture content model](26-structured-scripture-content-model.md), [Import staging and publication](27-scripture-import-staging-and-publication.md).
 
@@ -10,7 +11,7 @@
 
 The registry provides a versioned, machine-readable bridge from USFM/USX marker styles to the structured content model. The official WEBP and KJV archives were parsed and canonical-XML round-tripped with USFMTC 0.4.10 for all 149 members. The source files do not declare a USFM version; the parser's successful 2.5 profile is a compatibility result, not a publisher declaration.
 
-The registry is intentionally labelled **initial partial**. It contains common structural, paragraph, poetry, heading, annotation and character styles as conservative implementation hypotheses. It is not a generated inventory of every style actually present in both archives, and it does not claim that all semantics have been reviewed. Before corpus import, compare it with the complete metadata-only style inventory from the semantic audit artifact and review representative source examples.
+The registry is intentionally labelled **initial partial**. It contains common structural, paragraph, poetry, heading, annotation and character styles as conservative implementation hypotheses. It is not a generated inventory of every style actually present in both archives, and it does not claim that all semantics have been reviewed. The metadata-only coverage audit now compares the complete source-observed style inventory with this registry on every main-branch source audit.
 
 ## 29.2 Mapping contract
 
@@ -56,3 +57,16 @@ This registry is not a publication approval. Before importing or publishing an e
 5. add regression fixtures from source structures with Scripture wording excluded from committed fixtures where licensing requires it.
 
 No Bible text is imported or published by this implementation. R2 activation and source-text import remain separately deferred.
+
+## 29.6 Metadata-only source coverage audit
+
+`tools/audit_usfm_marker_coverage.py` compares the style counts in the semantic-audit report with the registry. The main-branch source-audit workflow runs it after all 149 archive members pass semantic parsing and canonical-XML round-trip validation. Its report, `usfm-marker-coverage.json`, contains marker identifiers, occurrence counts, source-edition counts, registry status and unused registry entries only; it never includes Scripture wording.
+
+The 25 December 2026 source snapshot found:
+- 46 distinct marker styles across the two archives (41 observed in WEBP and 27 in KJV, with overlap);
+- 36 observed styles already represented in the registry;
+- 10 observed styles not yet registered: `bk`, `cl`, `ili`, `imt1`, `ip`, `is1`, `mi`, `mt3`, `nb` and `qs`;
+- all 36 registered styles observed in the sources remain `pending_review`;
+- 35 registered styles were not observed in these two archive editions.
+
+The audit distinguishes technical coverage from editorial approval. Unregistered styles use the converter's loss-preserving unknown-marker path and remain review-required. A marker registry is ready only when every observed style is registered, all observed mappings are reviewed and the registry's own coverage declaration is complete/reviewed. Even then, this is only one prerequisite: rights, source provenance, versification, restricted storage and publication controls remain separate gates.
