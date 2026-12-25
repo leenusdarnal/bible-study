@@ -1,8 +1,8 @@
 # 15. Dual Bible Text Import and Validation Pipeline
 
-- **Status:** Proposed implementation design; official archives downloaded, checksummed, structurally audited and all 149 USFM members parsed/round-tripped; structured-content migration 0006 and import-staging migration 0007 pass local D1 CI; full marker review, versification approval, rights review, real text staging/import and remote D1 publication remain pending.
+- **Status:** Import tooling and metadata audits implemented; both official archives pass ZIP and checksum validation, all 149 USFM members pass USFMTC 0.4.10 semantic parsing and canonical XML round-trip, and the source-native WEBP/KJV address inventory is verified. Full marker editorial review, source provenance/signature review, versification approval, territorial rights approval, secure text storage, real text staging/import and publication remain blocked.
 - **Decision:** Import WEBP and KJV as two distinct translation editions.
-- **Target:** Cloudflare R2 + D1 staging and publication workflow.
+- **Current infrastructure:** One production Cloudflare Worker and one production D1 database; public-safe project metadata is stored in GitHub. R2 and all object storage are excluded by the accepted free-only/no-card decision. No real Scripture text is stored or imported.
 - **Related:** [Source selection](14-scripture-source-selection.md), [Scripture core implementation](13-scripture-core-implementation-spec.md), [database schema](11-database-schema.md), ADR-006.
 
 ## 15.1 Scope and governing rules
@@ -58,11 +58,9 @@ For each edition, create a source acquisition record before parsing:
 - Import operator and acquisition method.
 - Source edition label and any source release date.
 
-Store the original ZIP in a private or restricted R2 source bucket using a content-addressed key, for example:
+**Current handling:** The source-audit workflow downloads the official ZIPs into an ephemeral GitHub Actions runner workspace, performs ZIP safety/CRC checks and checksum-bound parsing, then uploads metadata-only reports. The original archives and parsed Scripture wording are not retained in GitHub, the public repository, public workflow artifacts, D1 or the deployed Worker. Runner workspaces are ephemeral and are not a long-term source archive.
 
-`source-archives/{translation-edition-id}/{sha256}.zip`
-
-Do not overwrite an archive at the same key. A changed checksum means a new source acquisition and a new import run. Keep the source archive separate from parsed JSON/records and from public reader assets.
+The earlier content-addressed R2 bucket proposal is superseded. R2 and other object storage are not part of the accepted infrastructure. Until a compliant private storage option is separately approved under the no-card constraint, raw archive retention and canonical-USX persistence are unavailable and the real-text import pipeline must remain blocked. A changed archive checksum still creates a new source-evidence snapshot and requires a new review; never replace or silently refresh prior evidence.
 
 **Acquisition status as of 18 Nov 2026:** both official archives were downloaded successfully by GitHub Actions. Their actual byte sizes match the eBible.org file directory; ZIP CRC tests passed; SHA-256, member inventories, book IDs, chapter/verse marker counts and exact primary chapter–verse address differences were generated. The 66 Protestant book IDs are present in each package. The WEBP archive contains 68 USFM members and the KJV archive contains 81; source-only content remains inventoried. The exact checksums and Romans numbering comparison are recorded in [23. Source Package Listing Review](23-source-package-listing-review.md). All 149 USFM members subsequently passed the pinned USFMTC 0.4.10 semantic parse and canonical XML round-trip audit (68 WEBP; 81 KJV; zero review-required files). This closes the initial parser gate for these exact archive checksums, but does not approve verse mappings, territorial rights or publication.
 
@@ -112,12 +110,12 @@ Any non-terminal stage may instead end in `rejected` or `failed`, with a recorde
 The physical draft DDL now exists in the documentation repository:
 
 - `scripture_import_runs` (migration 0007) records the edition/source-scheme binding, immutable archive URL/object key/SHA-256/size/retrieval time, parser identity/profile, manifest, run state, validation summary and reviewer/publication timestamps.
-- `scripture_import_files` records every archive member, member hash/size, book code/work ID, parse status, canonical USX R2 object key/hash, source version declaration (nullable), tested parser profile and structural counts.
+- `scripture_import_files` records every archive member, member hash/size, book code/work ID, parse status, canonical USX object key/hash (reserved; no object-storage provider is active), source version declaration (nullable), tested parser profile and structural counts.
 - `scripture_import_staging_units` records source-specific chapter/unit labels and order, marker order, text, content state, annotation metadata, structured content JSON and validation status. It preserves native source references.
 - `scripture_import_validation_results` records append-only rule/severity/result evidence and optional source locations.
 - `scripture_import_run_events` records immutable creation and status-transition history.
 
-The final edition-specific semantic layout is represented separately by `translation_content_blocks` and `translation_content_nodes` (migration 0006). Staged verse projections are not a replacement for the canonical USX artefact: retain the full canonical USX per source file in restricted R2 and generate both the verse-level text projection and ordered structural blocks/nested nodes from the same parser output. The current staging schema includes structured JSON per staged unit; book/chapter-level nodes and the complete marker-to-node registry still require importer implementation and tests.
+The final edition-specific semantic layout is represented separately by `translation_content_blocks` and `translation_content_nodes` (migration 0006). Staged verse projections are not a replacement for the canonical USX artefact. A future import requires a compliant private source store before canonical USX can be retained; no such storage is active under the accepted infrastructure. The current source audit parses files only within an ephemeral runner workspace and publishes metadata-only reports. The current staging schema includes structured JSON per staged unit; full source marker editorial review, book/chapter-level node handling and renderer validation remain open.
 
 The physical schemas are draft-only and are applied in CI to fresh SQLite/local D1. They are not yet production migrations; they must be transferred into the separate application repository with the importer and its deployment configuration.
 
@@ -387,12 +385,12 @@ Publication must be an explicit reviewed promotion of one complete run. Retain t
 The first dual-edition import is accepted only when all boxes below are supported by recorded evidence:
 
 - [x] WEBP and KJV archives downloaded from their declared source URLs by GitHub Actions.
-- [x] Archive SHA-256, actual byte sizes, response metadata and source directory comparison recorded. Immutable R2 keys remain pending because R2 has not been configured.
+- [x] Archive SHA-256, actual byte sizes, response metadata and source directory comparison recorded. Persistent source archive storage is deliberately unavailable under the accepted free-only/no-card infrastructure; R2 is excluded.
 - [x] ZIP integrity, CRC and safe-member checks pass; the scanner reads members in memory rather than extracting them to disk.
 - [x] Every archive member is inventoried and every Scripture file's in-file book code is verified.
 - [x] WEBP's 66-book scope is confirmed from the actual archive: all 66 core IDs are present.
 - [x] All KJV source book IDs, including 14 Apocrypha/Deuterocanon IDs, are inventoried. The first-release 66-book filter is specified but not yet implemented in a production import.
-- [x] Structural scanner passes synthetic fixtures and scans all real USFM members; full semantic-parser tests remain pending.
+- [x] All 149 real USFM members passed USFMTC 0.4.10 semantic parsing and canonical XML round-trip (68 WEBP; 81 KJV; zero review-required files).
 - [ ] Unknown markers and all structural warnings are resolved or explicitly approved.
 - [ ] The source structure is preserved without flattening away USFM semantics.
 - [ ] Independent WEBP and KJV source versification profiles are complete and approved; primary address comparison is preliminary only.
@@ -405,7 +403,7 @@ The first dual-edition import is accepted only when all boxes below are supporte
 - [ ] A reviewer approves the exact source checksums and complete semantic import run.
 - [ ] D1 publication and rollback are tested.
 
-**Current status (18 Nov 2026):** both official binary archives have been downloaded, SHA-256 checksummed and CRC-validated by the source-audit workflow. All 66 core book IDs are present; WEBP contains 68 USFM members and KJV 81, including KJV Apocrypha/Deuterocanon. The source-level chapter and verse address comparison reveals a Romans placement/numbering difference, recorded in [23. Source Package Listing Review](23-source-package-listing-review.md). Initial semantic parsing and canonical XML round-trip validation are complete for all 149 USFM members. Manual marker review, detached-signature verification, mapping approval, rights review and D1 publication remain open.
+**Current status (25 Dec 2026):** both official binary archives are downloaded ephemerally by GitHub Actions, SHA-256 checksummed and CRC-validated. All 66 core book IDs are present; WEBP contains 68 USFM members and KJV 81, including KJV Apocrypha/Deuterocanon. All 149 USFM members passed USFMTC 0.4.10 semantic parsing and canonical XML round-trip. The source-native address inventory confirms 31,103 WEBP addresses and 31,102 KJV addresses within the Protestant 66-book scope, with 31,100 shared addresses; the differences remain the Romans placement/numbering case documented in [23. Source Package Listing Review](23-source-package-listing-review.md) and [25. Romans Versification Review](25-romans-versification-review.md). The observed USFM marker inventory is now technically complete (46/46 styles registered), but all 46 observed mappings remain pending editorial review. Detached-signature/source-provenance review, current-source checksum refresh for the Romans proposal, territorial rights approval, secure private text storage, real text staging and D1 publication remain open. No Scripture wording has been imported or published.
 
 
 ## 15.17 Results of the first binary archive audit
