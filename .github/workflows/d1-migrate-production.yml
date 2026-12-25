@@ -33,7 +33,6 @@ jobs:
           set -euo pipefail
           node --input-type=module <<'NODE'
           import { createHash } from 'node:crypto';
-          import { writeFile, rm } from 'node:fs/promises';
 
           const { CLOUDFLARE_API_TOKEN: token, CLOUDFLARE_ACCOUNT_ID: account,
             SOURCE_DATABASE_ID: sourceId, TARGET_DATABASE_ID: targetId } = process.env;
@@ -64,8 +63,7 @@ jobs:
             }
             throw new Error('Timed out waiting for D1 import.');
           }
-          let sqlPath;
-          try {
+          {
             const started = await request(api(sourceId, 'export'), {
               output_format: 'polling', dump_options: { compatibility: 'd1' }
             });
@@ -99,7 +97,5 @@ jobs:
               importQueries: completed.result?.num_queries ?? null,
               rowsWritten: completed.result?.meta?.rows_written ?? null
             }));
-          } finally {
-            if (sqlPath) await rm(sqlPath, { force: true });
           }
           NODE
