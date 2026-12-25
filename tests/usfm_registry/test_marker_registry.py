@@ -17,6 +17,7 @@ class MarkerRegistryTests(unittest.TestCase):
         for marker in observed_markers:
             self.assertEqual(entries[marker]["review_status"], "pending_review")
             self.assertTrue(entries[marker]["standard_reference"].startswith("https://ubsicap.github.io/usfm/"))
+        self.assertEqual(REGISTRY["registry_version"], "0.2.0")
         self.assertEqual(REGISTRY["coverage"]["status"], "initial_partial")
         self.assertEqual(REGISTRY["coverage"]["review_status"], "pending_editorial_review")
 
