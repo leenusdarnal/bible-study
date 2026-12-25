@@ -70,8 +70,8 @@ jobs:
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@v4
         with:
-          name: cloudflare-worker-build
-          path: .svelte-kit/cloudflare/
+          name: sveltekit-build
+          path: .svelte-kit/
           if-no-files-found: error
           retention-days: 1
 
@@ -97,8 +97,8 @@ jobs:
       - name: Restore the exact validated build
         uses: actions/download-artifact@v4
         with:
-          name: cloudflare-worker-build
-          path: .svelte-kit/cloudflare/
+          name: sveltekit-build
+          path: .svelte-kit/
       - name: Deploy to Cloudflare production
         run: npx wrangler deploy
         env:
