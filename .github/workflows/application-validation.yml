@@ -19,6 +19,16 @@ on:
       - 'tools/forgekit-skills.json'
       - 'tools/validate_forgekit_adoption.py'
       - 'tests/test_forgekit_adoption.py'
+      - '.github/workflows/application-validation.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'package.json'
+      - 'svelte.config.js'
+      - 'vite.config.ts'
+      - 'tsconfig.json'
+      - 'wrangler.jsonc'
       - 'AGENTS.md'
       - 'README.md'
       - 'README-APP.md'
@@ -30,15 +40,6 @@ on:
       - 'tools/validate_forgekit_adoption.py'
       - 'tests/test_forgekit_adoption.py'
       - '.github/workflows/application-validation.yml'
-  push:
-    branches: [main]
-    paths:
-      - 'src/**'
-      - 'package.json'
-      - 'svelte.config.js'
-      - 'vite.config.ts'
-      - 'tsconfig.json'
-      - 'wrangler.jsonc'
 
 permissions:
   contents: read
