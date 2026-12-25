@@ -1,6 +1,6 @@
 # 29. USFM Marker Interpretation Registry
 
-- **Status:** Source-observed marker inventory represented in registry version 0.2.0; every mapping remains pending editorial review.
+- **Status:** Registry version 0.3.0; all 46 source-observed marker styles have completed technical structure review against the official USFM reference. The 35 registered but unobserved styles remain drafts.
 - **Registry:** `data/usfm/marker-registry.json`
 - **Validator:** `tools/validate_usfm_marker_registry.py`
 - **Coverage audit:** `tools/audit_usfm_marker_coverage.py`
@@ -11,7 +11,7 @@
 
 The registry provides a versioned, machine-readable bridge from USFM/USX marker styles to the structured content model. The official WEBP and KJV archives were parsed and canonical-XML round-tripped with USFMTC 0.4.10 for all 149 members. The source files do not declare a USFM version; the parser's successful 2.5 profile is a compatibility result, not a publisher declaration.
 
-The registry is intentionally labelled **initial partial**. It contains common structural, paragraph, poetry, heading, annotation and character styles as conservative implementation hypotheses. It is not a generated inventory of every style actually present in both archives, and it does not claim that all semantics have been reviewed. The metadata-only coverage audit now compares the complete source-observed style inventory with this registry on every main-branch source audit.
+The registry is a complete inventory of styles observed in the authenticated WEBP/KJV archives. The 46 source-used styles have been technically reviewed against the official USFM standard and mapped to loss-preserving structures. The 35 additional registered styles not observed in these two editions remain pending; their presence in the registry does not imply that these source packages use them. The review addresses USFM structure only, not the theological meaning or editorial correctness of the Scripture translation.
 
 ## 29.2 Mapping contract
 
@@ -53,15 +53,17 @@ This registry is not a publication approval. Before importing or publishing an e
 1. reconcile the registry against the actual WEBP/KJV style-count report;
 2. review every style found in the archives, including extended and nested styles;
 3. inspect representative source examples for attributes, milestones, note nesting and ordering;
-4. approve each mapping through a named editorial review record;
+4. preserve the technical review record for every observed marker; any new or changed source marker must receive its own review before use;
 5. add regression fixtures from source structures with Scripture wording excluded from committed fixtures where licensing requires it.
 
-No Bible text is imported or published by this implementation. R2 activation and source-text import remain separately deferred.
+The marker registry itself is no longer a blocker for the 46 observed styles. Translation-specific rights, source signature verification, unchanged-text policy, WEBP-native versification and the controlled D1 import remain independent gates. No R2 service is enabled or required.
 
 ## 29.6 Metadata-only source coverage audit
 
 `tools/audit_usfm_marker_coverage.py` compares the style counts in the semantic-audit report with the registry. The main-branch source-audit workflow runs it after all 149 archive members pass semantic parsing and canonical-XML round-trip validation. Its report, `usfm-marker-coverage.json`, contains marker identifiers, occurrence counts, source-edition counts, registry status and unused registry entries only; it never includes Scripture wording.
 
-The 25 December 2026 source snapshot found 46 distinct marker styles across the archives (41 observed in WEBP and 27 in KJV, with overlap). The inventory originally exposed 10 unregistered styles: `bk`, `cl`, `ili`, `imt1`, `ip`, `is1`, `mi`, `mt3`, `nb` and `qs`. Draft entries for these markers have now been added using the official USFM standard descriptions as supporting references. They remain `pending_review`, like every other registered marker. The registry now contains 81 entries; 46 are observed in the two source archives and 35 are not observed in these editions.
+The authenticated 25 December 2026 source snapshot contains 46 distinct marker styles across WEBP and KJV. All 46 are registered and marked technically reviewed in version `0.3.0`. The 35 additional registered styles not observed in either archive remain `pending_review`.
 
-This is a coverage improvement, not editorial approval. Technical inventory coverage is complete only when the source-observed styles are all registered; editorial readiness additionally requires every observed mapping to be reviewed and the registry's own coverage declaration to be marked complete/reviewed. The registry version is `0.2.0` after adding the source-observed draft entries. It deliberately remains `initial_partial` with `pending_editorial_review`. Unreviewed mappings remain blocking in the real import preflight, and unknown or unreviewed structures must not be rendered as approved content. Rights, source provenance, versification, restricted storage and publication controls remain separate gates.
+Each observed marker has a technical review record including the owner-approval reference, review date, official USFM reference and a strict scope statement: structural node/block mapping only, with no change to source wording, punctuation or theological/editorial content. The source coverage audit evaluates only observed styles. A complete, technically reviewed observed inventory is therefore import-ready at the markup layer, while unused draft entries do not block an edition that does not contain them.
+
+This is not a claim that an AI review has granted copyright permission or that the translation itself has undergone human theological review. Unknown markers, newly observed styles and any future source revision remain blocking until reviewed. Rights, source authenticity, source-native versification and publication controls remain separate gates.
