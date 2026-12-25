@@ -8,6 +8,8 @@ on:
       - "tools/scripture_source_audit.py"
       - "tools/usfm_semantic_audit.py"
       - "tools/validate_translation_rights.py"
+      - "tools/validate_versification_proposals.py"
+      - "tests/versification_proposals/**"
       - "tools/validate_usfm_marker_registry.py"
       - "tools/usfm_to_structured_content.py"
       - "tools/scripture_import_preflight.py"
@@ -30,6 +32,8 @@ on:
       - "tools/scripture_source_audit.py"
       - "tools/usfm_semantic_audit.py"
       - "tools/validate_translation_rights.py"
+      - "tools/validate_versification_proposals.py"
+      - "tests/versification_proposals/**"
       - "tools/validate_usfm_marker_registry.py"
       - "tools/usfm_to_structured_content.py"
       - "tools/scripture_import_preflight.py"
@@ -71,6 +75,10 @@ jobs:
         run: |
           python -m unittest discover -s tests/rights -v
           python tools/validate_translation_rights.py data/rights/translation-rights-register.json
+      - name: Validate versification proposals without approving them
+        run: |
+          python -m unittest discover -s tests/versification_proposals -v
+          python tools/validate_versification_proposals.py data/versification/proposals
 
       - name: Test USFM marker registry and validate mappings
         run: |
