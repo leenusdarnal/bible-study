@@ -6,6 +6,7 @@ on:
     paths:
       - ".github/workflows/scripture-source-audit.yml"
       - "tools/scripture_source_audit.py"
+      - "tools/verify_ebible_archive_signature.py"
       - "tools/usfm_semantic_audit.py"
       - "tools/validate_translation_rights.py"
       - "tools/validate_versification_proposals.py"
@@ -33,6 +34,7 @@ on:
     paths:
       - ".github/workflows/scripture-source-audit.yml"
       - "tools/scripture_source_audit.py"
+      - "tools/verify_ebible_archive_signature.py"
       - "tools/usfm_semantic_audit.py"
       - "tools/validate_translation_rights.py"
       - "tools/validate_versification_proposals.py"
@@ -130,6 +132,21 @@ jobs:
             --cache-dir "$RUNNER_TEMP/source-archive-cache" \
             --extract-usfm-dir "$RUNNER_TEMP/usfm-source" \
             --output-dir "$RUNNER_TEMP/source-audit-report"
+
+      - name: Verify eBible.org signatures and SHA-256 manifests
+        if: github.event_name != 'pull_request'
+        run: |
+          set -euo pipefail
+          WEBP_ARCHIVE="$(find "$RUNNER_TEMP/source-archive-cache" -maxdepth 1 -type f -name 'engwebp-*.zip' -print -quit)"
+          KJV_ARCHIVE="$(find "$RUNNER_TEMP/source-archive-cache" -maxdepth 1 -type f -name 'eng-kjv-*.zip' -print -quit)"
+          test -n "$WEBP_ARCHIVE"
+          test -n "$KJV_ARCHIVE"
+          python tools/verify_ebible_archive_signature.py \
+            --archive "$WEBP_ARCHIVE" --source-id engwebp \
+            --output "$RUNNER_TEMP/source-audit-report/engwebp-signature-verification.json"
+          python tools/verify_ebible_archive_signature.py \
+            --archive "$KJV_ARCHIVE" --source-id eng-kjv \
+            --output "$RUNNER_TEMP/source-audit-report/eng-kjv-signature-verification.json"
 
       - name: Parse with USFM 2.5 and 3.1 profiles and round-trip every source member
         if: github.event_name != 'pull_request'
