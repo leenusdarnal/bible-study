@@ -3,7 +3,7 @@ import { resolveInitialBook, type CanonBook } from '$lib/bible-catalogue';
 
 export const load: PageServerLoad = async ({ platform, url }) => {
   if (!platform?.env?.DB) {
-    return { books: [] as CanonBook[], initialBook: '', databaseAvailable: false };
+    return { books: [] as CanonBook[], initialBook: '', initialSearch: url.searchParams.get('search') ?? '', databaseAvailable: false };
   }
 
   const { results } = await platform.env.DB.prepare(`
@@ -25,5 +25,5 @@ export const load: PageServerLoad = async ({ platform, url }) => {
   `).bind('canon-protestant-66').all<CanonBook>();
 
   const initialBook = resolveInitialBook(results, url.searchParams.get('book'));
-  return { books: results, initialBook, databaseAvailable: true };
+  return { books: results, initialBook, initialSearch: url.searchParams.get('search') ?? '', databaseAvailable: true };
 };
