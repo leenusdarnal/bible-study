@@ -106,6 +106,18 @@
           <h2>{selectedBook.display_name}</h2>
           {#if selectedCollection}<p class="collection-description">{selectedCollection.description}</p>{/if}
           <p class="book-intro">Explore this book in its place within the wider biblical collection. Chapter navigation will be available when the chapter structure is verified and licensed translation text is ready.</p>
+          <div class="context-actions" aria-label="Personal study actions for {selectedBook.display_name}">
+            <a href={`/notes?reference=${encodeURIComponent(selectedBook.display_name)}`}>
+              <span aria-hidden="true">✎</span>
+              <span><strong>Write a study note</strong><small>Start a reflection on {selectedBook.display_name}</small></span>
+              <span class="action-arrow" aria-hidden="true">↗</span>
+            </a>
+            <a href={`/bookmarks?reference=${encodeURIComponent(selectedBook.display_name)}`}>
+              <span aria-hidden="true">☆</span>
+              <span><strong>Bookmark this book</strong><small>Keep {selectedBook.display_name} in your library</small></span>
+              <span class="action-arrow" aria-hidden="true">↗</span>
+            </a>
+          </div>
           <div class="reader-divider"></div>
           {#if selectedBook.chapter_count > 0}
             <div class="chapter-summary">
@@ -156,6 +168,22 @@
 .reader-kicker{font-size:9px;font-weight:750;letter-spacing:1.7px;color:#8c8d7e}
 .reader-panel>h2{font-family:var(--font-serif);font-size:clamp(40px,5vw,64px);font-weight:500;letter-spacing:-1.7px;color:#2f4336;margin:13px 0}
 .book-intro{font-family:var(--font-serif);font-size:16px;line-height:1.7;color:#757b6e;max-width:530px;margin:0}
+
+.context-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:23px}
+.context-actions a{display:flex;align-items:center;gap:11px;min-height:66px;padding:12px 13px;background:#f8f6ef;border:1px solid #dedacd;color:#344638;text-decoration:none;transition:background .16s,border-color .16s}
+.context-actions a:hover{background:#e9ece2;border-color:#b9c4b1}
+.context-actions a>span:first-child{width:30px;height:30px;display:grid;place-items:center;background:#e5e9de;color:#52694f;font-size:17px;flex:none}
+.context-actions a>span:nth-child(2){display:grid;gap:4px;min-width:0}
+.context-actions strong{font-size:10px;font-weight:750}
+.context-actions small{font-size:9px;line-height:1.4;color:#878b7d}
+.context-actions .action-arrow{margin-left:auto;color:#a18b61;flex:none}
+@media(max-width:500px){.context-actions{grid-template-columns:1fr}}
+:root[data-theme='dark'] .context-actions a{background:#202d25;border-color:#3b4a40;color:#e6ecdf}
+:root[data-theme='dark'] .context-actions a:hover{background:#29392f;border-color:#63755f}
+:root[data-theme='dark'] .context-actions a>span:first-child{background:#304236;color:#c7d7bc}
+:root[data-theme='dark'] .context-actions small{color:#a5b19f}
+:root[data-theme='dark'] .context-actions .action-arrow{color:#c0a779}
+
 .reader-divider{height:1px;background:#dfdbcf;margin:35px 0}
 .empty-reader{max-width:520px;padding:25px 0}
 .empty-icon{width:43px;height:43px;display:grid;place-items:center;background:#e5e9de;color:#74846e;border-radius:50%;font-size:21px;margin-bottom:22px}

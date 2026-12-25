@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { readPrefilledReference } from '$lib/reference-prefill';
   import {
     createStudyNote,
     deleteStudyNote,
@@ -30,6 +31,7 @@
     } catch {
       storageAvailable = false;
     }
+    reference = readPrefilledReference(window.location.search);
     ready = true;
   });
 
