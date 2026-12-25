@@ -19,6 +19,16 @@ on:
       - 'tools/forgekit-skills.json'
       - 'tools/validate_forgekit_adoption.py'
       - 'tests/test_forgekit_adoption.py'
+      - 'AGENTS.md'
+      - 'README.md'
+      - 'README-APP.md'
+      - 'docs/35-forgekit-adoption.md'
+      - 'skills/**'
+      - '.agents/skills/**'
+      - '.github/skills/**'
+      - 'tools/forgekit-skills.json'
+      - 'tools/validate_forgekit_adoption.py'
+      - 'tests/test_forgekit_adoption.py'
       - '.github/workflows/application-validation.yml'
   push:
     branches: [main]
