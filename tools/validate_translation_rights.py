@@ -81,7 +81,7 @@ def validate_record(record: Any, territory: str | None = None) -> list[str]:
     if territory:
         if status != "approved":
             errors.append(f"edition is not approved for publication (status: {status})")
-        elif territory not in territories:
+        elif territory not in territories and "WORLDWIDE" not in territories:
             errors.append(f"territory {territory} is not covered by the approval")
 
     return errors
