@@ -10,16 +10,29 @@ REGISTRY=json.loads((ROOT/"data/usfm/marker-registry.json").read_text(encoding="
 class MarkerRegistryTests(unittest.TestCase):
     def test_registry_is_valid_and_marker_ids_are_unique(self):
         self.assertEqual(validate_registry(REGISTRY),[])
-    def test_source_observed_draft_markers_remain_pending_review(self):
-        observed_markers = {"bk", "cl", "ili", "imt1", "ip", "is1", "mi", "mt3", "nb", "qs"}
+    def test_all_source_observed_markers_are_technically_reviewed(self):
+        observed_markers = {
+            "add", "b", "bk", "c", "cl", "d", "f", "fq", "fqa", "fr", "ft",
+            "h", "id", "ide", "ili", "imt1", "ip", "is1", "k", "li1", "m",
+            "mi", "ms1", "mt1", "mt2", "mt3", "nb", "nd", "p", "pi1", "q1",
+            "q2", "qs", "s1", "sp", "tl", "toc1", "toc2", "toc3", "v", "w",
+            "wh", "wj", "x", "xo", "xt",
+        }
         entries = {item["marker"]: item for item in REGISTRY["markers"]}
+        self.assertEqual(len(observed_markers), 46)
         self.assertTrue(observed_markers.issubset(entries))
         for marker in observed_markers:
-            self.assertEqual(entries[marker]["review_status"], "pending_review")
-            self.assertTrue(entries[marker]["standard_reference"].startswith("https://ubsicap.github.io/usfm/"))
-        self.assertEqual(REGISTRY["registry_version"], "0.2.0")
-        self.assertEqual(REGISTRY["coverage"]["status"], "initial_partial")
-        self.assertEqual(REGISTRY["coverage"]["review_status"], "pending_editorial_review")
+            with self.subTest(marker=marker):
+                self.assertEqual(entries[marker]["review_status"], "reviewed")
+                self.assertEqual(entries[marker]["technical_review"]["decision_reference"], "OWNER-APPROVAL-2026-12-26")
+                self.assertIn("USFM", entries[marker]["technical_review"]["basis"])
+        unused = set(entries) - observed_markers
+        self.assertEqual(len(unused), 35)
+        self.assertTrue(all(entries[marker]["review_status"] == "pending_review" for marker in unused))
+        self.assertEqual(REGISTRY["registry_version"], "0.3.0")
+        self.assertEqual(REGISTRY["coverage"]["status"], "complete")
+        self.assertEqual(REGISTRY["coverage"]["review_status"], "reviewed")
+
 
     def test_known_marker_resolves_to_structured_node(self):
         node=resolve_marker(REGISTRY,"s1",attributes={"level":1},text="Heading",source_order=7)
