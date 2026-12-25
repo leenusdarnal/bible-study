@@ -54,10 +54,18 @@ def _validate_parser_evidence(
     parser = semantic_audit.get("parser")
     if not isinstance(parser, dict) or parser.get("package") != "usfmtc" or parser.get("version") != "0.4.10":
         raise VersificationIndexError("semantic audit must use pinned USFMTC 0.4.10")
-    if _require_int(semantic_audit.get("total_files"), "semantic_audit.total_files", minimum=1) != 149:
-        raise VersificationIndexError("semantic audit must include all 149 source members")
-    if semantic_audit.get("passed_files") != 149 or semantic_audit.get("review_required_files") != 0:
-        raise VersificationIndexError("all 149 source members must pass semantic round-trip validation")
+    expected_total = sum(
+        _require_int(
+            _require_object(source.get("archive"), f"{source_id}.archive").get("usfm_member_count"),
+            f"{source_id}.archive.usfm_member_count",
+            minimum=1,
+        )
+        for source_id, source in source_records.items()
+    )
+    if _require_int(semantic_audit.get("total_files"), "semantic_audit.total_files", minimum=1) != expected_total:
+        raise VersificationIndexError("semantic audit file total does not match both source archives")
+    if semantic_audit.get("passed_files") != expected_total or semantic_audit.get("review_required_files") != 0:
+        raise VersificationIndexError("every source member must pass semantic round-trip validation")
 
     summaries = semantic_audit.get("summary_by_source")
     files = semantic_audit.get("files")
@@ -90,6 +98,8 @@ def _validate_parser_evidence(
 
         summary = _require_object(summaries.get(source_id), f"{source_id} semantic summary")
         member_count = _require_int(summary.get("member_count"), f"{source_id}.member_count", minimum=1)
+        if member_count != archive.get("usfm_member_count"):
+            raise VersificationIndexError(f"{source_id} semantic member total does not match source archive")
         if summary.get("passed_count") != member_count or summary.get("review_required_count") != 0:
             raise VersificationIndexError(f"{source_id} has source members requiring semantic review")
 
@@ -149,7 +159,7 @@ def _parse_source_addresses(
         raise VersificationIndexError(f"{source_id} verse address inventory is missing")
     core_codes = {item["book_id"] for item in core_books}
     grouped: dict[str, dict[int, list[int]]] = defaultdict(lambda: defaultdict(list))
-    address_set: set[tuple[str, int, int]] = set()
+    address_set: set[tuple[str, str, str]] = set()
 
     for row in rows:
         if not isinstance(row, dict):
@@ -165,7 +175,7 @@ def _parse_source_addresses(
         chapter, verse = int(chapter_raw), int(verse_raw)
         if chapter < 1 or verse < 1:
             raise VersificationIndexError(f"{source_id}/{code} has a chapter or verse label below 1")
-        address = (code, chapter, verse)
+        address = (code, chapter_raw, verse_raw)
         if address in address_set:
             raise VersificationIndexError(f"{source_id} contains duplicate source address {code} {chapter}:{verse}")
         address_set.add(address)
@@ -208,7 +218,7 @@ def build_source_native_index(
     _validate_parser_evidence(source_records, semantic)
 
     editions: dict[str, Any] = {}
-    address_sets: dict[str, set[tuple[str, int, int]]] = {}
+    address_sets: dict[str, set[tuple[str, str, str]]] = {}
     totals: dict[str, dict[str, int]] = {}
     for source_id in SOURCE_IDS:
         source = source_records[source_id]
@@ -252,9 +262,9 @@ def build_source_native_index(
     if not isinstance(comparison, dict):
         raise VersificationIndexError("primary versification address comparison is missing")
 
-    def as_records(items: list[tuple[str, int, int]]) -> list[dict[str, Any]]:
+    def as_records(items: list[tuple[str, str, str]]) -> list[dict[str, Any]]:
         return [
-            {"book_id": code, "chapter_label": str(chapter), "verse_label": str(verse)}
+            {"book_id": code, "chapter_label": chapter, "verse_label": verse}
             for code, chapter, verse in items
         ]
 
