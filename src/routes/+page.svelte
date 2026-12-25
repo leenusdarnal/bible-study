@@ -16,7 +16,6 @@
 <svelte:head>
   <title>Bible Study — A place to dwell in Scripture</title>
   <meta name="description" content="Read, explore and study the Bible in its wider story. Keep your personal notes and bookmarks private on this device." />
-  <meta name="theme-color" content="#f3f0e8" />
 </svelte:head>
 
 <div class="app-shell editorial-shell">
