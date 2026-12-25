@@ -116,7 +116,7 @@
         "reviewer": null,
         "reviewed_at": null,
         "decision_reference": null,
-        "notes": "Not approved. Do not import, display, cache or redistribute NIV text. Current guidance states full-Bible and full-New-Testament licences are limited to registered legal entities. The express route for qualifying non-commercial, no-AI apps through a ministry partner is only a possible route; eligibility, partner terms and product maturity must be confirmed. No permission is inferred from a free website or account."
+        "notes": "Not approved. Do not import, display, cache or redistribute NIV text. Current guidance states full-Bible and full-New-Testament licences are limited to registered legal entities. The express route for qualifying non-commercial, no-AI apps through a ministry partner is only a possible route; eligibility, partner terms and product maturity must be confirmed. No permission is inferred from a free website or account. API.Bible currently lists NIV11 as Unique License, which requires a direct rights-holder agreement; the generic Starter plan is not treated as permission."
       }
     },
     {
@@ -175,7 +175,7 @@
         "reviewer": null,
         "reviewed_at": null,
         "decision_reference": null,
-        "notes": "Not approved. Do not import, display, cache or redistribute NKJV text. Limited quotation rules do not establish permission for a full Bible reader or a biblical reference/study product. Written publisher permission and exact territory/use terms remain required."
+        "notes": "Not approved. Do not import, display, cache or redistribute NKJV text. Limited quotation rules do not establish permission for a full Bible reader or a biblical reference/study product. Written publisher permission and exact territory/use terms remain required. API.Bible currently lists NKJV as Standard License; its Starter route is only a conditional non-commercial option with no more than 5,000 monthly end users, 5,000 API calls/month, required FUMS and attribution, and content update/removal obligations. It has not been activated."
       }
     }
   ]
