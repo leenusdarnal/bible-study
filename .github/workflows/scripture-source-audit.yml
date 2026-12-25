@@ -77,6 +77,9 @@ jobs:
       - name: Test source-audit utility
         run: python -m unittest discover -s tests/source_audit -v
 
+      - name: Smoke-test source-native versification index CLI
+        run: python tools/build_source_native_versification_index.py --help > /dev/null
+
       - name: Test translation rights publication gate
         run: |
           python -m unittest discover -s tests/rights -v
