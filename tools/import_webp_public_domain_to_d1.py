@@ -288,8 +288,15 @@ def _source_member_data(
     source_record: dict[str, Any], conversion: dict[str, Any], source_root: Path,
     output_root: Path, work_map: dict[str, str], chapter_map: dict[str, dict[str, Any]],
 ) -> tuple[list[dict[str, Any]], dict[str, dict[str, Any]]]:
-    members = source_record.get("member_inventory")
-    require(isinstance(members, list) and len(members) == EXPECTED_USFM_MEMBERS, "WEBP source inventory must contain exactly 68 USFM members.")
+    complete_members = source_record.get("member_inventory")
+    require(isinstance(complete_members, list), "Complete WEBP ZIP inventory is missing.")
+    members = [
+        item for item in complete_members
+        if isinstance(item, dict)
+        and isinstance(item.get("name"), str)
+        and PurePosixPath(item["name"].lower()).suffix in {".usfm", ".sfm"}
+    ]
+    require(len(members) == EXPECTED_USFM_MEMBERS, "WEBP source inventory must contain exactly 68 USFM members.")
     converted_root = output_root / "converted"
     canonical_root = output_root / "canonical-usx-local"
     file_records: list[dict[str, Any]] = []
@@ -330,8 +337,10 @@ def _source_member_data(
             require(not converted.get("unresolved_markers") and not converted.get("pending_marker_reviews"), f"WEBP contains unresolved or unreviewed markers in {code}.")
             converted_by_book[code] = converted
             chapter_count = sum(1 for k in chapter_map if k.startswith(code + ":"))
-            verse_count = sum(1 for item in member.get("book_ids", []) if item == code)  # replaced below from source metadata
-            chapter_count = chapter_count
+            verse_marker_count = sum(
+                meta["verse_count"] for key, meta in chapter_map.items()
+                if key.startswith(code + ":")
+            )
             file_id = f"webp-source-file-{code.lower()}"
             file_records.append({
                 "id": file_id, "member_name": name, "member_sha256": source_hash,
@@ -341,7 +350,7 @@ def _source_member_data(
                 "canonical_usx_object_key": f"d1-canonical-usx/webp/{code.lower()}.xml",
                 "canonical_usx_sha256": canonical_hash,
                 "canonical_usx_content": canonical_bytes.decode("utf-8"),
-                "chapter_count": chapter_count, "verse_marker_count": None,
+                "chapter_count": chapter_count, "verse_marker_count": verse_marker_count,
                 "warning_count": 0, "error_count": 0,
                 "canonical_path": canonical_path,
             })
@@ -367,14 +376,14 @@ def build_chapter_payloads(
     chapter_map: dict[str, dict[str, Any]],
     work_map: dict[str, str],
     file_by_book: dict[str, dict[str, Any]],
-) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
+    book_order: list[str],
+) -> tuple[list[dict[str, Any]], int]:
+    """Build one loss-preserving D1 document per chapter; verse projections stay inside it."""
     chapter_docs: list[dict[str, Any]] = []
-    units: list[dict[str, Any]] = []
-    texts: list[dict[str, Any]] = []
     now = int(time.time() * 1000)
     observed_total = 0
 
-    for code in CORE_66:
+    for code in book_order:
         converted = converted_by_book[code]
         source = converted["source"]
         book = converted["book"]
@@ -452,45 +461,29 @@ def build_chapter_payloads(
             chapter_docs.append(doc_row)
             observed_total += len(verse_rows)
 
-            for unit_order, row in enumerate(verse_rows, start=1):
+            for row in verse_rows:
                 label = str(row["verse_label"])
-                unit_id = f"webp-native-unit-{code.lower()}-{chapter_order:03d}-{unit_order:03d}"
-                text_id = f"webp-native-text-{code.lower()}-{chapter_order:03d}-{unit_order:03d}"
                 text_value = row.get("text", "")
                 state = row.get("content_state")
                 annotation_count = row.get("annotation_count", 0)
-                require(isinstance(text_value, str) and isinstance(annotation_count, int) and annotation_count >= 0, "Converted WEBP verse projection is malformed.")
+                require(
+                    isinstance(text_value, str)
+                    and isinstance(annotation_count, int)
+                    and annotation_count >= 0,
+                    "Converted WEBP verse projection is malformed.",
+                )
                 if text_value.strip():
                     require(state == "text", f"Text-bearing source unit has an incompatible content state: {code} {chapter_label}:{label}.")
-                    footnote_json = None
                 elif state == "annotation_only":
                     require(annotation_count > 0, f"Annotation-only source unit has no annotation: {code} {chapter_label}:{label}.")
-                    footnote_json = json.dumps({
-                        "chapter_document_id": document_id,
-                        "annotation_count": annotation_count,
-                        "payload_location": "translation_chapter_documents.content_json",
-                    }, separators=(",", ":"))
                 elif state == "empty_marker":
-                    footnote_json = None
+                    require(annotation_count == 0, f"Empty source marker unexpectedly contains annotations: {code} {chapter_label}:{label}.")
                 else:
                     raise ImportErrorSafe(f"Empty source unit has an unsupported content state: {code} {chapter_label}:{label}.")
-                units.append({
-                    "id": unit_id, "scheme_id": SCHEME_ID, "work_id": work_id,
-                    "chapter_id": chapter_id, "unit_label": label,
-                    "unit_order": unit_order, "unit_kind": "verse",
-                })
-                texts.append({
-                    "id": text_id, "edition_id": EDITION_ID,
-                    "versification_scheme_id": SCHEME_ID,
-                    "scripture_unit_id": unit_id, "text": text_value,
-                    "paragraph_marker": None, "poetry_level": None,
-                    "footnote_metadata_json": footnote_json,
-                    "content_state": state, "created_at": now, "updated_at": now,
-                })
 
     require(len(chapter_docs) == EXPECTED_CHAPTERS, "WEBP chapter document total does not equal 1,189.")
-    require(len(units) == EXPECTED_VERSES and len(texts) == EXPECTED_VERSES and observed_total == EXPECTED_VERSES, "WEBP verse projection total does not equal 31,103.")
-    return chapter_docs, units, texts
+    require(observed_total == EXPECTED_VERSES, "WEBP verse projection total does not equal 31,103.")
+    return chapter_docs, observed_total
 
 
 def create_manifest(
