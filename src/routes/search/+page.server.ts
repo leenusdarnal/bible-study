@@ -31,7 +31,7 @@ export const load: PageServerLoad = async ({ platform, url }) => {
   }
 
   const db = platform.env.DB;
-  const { results: books } = await db.prepare(\`
+  const { results: books } = await db.prepare(`
     SELECT
       cb.position,
       cb.display_name,
@@ -42,22 +42,22 @@ export const load: PageServerLoad = async ({ platform, url }) => {
     INNER JOIN scriptural_works sw ON sw.id = cb.work_id
     WHERE cb.canon_id = ? AND cb.is_included = 1
     ORDER BY cb.position ASC
-  \`).bind('canon-protestant-66').all<SearchBook>();
+  `).bind('canon-protestant-66').all<SearchBook>();
 
-  const editionResult = await db.prepare(\`
+  const editionResult = await db.prepare(`
     SELECT e.id
     FROM translation_editions e
     INNER JOIN scripture_import_runs r
       ON r.edition_id = e.id AND r.status = 'published'
     WHERE e.code = ? AND e.status = 'available'
     LIMIT 1
-  \`).bind('WEBP').all<{ id: string }>();
+  `).bind('WEBP').all<{ id: string }>();
 
   const scriptureEdition = editionResult.results[0];
   let scriptureMatches: ScriptureMatch[] = [];
 
   if (scriptureEdition && initialSearch.length >= 2) {
-    const result = await db.prepare(\`
+    const result = await db.prepare(`
       SELECT
         d.id,
         sw.standard_name AS book_name,
@@ -84,7 +84,7 @@ export const load: PageServerLoad = async ({ platform, url }) => {
         AND instr(lower(d.search_text), lower(?)) > 0
       ORDER BY sw.usfm_code ASC, d.chapter_order ASC
       LIMIT 24
-    \`).bind(initialSearch, initialSearch, scriptureEdition.id, initialSearch).all<ScriptureMatch>();
+    `).bind(initialSearch, initialSearch, scriptureEdition.id, initialSearch).all<ScriptureMatch>();
 
     scriptureMatches = result.results;
   }
