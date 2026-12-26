@@ -133,7 +133,6 @@ class D1ReadOnlyModeTests(unittest.TestCase):
                 client.query("CREATE TABLE sample_table(id TEXT)", [])
             urlopen.assert_not_called()
 
-    @patch("import_webp_public_domain_to_d1.urllib.request.urlopen")
     def test_read_only_client_blocks_pragma_and_multi_statement_queries(self):
         client = D1Client("test-token", read_only=True)
         with patch("import_webp_public_domain_to_d1.urllib.request.urlopen") as urlopen:
@@ -150,6 +149,7 @@ class D1ReadOnlyModeTests(unittest.TestCase):
                 client.insert_many("sample_table", ["id"], [("one",)])
             urlopen.assert_not_called()
 
+    @patch("import_webp_public_domain_to_d1.urllib.request.urlopen")
     def test_read_only_client_allows_select(self, urlopen):
         response = urlopen.return_value.__enter__.return_value
         response.read.return_value = json.dumps({
