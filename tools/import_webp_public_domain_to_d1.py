@@ -94,10 +94,18 @@ def require(condition: bool, message: str) -> None:
 class D1Client:
     """Minimal parameterized Cloudflare D1 REST client."""
 
-    def __init__(self, token: str, account_id: str = ACCOUNT_ID, database_id: str = DATABASE_ID):
+    def __init__(
+        self,
+        token: str,
+        account_id: str = ACCOUNT_ID,
+        database_id: str = DATABASE_ID,
+        *,
+        read_only: bool = False,
+    ):
         self.token = token
         self.account_id = account_id
         self.database_id = database_id
+        self.read_only = read_only
         self.url = (
             "https://api.cloudflare.com/client/v4/accounts/"
             f"{account_id}/d1/database/{database_id}/query"
@@ -114,6 +122,10 @@ class D1Client:
                 "The D1 REST query endpoint accepts one SQL statement per request."
             )
         statement = statements[0]
+        if self.read_only:
+            sql_kind = statement.get("sql", "").lstrip().split(None, 1)[0].upper()
+            if sql_kind not in {"SELECT", "PRAGMA", "EXPLAIN"}:
+                raise ImportErrorSafe("Read-only D1 client rejected a write or schema statement.")
         params = statement.get("params", [])
         if not isinstance(params, list) or any(value is None for value in params):
             raise ImportErrorSafe(
@@ -918,7 +930,10 @@ def verify_database(
 
 
 def import_webp(args: argparse.Namespace) -> dict[str, Any]:
-    require(args.confirm_import is True, "Explicit --confirm-import is required for production D1 writes.")
+    require(
+        args.dry_run or args.confirm_import,
+        "Use --dry-run for a non-writing preflight or --confirm-import for production publication.",
+    )
     token = os.environ.get("CLOUDFLARE_API_TOKEN")
     require(bool(token), "CLOUDFLARE_API_TOKEN secret is required for D1 writes.")
     require(os.environ.get("CLOUDFLARE_ACCOUNT_ID", ACCOUNT_ID) == ACCOUNT_ID, "Cloudflare account ID is not the approved account.")
@@ -939,7 +954,11 @@ def import_webp(args: argparse.Namespace) -> dict[str, Any]:
     require(semantic.get("parser", {}).get("package") == "usfmtc" and semantic.get("parser", {}).get("version") == "0.4.10", "Pinned USFMTC 0.4.10 evidence is required.")
 
     work_map: dict[str, str]
-    client = D1Client(token, database_id=args.database_id)
+    client = D1Client(
+        token,
+        database_id=args.database_id,
+        read_only=args.dry_run,
+    )
     work_map, code_order = _read_work_map(client)
     chapter_map = _chapter_rows(index)
     require(index.get("totals", {}).get("WEBP", {}).get("verse_address_count") == EXPECTED_VERSES, "Authenticated source-native index has an unexpected WEBP verse count.")
@@ -1041,6 +1060,30 @@ def import_webp(args: argparse.Namespace) -> dict[str, Any]:
         "Current production D1 size plus the conservative WEBP import estimate exceeds the 400 MB safety threshold.",
     )
 
+    if args.dry_run:
+        return {
+            "status": "dry_run_passed",
+            "write_attempted": False,
+            "edition_id": EDITION_ID,
+            "source_id": "engwebp",
+            "scheme_id": SCHEME_ID,
+            "books": EXPECTED_BOOKS,
+            "chapters": EXPECTED_CHAPTERS,
+            "verse_addresses": verse_address_count,
+            "source_members": EXPECTED_USFM_MEMBERS,
+            "canonical_usx_files_prepared": EXPECTED_BOOKS,
+            "chapter_documents_prepared": len(chapter_docs),
+            "projected_content_bytes": projected_bytes,
+            "current_database_size_bytes": current_database_bytes,
+            "projected_database_size_bytes": current_database_bytes + projected_bytes,
+            "estimated_d1_writes": estimated_writes,
+            "preflight_status": preflight["status"],
+            "blocking_findings": preflight["summary"]["blocking_finding_count"],
+            "read_only_d1_enforced": client.read_only,
+            "scripture_wording_in_output": False,
+        }
+
+    require(args.confirm_import is True, "Production publication requires explicit --confirm-import.")
     migration_sha = apply_migration(client)
 
     scheme = (
@@ -1289,6 +1332,7 @@ def import_webp(args: argparse.Namespace) -> dict[str, Any]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--dry-run", action="store_true", help="Verify the complete source conversion and production preflight without any D1 writes.")
     parser.add_argument("--confirm-import", action="store_true", help="Required explicit confirmation for production WEBP import.")
     parser.add_argument("--archive", type=Path, required=True)
     parser.add_argument("--audit-manifest", type=Path, required=True)
