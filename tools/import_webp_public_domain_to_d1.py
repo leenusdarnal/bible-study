@@ -257,7 +257,7 @@ class D1Client:
         *,
         max_statements_per_batch: int = 20,
     ) -> None:
-        """Insert multiple rows using one REST SQL statement per bounded group."""
+        """Insert multiple rows using bounded multi-row SQL via the D1 REST API."""
         if not rows:
             return
         if not re.fullmatch(r"[a-z_][a-z0-9_]*", table):
@@ -270,11 +270,7 @@ class D1Client:
         if max_statements_per_batch < 1:
             raise ImportErrorSafe("D1 insert batch size must be positive.")
 
-        pending: list[tuple[Any, ...]] = []
-
-        def flush(group: list[tuple[Any, ...]]) -> None:
-            if not group:
-                return
+        def build_statement(group: list[tuple[Any, ...]]) -> dict[str, Any]:
             value_groups: list[str] = []
             params: list[str] = []
             for row in group:
@@ -292,43 +288,44 @@ class D1Client:
                 f"INSERT OR IGNORE INTO {table} ({','.join(columns)}) "
                 f"VALUES {','.join(value_groups)}"
             )
-            self.query(sql, params)
+            return {"sql": sql, "params": params}
+
+        def encoded_size(statement: dict[str, Any]) -> int:
+            return len(json.dumps(
+                statement,
+                separators=(",", ":"),
+                ensure_ascii=False,
+            ).encode("utf-8"))
+
+        pending: list[tuple[Any, ...]] = []
+
+        def flush(group: list[tuple[Any, ...]]) -> None:
+            if group:
+                self.query_statement(build_statement(group))
 
         for row in rows:
             if len(row) != width:
                 raise ImportErrorSafe(f"Malformed insert row for {table}.")
             candidate = pending + [row]
-            candidate_params = sum(value is not None for item in candidate for value in item)
-            candidate_sql_length = (
-                len(f"INSERT OR IGNORE INTO {table} ({','.join(columns)}) VALUES ")
-                + len(candidate) * (width * 2 + 4)
-                + max(0, len(candidate) - 1)
-            )
-            candidate_body_size = candidate_sql_length + sum(
-                len(str(value).encode("utf-8")) + 8
-                for item in candidate
-                for value in item
-                if value is not None
-            )
+            statement = build_statement(candidate)
             if pending and (
                 len(candidate) > max_statements_per_batch
-                or candidate_params > 90
-                or candidate_body_size > 7_500_000
+                or len(statement["params"]) > 90
+                or encoded_size(statement) > 7_500_000
             ):
                 flush(pending)
                 pending = [row]
-                single_params = sum(value is not None for value in row)
-                single_body_size = candidate_sql_length + sum(
-                    len(str(value).encode("utf-8")) + 8
-                    for value in row
-                    if value is not None
-                )
-                if single_params > 90 or single_body_size > 7_500_000:
+                single = build_statement(pending)
+                if len(single["params"]) > 90 or encoded_size(single) > 7_500_000:
                     raise ImportErrorSafe(f"A single D1 row for {table} exceeds request limits.")
             else:
                 pending = candidate
 
         flush(pending)
+
+    def query_statement(self, statement: dict[str, Any]) -> dict[str, Any]:
+        """Execute a prebuilt statement through the same REST validation path."""
+        return self.batch([statement])[0]
 
 
 
@@ -905,8 +902,6 @@ def verify_database(
                 "A chapter document failed D1 read-back SHA-256 verification.",
             )
             verified_chapters += 1
-    require(verified_chapters == EXPECTED_CHAPTERS, "D1 chapter document read-back count is incomplete.")
-
     require(verified_chapters == EXPECTED_CHAPTERS, "D1 chapter document read-back count is incomplete.")
 
     db_size = client.database_file_size_bytes()
