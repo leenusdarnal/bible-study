@@ -587,60 +587,91 @@ def _result_rows(result: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def verify_database(
-    client: D1Client, file_records: list[dict[str, Any]],
-    chapter_docs: list[dict[str, Any]], units_count: int,
+    client: D1Client,
+    file_records: list[dict[str, Any]],
+    chapter_docs: list[dict[str, Any]],
+    verse_address_count: int,
 ) -> dict[str, Any]:
-    counts = {}
-    count_queries = {
-        "canonical_usx_file_count": "SELECT COUNT(*) AS count FROM scripture_import_files WHERE import_run_id = ? AND parse_status = 'parsed'",
-        "chapter_document_count": "SELECT COUNT(*) AS count FROM translation_chapter_documents WHERE import_run_id = ?",
-        "verse_unit_count": "SELECT COUNT(*) AS count FROM scripture_units WHERE scheme_id = ?",
-        "translation_text_count": "SELECT COUNT(*) AS count FROM translation_texts WHERE edition_id = ?",
-        "scheme_chapter_count": "SELECT COUNT(*) AS count FROM scheme_chapters WHERE scheme_id = ?",
+    """Verify counts and every stored canonical/chapter payload by SHA-256."""
+    queries = {
+        "canonical_usx_file_count": (
+            "SELECT COUNT(*) AS count FROM scripture_import_files "
+            "WHERE import_run_id = ? AND parse_status = 'parsed'",
+            [IMPORT_RUN_ID],
+        ),
+        "skipped_source_member_count": (
+            "SELECT COUNT(*) AS count FROM scripture_import_files "
+            "WHERE import_run_id = ? AND parse_status = 'skipped'",
+            [IMPORT_RUN_ID],
+        ),
+        "chapter_document_count": (
+            "SELECT COUNT(*) AS count FROM translation_chapter_documents WHERE import_run_id = ?",
+            [IMPORT_RUN_ID],
+        ),
+        "verse_address_count": (
+            "SELECT COALESCE(SUM(verse_count), 0) AS count "
+            "FROM translation_chapter_documents WHERE import_run_id = ?",
+            [IMPORT_RUN_ID],
+        ),
+        "scheme_chapter_count": (
+            "SELECT COUNT(*) AS count FROM scheme_chapters WHERE scheme_id = ?",
+            [SCHEME_ID],
+        ),
+        "normalized_scripture_unit_count": (
+            "SELECT COUNT(*) AS count FROM scripture_units WHERE scheme_id = ?",
+            [SCHEME_ID],
+        ),
+        "normalized_translation_text_count": (
+            "SELECT COUNT(*) AS count FROM translation_texts WHERE edition_id = ?",
+            [EDITION_ID],
+        ),
     }
-    params = [
-        [IMPORT_RUN_ID], [IMPORT_RUN_ID], [SCHEME_ID], [EDITION_ID], [SCHEME_ID]
-    ]
-    for (key, sql), values in zip(count_queries.items(), params):
-        rows = client.rows(sql, values)
+    counts: dict[str, int] = {}
+    for key, (sql, params) in queries.items():
+        rows = client.rows(sql, params)
         counts[key] = int(rows[0]["count"]) if rows else -1
 
     require(counts["canonical_usx_file_count"] == EXPECTED_BOOKS, "D1 does not contain 66 parsed canonical USX source files.")
+    require(counts["skipped_source_member_count"] == 2, "D1 source inventory does not contain the two explicitly excluded USFM members.")
     require(counts["chapter_document_count"] == EXPECTED_CHAPTERS, "D1 does not contain 1,189 chapter documents.")
-    require(counts["verse_unit_count"] == EXPECTED_VERSES, "D1 does not contain 31,103 source-native verse units.")
-    require(counts["translation_text_count"] == EXPECTED_VERSES, "D1 does not contain 31,103 translation text rows.")
+    require(counts["verse_address_count"] == verse_address_count == EXPECTED_VERSES, "D1 chapter documents do not reconcile to 31,103 source-native verse addresses.")
     require(counts["scheme_chapter_count"] == EXPECTED_CHAPTERS, "D1 does not contain 1,189 source-native chapters.")
+    require(counts["normalized_scripture_unit_count"] == 0, "Unexpected normalized scripture_units rows were written.")
+    require(counts["normalized_translation_text_count"] == 0, "Unexpected normalized translation_texts rows were written.")
 
-    for start in range(0, len(file_records), 4):
-        subset = [x for x in file_records[start:start + 4] if x["parse_status"] == "parsed"]
-        if not subset:
+    # Read back the 66 canonical book files individually: the source-USX rows
+    # may be large, and a single-row read stays comfortably below the API limit.
+    for item in file_records:
+        if item["parse_status"] != "parsed":
             continue
-        placeholders = ",".join("?" for _ in subset)
         rows = client.rows(
-            f"SELECT id, canonical_usx_sha256, canonical_usx_content FROM scripture_import_files WHERE id IN ({placeholders})",
-            [x["id"] for x in subset],
+            "SELECT id, canonical_usx_sha256, canonical_usx_content "
+            "FROM scripture_import_files WHERE id = ?",
+            [item["id"]],
         )
-        by_id = {row["id"]: row for row in rows}
-        for item in subset:
-            stored = by_id.get(item["id"])
-            require(isinstance(stored, dict) and sha256(str(stored["canonical_usx_content"]).encode("utf-8")) == item["canonical_usx_sha256"], "Canonical USX failed D1 read-back SHA-256 verification.")
-            require(stored["canonical_usx_sha256"] == item["canonical_usx_sha256"], "Canonical USX D1 hash metadata does not match.")
+        require(len(rows) == 1, "A canonical USX file is missing from D1 read-back.")
+        stored = rows[0]
+        actual = sha256(str(stored["canonical_usx_content"]).encode("utf-8"))
+        require(
+            actual == item["canonical_usx_sha256"] == stored["canonical_usx_sha256"],
+            "Canonical USX failed D1 read-back SHA-256 verification.",
+        )
 
     verified_chapters = 0
-    for start in range(0, len(chapter_docs), 8):
-        subset = chapter_docs[start:start + 8]
-        placeholders = ",".join("?" for _ in subset)
+    for item in chapter_docs:
         rows = client.rows(
-            f"SELECT id, content_sha256, content_json FROM translation_chapter_documents WHERE id IN ({placeholders})",
-            [x["id"] for x in subset],
+            "SELECT id, content_sha256, content_json "
+            "FROM translation_chapter_documents WHERE id = ?",
+            [item["id"]],
         )
-        by_id = {row["id"]: row for row in rows}
-        for item in subset:
-            stored = by_id.get(item["id"])
-            require(isinstance(stored, dict), "A chapter document is missing from D1 read-back.")
-            actual = sha256(str(stored["content_json"]).encode("utf-8"))
-            require(actual == item["content_sha256"] == stored["content_sha256"], "A chapter document failed D1 read-back SHA-256 verification.")
-            verified_chapters += 1
+        require(len(rows) == 1, "A chapter document is missing from D1 read-back.")
+        stored = rows[0]
+        actual = sha256(str(stored["content_json"]).encode("utf-8"))
+        require(
+            actual == item["content_sha256"] == stored["content_sha256"],
+            "A chapter document failed D1 read-back SHA-256 verification.",
+        )
+        verified_chapters += 1
     require(verified_chapters == EXPECTED_CHAPTERS, "D1 chapter document read-back count is incomplete.")
 
     size_rows = client.rows("PRAGMA page_count")
@@ -654,7 +685,7 @@ def verify_database(
         "verified": True,
         "canonical_usx_file_count": counts["canonical_usx_file_count"],
         "chapter_document_count": counts["chapter_document_count"],
-        "verse_unit_count": counts["verse_unit_count"],
+        "verse_address_count": counts["verse_address_count"],
         "verified_chapter_document_count": verified_chapters,
         "database_size_bytes": db_size,
     }
