@@ -158,7 +158,7 @@ class ScriptureImportPreflightTests(unittest.TestCase):
             },
             "converter": {
                 "name": "bible-study-usfm-structured-converter",
-                "version": "0.1.0",
+                "version": "0.2.0",
             },
             "expected": {
                 "member_count": len(CORE_66),
