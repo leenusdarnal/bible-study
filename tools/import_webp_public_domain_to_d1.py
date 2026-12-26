@@ -122,10 +122,14 @@ class D1Client:
                 "The D1 REST query endpoint accepts one SQL statement per request."
             )
         statement = statements[0]
+        sql_text = statement.get("sql", "")
+        if not isinstance(sql_text, str) or not sql_text.strip():
+            raise ImportErrorSafe("D1 query must contain one SQL statement.")
         if self.read_only:
-            sql_kind = statement.get("sql", "").lstrip().split(None, 1)[0].upper()
-            if sql_kind not in {"SELECT", "PRAGMA", "EXPLAIN"}:
-                raise ImportErrorSafe("Read-only D1 client rejected a write or schema statement.")
+            normalized_sql = sql_text.strip().rstrip(";")
+            sql_kind = normalized_sql.lstrip().split(None, 1)[0].upper()
+            if sql_kind not in {"SELECT", "EXPLAIN"} or ";" in normalized_sql:
+                raise ImportErrorSafe("Read-only D1 client rejected a write, pragma or multi-statement query.")
         params = statement.get("params", [])
         if not isinstance(params, list) or any(value is None for value in params):
             raise ImportErrorSafe(
