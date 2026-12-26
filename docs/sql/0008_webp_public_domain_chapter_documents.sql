@@ -122,9 +122,10 @@ AND (
   )
   OR (SELECT COUNT(DISTINCT work_id) FROM scripture_import_files WHERE import_run_id = NEW.id AND parse_status = 'parsed') <> 66
   OR (SELECT COUNT(*) FROM scheme_chapters WHERE scheme_id = NEW.versification_scheme_id) <> 1189
-  OR (SELECT COUNT(*) FROM scripture_units WHERE scheme_id = NEW.versification_scheme_id) <> 31103
-  OR (SELECT COUNT(*) FROM translation_texts WHERE edition_id = NEW.edition_id) <> 31103
+  OR (SELECT COUNT(*) FROM scripture_units WHERE scheme_id = NEW.versification_scheme_id) <> 0
+  OR (SELECT COUNT(*) FROM translation_texts WHERE edition_id = NEW.edition_id) <> 0
   OR (SELECT COUNT(*) FROM translation_chapter_documents WHERE import_run_id = NEW.id) <> 1189
+  OR (SELECT COALESCE(SUM(verse_count), 0) FROM translation_chapter_documents WHERE import_run_id = NEW.id) <> 31103
   OR (SELECT COUNT(DISTINCT work_id) FROM translation_chapter_documents WHERE import_run_id = NEW.id) <> 66
   OR EXISTS (
     SELECT 1
@@ -138,7 +139,7 @@ AND (
   OR COALESCE(json_extract(NEW.validation_summary_json, '$.readback.verified'), 0) <> 1
   OR COALESCE(json_extract(NEW.validation_summary_json, '$.readback.canonical_usx_file_count'), 0) <> 66
   OR COALESCE(json_extract(NEW.validation_summary_json, '$.readback.chapter_document_count'), 0) <> 1189
-  OR COALESCE(json_extract(NEW.validation_summary_json, '$.readback.verse_unit_count'), 0) <> 31103
+  OR COALESCE(json_extract(NEW.validation_summary_json, '$.readback.verse_address_count'), 0) <> 31103
 )
 BEGIN
   SELECT RAISE(ABORT, 'WEBP publication requires the exact approved source, 66 books, 1189 chapters, 31103 verses and verified D1 read-back');
