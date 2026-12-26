@@ -39,9 +39,12 @@ type ChapterDocument = {
   source_preservation: Record<string, unknown>;
 };
 
-function sha256Hex(bytes: Uint8Array): Promise<string> {
-  return crypto.subtle.digest('SHA-256', bytes).then((digest) =>
-    Array.from(new Uint8Array(digest), (value) => value.toString(16).padStart(2, '0')).join('')
+function sha256Hex(value: string): Promise<string> {
+  const encoded = new TextEncoder().encode(value);
+  const stableBuffer = new ArrayBuffer(encoded.byteLength);
+  new Uint8Array(stableBuffer).set(encoded);
+  return crypto.subtle.digest('SHA-256', stableBuffer).then((digest) =>
+    Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('')
   );
 }
 
@@ -123,7 +126,7 @@ export const load: PageServerLoad = async ({ params, platform }) => {
 
   const db = platform?.env?.DB;
   if (db) {
-    const editionResult = await db.prepare(\`
+    const editionResult = await db.prepare(`
       SELECT
         e.id,
         e.name,
@@ -133,11 +136,11 @@ export const load: PageServerLoad = async ({ params, platform }) => {
         ON r.edition_id = e.id AND r.status = 'published'
       WHERE e.code = ? AND e.status = 'available'
       LIMIT 1
-    \`).bind('WEBP').all<EditionRow>();
+    `).bind('WEBP').all<EditionRow>();
 
     const edition = editionResult.results[0];
     if (edition) {
-      const chapterResult = await db.prepare(\`
+      const chapterResult = await db.prepare(`
         SELECT
           d.id,
           d.chapter_label,
@@ -159,17 +162,17 @@ export const load: PageServerLoad = async ({ params, platform }) => {
         INNER JOIN scriptural_works sw ON sw.id = d.work_id
         WHERE e.id = ? AND sw.usfm_code = ? AND d.chapter_order = ?
         LIMIT 1
-      \`).bind(edition.id, bookCode, chapterOrder).all<PublishedChapterRow>();
+      `).bind(edition.id, bookCode, chapterOrder).all<PublishedChapterRow>();
 
       const chapter = chapterResult.results[0];
       if (!chapter) error(404, 'Chapter not found.');
 
-      const actualHash = await sha256Hex(new TextEncoder().encode(chapter.content_json));
+      const actualHash = await sha256Hex(chapter.content_json);
       if (actualHash !== chapter.content_sha256) {
         error(500, 'Published chapter integrity verification failed.');
       }
 
-      const navigationResult = await db.prepare(\`
+      const navigationResult = await db.prepare(`
         SELECT
           d.id,
           d.chapter_label,
@@ -182,7 +185,7 @@ export const load: PageServerLoad = async ({ params, platform }) => {
           ON e.id = d.edition_id AND e.status = 'available'
         WHERE e.id = ? AND d.work_id = ?
         ORDER BY d.chapter_order ASC
-      \`).bind(edition.id, chapter.work_id).all<ChapterRow>();
+      `).bind(edition.id, chapter.work_id).all<ChapterRow>();
 
       const chapters = navigationResult.results;
       if (
