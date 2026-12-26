@@ -118,6 +118,54 @@ class D1WriteSafetyTests(unittest.TestCase):
 
 
 
+class D1ReadOnlyModeTests(unittest.TestCase):
+    def test_read_only_client_blocks_write_before_network_access(self):
+        client = D1Client("test-token", read_only=True)
+        with patch("import_webp_public_domain_to_d1.urllib.request.urlopen") as urlopen:
+            with self.assertRaises(ImportErrorSafe):
+                client.query("INSERT INTO sample_table(id) VALUES (?)", ["one"])
+            urlopen.assert_not_called()
+
+    def test_read_only_client_blocks_schema_changes(self):
+        client = D1Client("test-token", read_only=True)
+        with patch("import_webp_public_domain_to_d1.urllib.request.urlopen") as urlopen:
+            with self.assertRaises(ImportErrorSafe):
+                client.query("CREATE TABLE sample_table(id TEXT)", [])
+            urlopen.assert_not_called()
+
+    @patch("import_webp_public_domain_to_d1.urllib.request.urlopen")
+    def test_read_only_client_blocks_pragma_and_multi_statement_queries(self):
+        client = D1Client("test-token", read_only=True)
+        with patch("import_webp_public_domain_to_d1.urllib.request.urlopen") as urlopen:
+            with self.assertRaises(ImportErrorSafe):
+                client.query("PRAGMA writable_schema = ON")
+            with self.assertRaises(ImportErrorSafe):
+                client.query("SELECT 1; DELETE FROM scripture_import_runs")
+            urlopen.assert_not_called()
+
+    def test_read_only_client_blocks_insert_many_before_network_access(self):
+        client = D1Client("test-token", read_only=True)
+        with patch("import_webp_public_domain_to_d1.urllib.request.urlopen") as urlopen:
+            with self.assertRaises(ImportErrorSafe):
+                client.insert_many("sample_table", ["id"], [("one",)])
+            urlopen.assert_not_called()
+
+    def test_read_only_client_allows_select(self, urlopen):
+        response = urlopen.return_value.__enter__.return_value
+        response.read.return_value = json.dumps({
+            "success": True,
+            "result": [{
+                "success": True,
+                "meta": {"rows_written": 0},
+                "results": [{"value": 1}],
+            }],
+        }).encode("utf-8")
+        client = D1Client("test-token", read_only=True)
+        result = client.rows("SELECT 1 AS value")
+        self.assertEqual(result, [{"value": 1}])
+        urlopen.assert_called_once()
+
+
 class D1RestRequestTests(unittest.TestCase):
     @patch("import_webp_public_domain_to_d1.urllib.request.urlopen")
     def test_query_sends_documented_sql_and_params_shape(self, urlopen):
