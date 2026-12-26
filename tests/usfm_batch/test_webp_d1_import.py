@@ -18,6 +18,8 @@ class RecordingD1Client(D1Client):
 
     def batch(self, statements: list[dict[str, Any]]) -> list[dict[str, Any]]:
         self.calls.append(statements)
+        self.rows_written += len(statements)
+        self.query_count += len(statements)
         return [
             {"success": True, "meta": {"rows_written": 1}, "results": []}
             for _ in statements
@@ -51,7 +53,7 @@ class D1WriteSafetyTests(unittest.TestCase):
             "sample_table",
             columns,
             [row for _ in range(9)],
-            rows_per_statement=20,
+            max_statements_per_batch=20,
         )
         statements = client.calls[0]
         self.assertEqual(len(statements), 9)
