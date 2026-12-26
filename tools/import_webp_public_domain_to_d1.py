@@ -1092,7 +1092,7 @@ def import_webp(args: argparse.Namespace) -> dict[str, Any]:
 
     scheme = (
         SCHEME_ID, SCHEME_CODE, "World English Bible Updated Protestant native versification",
-        "Exact source-native WEBP Protestant Edition chapter and verse labels, authenticated by the 24 December 2026 eBible.org archive and USFMTC 0.4.10 structural audit.",
+        "Exact source-native WEBP Protestant Edition chapter and verse labels, authenticated by the latest 25 December 2026 eBible.org archive snapshot retrieved 26 December 2026 and the USFMTC 0.4.10 structural audit.",
         "1", "eBible.org engwebp; archive SHA-256 " + ARCHIVE_SHA256,
         "verified", now, now,
     )
