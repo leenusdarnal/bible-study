@@ -191,7 +191,7 @@ class D1Client:
         columns: list[str],
         rows: list[tuple[Any, ...]],
         *,
-        rows_per_statement: int = 20,
+        max_statements_per_batch: int = 20,
     ) -> None:
         if not rows:
             return
@@ -230,7 +230,7 @@ class D1Client:
                 {"batch": candidate}, separators=(",", ":"), ensure_ascii=False
             ).encode("utf-8")
             if pending and (
-                len(candidate) > 20 or len(candidate_body) > 7_500_000
+                len(candidate) > max_statements_per_batch or len(candidate_body) > 7_500_000
             ):
                 self.batch(pending)
                 pending = [statement]
@@ -609,7 +609,7 @@ def create_manifest(
 
 
 def _batched_insert(client: D1Client, table: str, columns: list[str], rows: list[tuple[Any, ...]], size: int = 20) -> None:
-    client.insert_many(table, columns, rows, rows_per_statement=size)
+    client.insert_many(table, columns, rows, max_statements_per_batch=size)
 
 
 def _result_rows(result: dict[str, Any]) -> list[dict[str, Any]]:
@@ -960,6 +960,56 @@ def import_webp(args: argparse.Namespace) -> dict[str, Any]:
     )
     require(len(file_records) == EXPECTED_USFM_MEMBERS, "Import manifest file count is not 68.")
     require(len(chapter_docs) == EXPECTED_CHAPTERS and verse_address_count == EXPECTED_VERSES, "Import record count does not match the published source audit.")
+
+    validation_evidence = [
+        (
+            "webp-validation-source-signature",
+            "SOURCE_SIGNATURE_AND_MEMBER_MANIFEST",
+            {
+                "status": signature_metadata["status"],
+                "signer_fingerprint": signature_metadata["signer_fingerprint"],
+                "signed_usfm_member_count": signature_metadata["signed_usfm_member_count"],
+                "scripture_wording_included": False,
+            },
+        ),
+        (
+            "webp-validation-preflight",
+            "PUBLICATION_PREFLIGHT",
+            {
+                "status": preflight["status"],
+                "blocking_finding_count": preflight["summary"]["blocking_finding_count"],
+                "warning_count": preflight["summary"]["warning_count"],
+            },
+        ),
+        (
+            "webp-validation-d1-canonical-usx",
+            "D1_CANONICAL_USX_READBACK",
+            {"file_count": readback["canonical_usx_file_count"], "verified": True},
+        ),
+        (
+            "webp-validation-d1-chapter-documents",
+            "D1_CHAPTER_DOCUMENT_READBACK",
+            {
+                "chapter_count": readback["chapter_document_count"],
+                "verse_address_count": readback["verse_address_count"],
+                "verified_chapter_count": readback["verified_chapter_document_count"],
+            },
+        ),
+    ]
+    client.insert_many(
+        "scripture_import_validation_results",
+        [
+            "id", "import_run_id", "source_file_id", "rule_code", "severity", "result",
+            "work_id", "source_chapter_label", "source_unit_label", "detail_json", "created_at",
+        ],
+        [
+            (
+                evidence_id, IMPORT_RUN_ID, None, rule_code, "info", "passed",
+                None, None, None, json.dumps(details, separators=(",", ":")), now,
+            )
+            for evidence_id, rule_code, details in validation_evidence
+        ],
+    )
 
     validation = {
         "preflight": {
