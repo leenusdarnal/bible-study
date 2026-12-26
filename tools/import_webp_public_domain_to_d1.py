@@ -101,7 +101,19 @@ class D1Client:
     def batch(self, statements: list[dict[str, Any]]) -> list[dict[str, Any]]:
         if not statements:
             return []
-        body = json.dumps({"batch": statements}, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+        normalized_statements = []
+        for statement in statements:
+            params = statement.get("params", [])
+            if not isinstance(params, list) or any(value is None for value in params):
+                raise ImportErrorSafe("D1 REST parameters must be non-null scalar values; use SQL NULL for null columns.")
+            normalized_statements.append({
+                "sql": statement["sql"],
+                "params": [
+                    value if isinstance(value, str) else str(value)
+                    for value in params
+                ],
+            })
+        body = json.dumps({"batch": normalized_statements}, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
         if len(body) > 8_000_000:
             raise ImportErrorSafe("A D1 request batch exceeded the 8 MB safety limit.")
         request = urllib.request.Request(
@@ -169,17 +181,30 @@ class D1Client:
         if not all(re.fullmatch(r"[a-z_][a-z0-9_]*", column) for column in columns):
             raise ImportErrorSafe("Unsafe D1 column identifier.")
         width = len(columns)
-        for start in range(0, len(rows), rows_per_statement):
-            chunk = rows[start:start + rows_per_statement]
-            if any(len(row) != width for row in chunk):
-                raise ImportErrorSafe(f"Malformed insert row for {table}.")
-            placeholders = "(" + ",".join("?" for _ in columns) + ")"
-            values = ",".join(placeholders for _ in chunk)
+        if width < 1:
+            raise ImportErrorSafe("D1 inserts require at least one column.")
+        # Cloudflare D1 permits at most 100 bound parameters per statement.
+        # Keep margin for schema/API changes, and express Python None as SQL NULL.
+        safe_rows_per_statement = max(1, min(rows_per_statement, 90 // width))
+        for start in range(0, len(rows), safe_rows_per_statement):
+            chunk = rows[start:start + safe_rows_per_statement]
+            value_groups: list[str] = []
+            params: list[str] = []
+            for row in chunk:
+                if len(row) != width:
+                    raise ImportErrorSafe(f"Malformed insert row for {table}.")
+                placeholders: list[str] = []
+                for value in row:
+                    if value is None:
+                        placeholders.append("NULL")
+                    else:
+                        placeholders.append("?")
+                        params.append(value if isinstance(value, str) else str(value))
+                value_groups.append("(" + ",".join(placeholders) + ")")
             sql = (
                 f"INSERT OR IGNORE INTO {table} ({','.join(columns)}) "
-                f"VALUES {values}"
+                f"VALUES {','.join(value_groups)}"
             )
-            params = [value for row in chunk for value in row]
             self.query(sql, params)
 
 
