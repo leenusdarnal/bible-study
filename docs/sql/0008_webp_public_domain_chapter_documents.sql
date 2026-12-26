@@ -95,7 +95,7 @@ WHEN NEW.status = 'published'
 AND NEW.edition_id = 'edition-webp-updated'
 AND (
   COALESCE(json_extract(NEW.manifest_json, '$.publication_profile'), '') <> 'webp-public-domain-66-v1'
-  OR NEW.source_archive_sha256 <> '0f08bed55ed9806c0f49390f824f5b6a05ce9b3de9546c39a190e7fd406b4a10'
+  OR NEW.source_archive_sha256 <> 'b9d3c346ca744451a0061599d800125107ac5ffbfda0a45cbb3a068e3c00c003'
   OR COALESCE(json_extract(NEW.manifest_json, '$.owner_approval_reference'), '') <> 'OWNER-APPROVAL-2026-12-26'
   OR COALESCE(json_extract(NEW.manifest_json, '$.source_archive.signature_verification.status'), '') <> 'verified'
   OR COALESCE(json_extract(NEW.manifest_json, '$.source_archive.signature_verification.signer_fingerprint'), '') <> '54D714D76956DA6673DC1EEA5F62009D93505F26'

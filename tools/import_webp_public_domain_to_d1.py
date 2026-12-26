@@ -35,8 +35,8 @@ ACCOUNT_ID = "3ce0e72f755fc1fabfb99aa234a5ce17"
 EDITION_ID = "edition-webp-updated"
 SCHEME_ID = "scheme-webp-protestant-native-v1"
 SCHEME_CODE = "webp-protestant-native-v1"
-IMPORT_RUN_ID = "import-webp-20261226-0f08bed55ed9"
-ARCHIVE_SHA256 = "0f08bed55ed9806c0f49390f824f5b6a05ce9b3de9546c39a190e7fd406b4a10"
+IMPORT_RUN_ID = "import-webp-20261226-b9d3c346ca74"
+ARCHIVE_SHA256 = "b9d3c346ca744451a0061599d800125107ac5ffbfda0a45cbb3a068e3c00c003"
 SIGNER_FINGERPRINT = "54D714D76956DA6673DC1EEA5F62009D93505F26"
 OWNER_APPROVAL = "OWNER-APPROVAL-2026-12-26"
 PUBLICATION_PROFILE = "webp-public-domain-66-v1"
@@ -1092,7 +1092,7 @@ def import_webp(args: argparse.Namespace) -> dict[str, Any]:
 
     scheme = (
         SCHEME_ID, SCHEME_CODE, "World English Bible Updated Protestant native versification",
-        "Exact source-native WEBP Protestant Edition chapter and verse labels, authenticated by the 24 December 2026 eBible.org archive and USFMTC 0.4.10 structural audit.",
+        "Exact source-native WEBP Protestant Edition chapter and verse labels, authenticated by the latest 25 December 2026 eBible.org archive snapshot retrieved 26 December 2026 and the USFMTC 0.4.10 structural audit.",
         "1", "eBible.org engwebp; archive SHA-256 " + ARCHIVE_SHA256,
         "verified", now, now,
     )

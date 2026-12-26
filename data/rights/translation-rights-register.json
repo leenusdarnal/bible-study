@@ -23,8 +23,8 @@
         {
           "kind": "source_archive",
           "reference": "https://ebible.org/Scriptures/engwebp_usfm.zip",
-          "sha256": "0f08bed55ed9806c0f49390f824f5b6a05ce9b3de9546c39a190e7fd406b4a10",
-          "note": "Exact archive SHA-256 from the source-audit run; cryptographic package signature and signed SHA-256 manifest verified against the pinned eBible editors public key."
+          "sha256": "b9d3c346ca744451a0061599d800125107ac5ffbfda0a45cbb3a068e3c00c003",
+          "note": "Current official engwebp_usfm.zip snapshot retrieved 26 December 2026; HTTP Last-Modified 25 December 2026 23:21:27 UTC; exact archive GnuPG signature and all 68 USFM member hashes verified against the pinned eBible editors key fingerprint 54D714D76956DA6673DC1EEA5F62009D93505F26. The archive retains 66 Protestant books, 1,189 chapters and 31,103 verse addresses."
         },
         {
           "kind": "official_copyright_statement",
@@ -40,13 +40,19 @@
           "kind": "publisher_signature_verification",
           "reference": "https://ebible.org/faq.php#checksums",
           "note": "Archive signature and checksum manifest verified by tools/verify_ebible_archive_signature.py against public key fingerprint 54D714D76956DA6673DC1EEA5F62009D93505F26. Signature verification is an integrity check, separate from the public-domain statement."
+        },
+        {
+          "kind": "superseded_source_archive_snapshot",
+          "reference": "https://ebible.org/Scriptures/engwebp_usfm.zip",
+          "sha256": "0f08bed55ed9806c0f49390f824f5b6a05ce9b3de9546c39a190e7fd406b4a10",
+          "note": "Superseded 24 December 2026 archive snapshot. Metadata comparison against the current publisher-signed snapshot found 64 of 68 USFM members with changed SHA-256 values but identical uncompressed byte sizes; no members were added or removed, marker-style counts are unchanged, and all 66 book, 1,189 chapter and 31,103 verse-address totals are unchanged. The previous raw archive was not retained for a word-level diff, so no claim is made that its wording is identical to the current source. This record is retained only for provenance."
         }
       ],
       "review": {
         "reviewer": "Repository owner (explicit approval in project conversation; evidence checked by GPT-6)",
         "reviewed_at": "2026-12-26",
         "decision_reference": "OWNER-APPROVAL-2026-12-26",
-        "notes": "Approved for unchanged publication of this exact public-domain WEBP Protestant Edition in the Bible Study app. Preserve all source words, punctuation, headings and footnotes. Styling/format conversion is allowed but must not alter text or punctuation. Retain the World English Bible Updated name only while the source text is unchanged. This is the project owner's rights-gate decision based on the publisher's published public-domain statement; it is not a legal opinion about other editions. AI use is not authorized by this project decision."
+        "notes": "Project owner approval covers unchanged-source publication of the current official World English Bible Updated Protestant Edition, based on eBible.org's explicit public-domain statement and the publisher-signed source package pinned in this record. The current package was retrieved 26 December 2026 and signed by the pinned eBible editors key. A publisher update superseded the prior 24 December archive: 64/68 USFM member hashes changed but all member byte sizes, marker-style counts, book/chapter totals and verse-address totals remain unchanged. The previous raw package was not retained for a word-level comparison, so no claim of exact wording equivalence to that prior snapshot is made. Only the current publisher source is to be imported, unchanged from the signed package. Preserve every source word, punctuation mark, heading and footnote in the import; do not paraphrase, correct or normalize the source. The current official public-domain statement continues to permit unrestricted copying, publication and redistribution. Retain the World English Bible Updated name only while the imported wording is exactly the source text. This is the project owner's publication decision based on the publisher's stated terms, not a legal opinion about other editions. AI use is not authorized by this project decision."
       }
     },
     {
