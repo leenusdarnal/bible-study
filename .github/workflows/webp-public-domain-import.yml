@@ -1,0 +1,133 @@
+name: Publish approved WEBP edition to production D1
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_import:
+        description: "Confirm the owner-approved WEBP public-domain import into the single production D1 database"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bible-study-webp-production-import
+  cancel-in-progress: false
+
+jobs:
+  import-webp:
+    if: inputs.confirm_import == true
+    name: Verify and publish WEBP
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: production
+    steps:
+      - name: Check out the approved repository commit
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Run import, rights and structural regression tests
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s tests/source_audit -v
+          python -m unittest discover -s tests/rights -v
+          python -m unittest discover -s tests/usfm_registry -v
+          python -m unittest discover -s tests/usfm_preflight -v
+          python -m unittest discover -s tests/usfm_batch -v
+          python tools/validate_usfm_marker_registry.py data/usfm/marker-registry.json
+          python tools/validate_translation_rights.py data/rights/translation-rights-register.json
+          python tools/import_webp_public_domain_to_d1.py --help > /dev/null
+
+      - name: Install pinned USFM Technical Committee parser
+        run: python -m pip install "usfmtc==0.4.10"
+
+      - name: Download, safely audit and extract official source archives
+        run: |
+          set -euo pipefail
+          python tools/scripture_source_audit.py \
+            --download \
+            --cache-dir "$RUNNER_TEMP/source-archive-cache" \
+            --extract-usfm-dir "$RUNNER_TEMP/usfm-source" \
+            --output-dir "$RUNNER_TEMP/source-audit-report"
+
+      - name: Verify official eBible.org signatures and signed member hashes
+        run: |
+          set -euo pipefail
+          WEBP_ARCHIVE="$(find "$RUNNER_TEMP/source-archive-cache" -maxdepth 1 -type f -name 'engwebp-*.zip' -print -quit)"
+          KJV_ARCHIVE="$(find "$RUNNER_TEMP/source-archive-cache" -maxdepth 1 -type f -name 'eng-kjv-*.zip' -print -quit)"
+          test -n "$WEBP_ARCHIVE"
+          test -n "$KJV_ARCHIVE"
+          python tools/verify_ebible_archive_signature.py \
+            --archive "$WEBP_ARCHIVE" \
+            --source-id engwebp \
+            --output "$RUNNER_TEMP/source-audit-report/engwebp-signature-verification.json"
+          python tools/verify_ebible_archive_signature.py \
+            --archive "$KJV_ARCHIVE" \
+            --source-id eng-kjv \
+            --output "$RUNNER_TEMP/source-audit-report/eng-kjv-signature-verification.json"
+
+      - name: Parse and round-trip all source USFM files
+        run: |
+          set -euo pipefail
+          python tools/usfm_semantic_audit.py \
+            --source-dir "$RUNNER_TEMP/usfm-source" \
+            --output "$RUNNER_TEMP/source-audit-report/semantic-audit.json"
+
+      - name: Build source-native WEBP and KJV address evidence
+        run: |
+          set -euo pipefail
+          python tools/build_source_native_versification_index.py \
+            --audit-manifest "$RUNNER_TEMP/source-audit-report/audit-manifest.json" \
+            --semantic-audit "$RUNNER_TEMP/source-audit-report/semantic-audit.json" \
+            --chapter-index data/versification/protestant-66-chapter-index.json \
+            --audit-run-id "$GITHUB_RUN_ID" \
+            --output "$RUNNER_TEMP/source-audit-report/source-native-verse-count-index.json"
+
+      - name: Audit source-observed USFM marker coverage
+        run: |
+          set -euo pipefail
+          python tools/audit_usfm_marker_coverage.py \
+            --semantic-audit "$RUNNER_TEMP/source-audit-report/semantic-audit.json" \
+            --registry data/usfm/marker-registry.json \
+            --output "$RUNNER_TEMP/source-audit-report/usfm-marker-coverage.json"
+
+      - name: Verify source structure and conversion inputs
+        run: |
+          set -euo pipefail
+          python tools/validate_romans_source_mapping.py \
+            --source-dir "$RUNNER_TEMP/usfm-source" \
+            --audit-manifest "$RUNNER_TEMP/source-audit-report/audit-manifest.json" \
+            --proposal data/versification/proposals/romans-14-24-26-to-16-25-27.json \
+            --registry data/usfm/marker-registry.json \
+            --output "$RUNNER_TEMP/source-audit-report/romans-source-structure.json"
+
+      - name: Import unchanged WEBP into the sole production D1
+        env:
+          CLOUDFLARE_API_TOKEN: \${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: \${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          WEBP_ARCHIVE="$(find "$RUNNER_TEMP/source-archive-cache" -maxdepth 1 -type f -name 'engwebp-*.zip' -print -quit)"
+          test -n "$WEBP_ARCHIVE"
+          python tools/import_webp_public_domain_to_d1.py \
+            --confirm-import \
+            --archive "$WEBP_ARCHIVE" \
+            --audit-manifest "$RUNNER_TEMP/source-audit-report/audit-manifest.json" \
+            --semantic-audit "$RUNNER_TEMP/source-audit-report/semantic-audit.json" \
+            --source-native-index "$RUNNER_TEMP/source-audit-report/source-native-verse-count-index.json" \
+            --source-root "$RUNNER_TEMP/usfm-source/engwebp" \
+            --output-root "$RUNNER_TEMP/webp-import-private-workspace" \
+            --database-id "e28465a5-abd5-423f-bfa6-513792d1b229"
+
+      - name: Confirm no source-content files were staged as artifacts
+        if: always()
+        run: |
+          set -euo pipefail
+          echo "This workflow intentionally uploads no artifacts."
+          echo "The archive, parsed USX, converted Scripture and import workspace remain in the ephemeral runner."

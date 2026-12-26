@@ -24,7 +24,7 @@ HAG ZEC MAL MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI
 EXPECTED_PARSER = {"package": "usfmtc", "version": "0.4.10"}
 EXPECTED_CONVERTER = {
     "name": "bible-study-usfm-structured-converter",
-    "version": "0.1.0",
+    "version": "0.2.0",
 }
 EXPECTED_SOURCE_IDS = {"WEBP": "engwebp", "KJV": "eng-kjv"}
 EXPECTED_ARCHIVE_URLS = {
@@ -565,7 +565,10 @@ def run_preflight(
             add("D1_PUBLIC_DOMAIN_SIGNATURE_NOT_VERIFIED", "blocking", "D1 public-domain storage requires a cryptographically verified publisher signature.")
         if storage.get("archive_object_status") != "signature_verified_external":
             add("ARCHIVE_SIGNATURE_EVIDENCE_MISSING", "blocking", "The external source archive must be bound to verified publisher signature evidence.")
-        if storage.get("canonical_usx_objects_status") != "verified_in_d1":
+        canonical_storage_status = storage.get("canonical_usx_objects_status")
+        if canonical_storage_status == "pending_d1_write":
+            add("CANONICAL_USX_D1_CONTENT_PENDING", "warning", "Canonical USX content is locally checksum-verified and will require D1 read-back before publication.")
+        elif canonical_storage_status != "verified_in_d1":
             add("CANONICAL_USX_D1_CONTENT_NOT_VERIFIED", "blocking", "Canonical USX content must be checksum-verified after insertion into D1.")
         if storage.get("d1_database_id") != "e28465a5-abd5-423f-bfa6-513792d1b229":
             add("D1_PUBLIC_DOMAIN_DATABASE_INVALID", "blocking", "Public-domain text may be stored only in the approved single production D1 database.")
@@ -636,6 +639,7 @@ def run_preflight(
             add("ARCHIVE_MEMBER_DUPLICATE", "blocking", f"Archive inventory contains duplicate member {name}.")
             continue
         seen_members.add(name)
+        inclusion_status = member.get("inclusion_status")
         digest = member.get("sha256")
         if not sha_is_valid(digest):
             add("MEMBER_HASH_INVALID", "blocking", f"{name}: source member SHA-256 is missing or malformed.")
@@ -644,8 +648,11 @@ def run_preflight(
             add("CANONICAL_USX_KEY_INVALID", "blocking", f"{name}: canonical USX object key is missing or unsafe.")
         if not sha_is_valid(member.get("canonical_usx_sha256")):
             add("CANONICAL_USX_HASH_INVALID", "blocking", f"{name}: canonical USX SHA-256 is missing or malformed.")
-        if member.get("canonical_usx_object_status") != "verified":
-            add("CANONICAL_USX_MEMBER_UNVERIFIED", "blocking", f"{name}: canonical USX object is not checksum-verified.")
+        canonical_status = member.get("canonical_usx_object_status")
+        if inclusion_status == "included" and canonical_status != "verified":
+            add("CANONICAL_USX_MEMBER_UNVERIFIED", "blocking", f"{name}: included canonical USX content is not verified in the approved storage.")
+        elif inclusion_status == "excluded" and canonical_status not in {"verified", "verified_ephemeral"}:
+            add("EXCLUDED_CANONICAL_MEMBER_UNVERIFIED", "blocking", f"{name}: excluded source member lacks a verified ephemeral canonical parse.")
         book_ids = member.get("book_ids")
         inclusion_status = member.get("inclusion_status")
         valid_book_ids = (

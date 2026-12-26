@@ -112,6 +112,26 @@ class USFMToStructuredContentTests(unittest.TestCase):
         self.assertEqual(first["content_blocks"], second["content_blocks"])
         self.assertEqual(first["verse_projections"], second["verse_projections"])
 
+    def test_conversion_preserves_exact_source_text_stream(self):
+        xml = """<usx version="2.5"><book code="GEN" style="id">Genesis</book>
+        <chapter number="1" style="c"/><para style="p"><verse number="1" style="v"/>Café — “faithful” words!</para>
+        <para style="q1"><verse number="2" style="v"/>Second line with punctuation.</para></usx>"""
+        result = convert(xml)
+        source_root = ET.fromstring(xml)
+        source_stream = "".join(
+            "".join(element.itertext())
+            for element in list(source_root)
+            if element.tag not in {"book", "chapter"}
+        )
+        output_stream = "".join(
+            str(node.get("text_content") or "")
+            for block in result["content_blocks"]
+            for node in block["nodes"]
+            if node.get("node_type") == "text"
+        )
+        self.assertEqual(output_stream, source_stream)
+        self.assertEqual(result["converter"]["version"], "0.2.0")
+
     def test_unused_pending_registry_markers_do_not_block_conversion(self):
         fixture = copy.deepcopy(REGISTRY)
         fixture["markers"].append({

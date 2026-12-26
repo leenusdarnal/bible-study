@@ -158,7 +158,7 @@ class ScriptureImportPreflightTests(unittest.TestCase):
             },
             "converter": {
                 "name": "bible-study-usfm-structured-converter",
-                "version": "0.1.0",
+                "version": "0.2.0",
             },
             "expected": {
                 "member_count": len(CORE_66),
@@ -278,6 +278,36 @@ class ScriptureImportPreflightTests(unittest.TestCase):
         }
         report = self.run_check()
         self.assertTrue(report["ready_for_import"], report["findings"])
+
+    def test_public_domain_d1_preflight_allows_pending_write_but_warns(self):
+        self.rights["editions"][0]["permissions"]["redistribute"] = True
+        self.manifest["storage"] = {
+            "mode": "d1_public_domain",
+            "d1_database_id": "e28465a5-abd5-423f-bfa6-513792d1b229",
+            "archive_object_status": "signature_verified_external",
+            "canonical_usx_objects_status": "pending_d1_write",
+            "unchanged_source_text": True,
+        }
+        report = self.run_check()
+        self.assertTrue(report["ready_for_import"], report["findings"])
+        warning_codes = {
+            item["code"] for item in report["findings"]
+            if item["severity"] == "warning"
+        }
+        self.assertIn("CANONICAL_USX_D1_CONTENT_PENDING", warning_codes)
+
+    def test_public_domain_d1_preflight_rejects_unverified_storage_state(self):
+        self.rights["editions"][0]["permissions"]["redistribute"] = True
+        self.manifest["storage"] = {
+            "mode": "d1_public_domain",
+            "d1_database_id": "e28465a5-abd5-423f-bfa6-513792d1b229",
+            "archive_object_status": "signature_verified_external",
+            "canonical_usx_objects_status": "unknown",
+            "unchanged_source_text": True,
+        }
+        report = self.run_check()
+        self.assertFalse(report["ready_for_import"])
+        self.assertIn("CANONICAL_USX_D1_CONTENT_NOT_VERIFIED", self.findings(report))
 
     def test_public_domain_d1_mode_is_restricted_to_webp(self):
         self.manifest["edition_id"] = "KJV"
