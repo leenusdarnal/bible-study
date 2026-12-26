@@ -573,7 +573,7 @@ def create_manifest(
         "mode": "d1_public_domain",
         "d1_database_id": DATABASE_ID,
         "archive_object_status": "signature_verified_external",
-        "canonical_usx_objects_status": "verified_in_d1",
+        "canonical_usx_objects_status": "pending_d1_write",
         "unchanged_source_text": True,
     }
     manifest["rights"] = {
@@ -752,16 +752,20 @@ def import_webp(args: argparse.Namespace) -> dict[str, Any]:
         source_record, batch_result, args.source_root, conversion_root, work_map, chapter_map
     )
     files_by_book = {x["book_code"]: x for x in file_records if x["book_code"]}
-    chapter_docs, units, texts = build_chapter_payloads(converted_by_book, chapter_map, work_map, files_by_book)
+    chapter_docs, verse_address_count = build_chapter_payloads(
+        converted_by_book, chapter_map, work_map, files_by_book, code_order
+    )
 
     canonical_total = sum(len(x["canonical_usx_content"].encode("utf-8")) for x in file_records if x["canonical_usx_content"] is not None)
     docs_total = sum(x["expected_bytes"] for x in chapter_docs)
-    text_total = sum(len(str(x["text"]).encode("utf-8")) for x in texts)
-    projected_bytes = canonical_total + docs_total + text_total + EXPECTED_VERSES * 300 + EXPECTED_CHAPTERS * 500
+    projected_bytes = canonical_total + docs_total + EXPECTED_CHAPTERS * 500
     require(projected_bytes < MAX_DATABASE_BYTES, "Projected WEBP D1 storage exceeds the 400 MB safety threshold.")
+    # Conservative allowance includes all table rows and their secondary-index
+    # writes, with extra room for the schema and publication-state transitions.
     estimated_writes = (
-        1 + 1 + 1 + len(file_records) + EXPECTED_CHAPTERS
-        + len(units) + len(texts) + len(chapter_docs) + 8
+        EXPECTED_CHAPTERS * 12
+        + len(file_records) * 8
+        + 2_500
     )
     require(estimated_writes <= MAX_DAILY_WRITES, "Projected WEBP import exceeds the daily D1 row-write budget.")
 
@@ -815,9 +819,9 @@ def import_webp(args: argparse.Namespace) -> dict[str, Any]:
     source_url = "https://ebible.org/Scriptures/engwebp_usfm.zip"
     run_row = (
         IMPORT_RUN_ID, EDITION_ID, SCHEME_ID, source_url,
-        f"signed-source-evidence/ebible.org/engwebp/{ARCHIVE_SHA256}.zip",
+        f"external://ebible.org/Scriptures/engwebp_usfm.zip#sha256={ARCHIVE_SHA256}",
         ARCHIVE_SHA256, int(source_record["archive"]["size_bytes"]),
-        now, "usfmtc", "0.4.10", semantic["parser"]["candidate_profiles_in_order"][0],
+        now, "usfmtc", "0.4.10", manifest["parser"]["compatibility_profile"],
         "acquired", run_manifest_json, None, None, None, None, None, now, now,
     )
     client.insert_many(
@@ -846,7 +850,7 @@ def import_webp(args: argparse.Namespace) -> dict[str, Any]:
             item["canonical_usx_sha256"], item["chapter_count"], item["verse_marker_count"],
             item["warning_count"], item["error_count"], now, now, item["canonical_usx_content"],
         ))
-    _batched_insert(client, "scripture_import_files", file_columns, file_rows, size=10)
+    _batched_insert(client, "scripture_import_files", file_columns, file_rows, size=1)
     client.query(
         "UPDATE scripture_import_runs SET status = 'inventoried', updated_at = ? WHERE id = ? AND status = 'acquired'",
         [now, IMPORT_RUN_ID],
@@ -868,30 +872,6 @@ def import_webp(args: argparse.Namespace) -> dict[str, Any]:
         chapter_rows, size=20,
     )
 
-    unit_rows = [(
-        item["id"], item["scheme_id"], item["work_id"], item["chapter_id"],
-        item["unit_label"], item["unit_order"], item["unit_kind"],
-    ) for item in units]
-    _batched_insert(
-        client, "scripture_units",
-        ["id", "scheme_id", "work_id", "chapter_id", "unit_label", "unit_order", "unit_kind"],
-        unit_rows, size=25,
-    )
-
-    text_rows = [(
-        item["id"], item["edition_id"], item["versification_scheme_id"],
-        item["scripture_unit_id"], item["text"], item["paragraph_marker"],
-        item["poetry_level"], item["footnote_metadata_json"], item["content_state"],
-        item["created_at"], item["updated_at"],
-    ) for item in texts]
-    _batched_insert(
-        client, "translation_texts",
-        ["id", "edition_id", "versification_scheme_id", "scripture_unit_id",
-         "text", "paragraph_marker", "poetry_level", "footnote_metadata_json",
-         "content_state", "created_at", "updated_at"],
-        text_rows, size=15,
-    )
-
     doc_rows = [(
         item["id"], item["import_run_id"], item["edition_id"], item["versification_scheme_id"],
         item["work_id"], item["chapter_id"], item["source_file_id"], item["source_member"],
@@ -908,7 +888,7 @@ def import_webp(args: argparse.Namespace) -> dict[str, Any]:
     )
 
     # Ensure every content row was committed before advancing the immutable run.
-    readback = verify_database(client, file_records, chapter_docs, len(units))
+    readback = verify_database(client, file_records, chapter_docs, verse_address_count)
     preflight_manifest = conversion_root / "preflight-manifest.json"
     manifest["storage"] = {
         "mode": "d1_public_domain",
@@ -925,7 +905,7 @@ def import_webp(args: argparse.Namespace) -> dict[str, Any]:
     )
     require(preflight.get("ready_for_import") is True, "WEBP import preflight is blocked: " + ",".join(x.get("code", "unknown") for x in preflight.get("findings", [])))
     require(len(file_records) == EXPECTED_USFM_MEMBERS, "Import manifest file count is not 68.")
-    require(len(chapter_docs) == EXPECTED_CHAPTERS and len(units) == EXPECTED_VERSES, "Import record count does not match the published source audit.")
+    require(len(chapter_docs) == EXPECTED_CHAPTERS and verse_address_count == EXPECTED_VERSES, "Import record count does not match the published source audit.")
 
     validation = {
         "preflight": {
@@ -938,8 +918,7 @@ def import_webp(args: argparse.Namespace) -> dict[str, Any]:
             "verified": True,
             "canonical_usx_file_count": readback["canonical_usx_file_count"],
             "chapter_document_count": readback["chapter_document_count"],
-            "verse_unit_count": readback["verse_unit_count"],
-            "translation_text_count": readback["translation_text_count"],
+            "verse_address_count": readback["verse_address_count"],
             "scheme_chapter_count": readback["scheme_chapter_count"],
             "database_size_bytes": readback["database_size_bytes"],
         },
