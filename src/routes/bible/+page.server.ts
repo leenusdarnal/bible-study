@@ -57,7 +57,7 @@ export const load: PageServerLoad = async ({ platform, url }) => {
       AND r.status = 'published'
     WHERE e.code = 'WEBP' AND e.status = 'available'
     LIMIT 1
-  `).all<PublishedEdition>();
+  `).bind().all<PublishedEdition>();
 
   const edition = editionResult.results[0];
   let sourceNativeChapters: SourceNativeChapter[] = [];
