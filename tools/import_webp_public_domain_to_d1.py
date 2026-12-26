@@ -48,6 +48,13 @@ MAX_ROW_BYTES = 1_800_000
 MAX_DATABASE_BYTES = 400_000_000
 MAX_DAILY_WRITES = 90_000
 MIGRATION_VERSION = "0008_webp_public_domain_chapter_documents"
+SCRIPTURE_IMPORT_RUN_COLUMNS = [
+    "id", "edition_id", "versification_scheme_id", "source_archive_url", "source_archive_object_key",
+    "source_archive_sha256", "source_archive_size_bytes", "source_retrieved_at",
+    "parser_name", "parser_version", "parser_compatibility_profile", "status",
+    "manifest_json", "validation_summary_json", "approved_by", "approval_reference", "approved_at",
+    "published_at", "failure_code", "failure_summary", "created_at", "updated_at",
+]
 MIGRATION_PATH = ROOT / "docs/sql/0008_webp_public_domain_chapter_documents.sql"
 CORE_66 = set("""
 GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB
@@ -345,6 +352,40 @@ def apply_migration(client: D1Client) -> str:
     )
     require(bool(found) and found[0]["checksum_sha256"] == checksum, "Migration 0008 read-back checksum failed.")
     return checksum
+
+
+def build_scripture_import_run_row(
+    source_url: str,
+    archive_size_bytes: int,
+    retrieved_at: int,
+    parser_profile: str,
+    manifest_json: str,
+) -> tuple[Any, ...]:
+    """Build a row that exactly matches migration 0007's immutable run schema."""
+    return (
+        IMPORT_RUN_ID,
+        EDITION_ID,
+        SCHEME_ID,
+        source_url,
+        f"external://ebible.org/Scriptures/engwebp_usfm.zip#sha256={ARCHIVE_SHA256}",
+        ARCHIVE_SHA256,
+        archive_size_bytes,
+        retrieved_at,
+        "usfmtc",
+        "0.4.10",
+        parser_profile,
+        "acquired",
+        manifest_json,
+        None,  # validation_summary_json
+        None,  # approved_by
+        None,  # approval_reference
+        None,  # approved_at
+        None,  # published_at
+        None,  # failure_code
+        None,  # failure_summary
+        retrieved_at,
+        retrieved_at,
+    )
 
 
 def _safe_relative(value: str) -> bool:
@@ -970,20 +1011,20 @@ def import_webp(args: argparse.Namespace) -> dict[str, Any]:
 
     run_manifest_json = json.dumps(manifest, ensure_ascii=False, separators=(",", ":"))
     source_url = "https://ebible.org/Scriptures/engwebp_usfm.zip"
-    run_row = (
-        IMPORT_RUN_ID, EDITION_ID, SCHEME_ID, source_url,
-        f"external://ebible.org/Scriptures/engwebp_usfm.zip#sha256={ARCHIVE_SHA256}",
-        ARCHIVE_SHA256, int(source_record["archive"]["size_bytes"]),
-        now, "usfmtc", "0.4.10", manifest["parser"]["compatibility_profile"],
-        "acquired", run_manifest_json, None, None, None, None, None, now, now,
+    run_row = build_scripture_import_run_row(
+        source_url,
+        int(source_record["archive"]["size_bytes"]),
+        now,
+        manifest["parser"]["compatibility_profile"],
+        run_manifest_json,
+    )
+    require(
+        len(run_row) == len(SCRIPTURE_IMPORT_RUN_COLUMNS),
+        "Import-run row does not match migration 0007's column count.",
     )
     client.insert_many(
         "scripture_import_runs",
-        ["id", "edition_id", "versification_scheme_id", "source_archive_url", "source_archive_object_key",
-         "source_archive_sha256", "source_archive_size_bytes", "source_retrieved_at",
-         "parser_name", "parser_version", "parser_compatibility_profile", "status",
-         "manifest_json", "validation_summary_json", "approved_by", "approval_reference", "approved_at",
-         "published_at", "failure_code", "failure_summary", "created_at", "updated_at"],
+        SCRIPTURE_IMPORT_RUN_COLUMNS,
         [run_row],
     )
 
