@@ -3,8 +3,16 @@ name: Publish approved WEBP edition to production D1
 on:
   workflow_dispatch:
     inputs:
+      mode:
+        description: "Choose a read-only dry run or the production publication step"
+        required: true
+        type: choice
+        options:
+          - dry_run
+          - publish
+        default: dry_run
       confirm_import:
-        description: "Confirm the owner-approved WEBP public-domain import into the single production D1 database"
+        description: "Required only when mode is publish"
         required: true
         type: boolean
         default: false
@@ -18,8 +26,8 @@ concurrency:
 
 jobs:
   import-webp:
-    if: inputs.confirm_import == true
-    name: Verify and publish WEBP
+    if: inputs.mode == 'dry_run' || (inputs.mode == 'publish' && inputs.confirm_import == true)
+    name: Verify WEBP dry run or publish
     runs-on: ubuntu-latest
     timeout-minutes: 45
     environment: production
@@ -114,15 +122,25 @@ jobs:
           set -euo pipefail
           test -n "$CLOUDFLARE_API_TOKEN"
 
-      - name: Import unchanged WEBP into the sole production D1
+      - name: Run read-only preflight or publish approved WEBP
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          IMPORT_MODE: ${{ inputs.mode }}
+          CONFIRM_IMPORT: ${{ inputs.confirm_import }}
         run: |
           set -euo pipefail
           WEBP_ARCHIVE="$(find "$RUNNER_TEMP/source-archive-cache" -maxdepth 1 -type f -name 'engwebp-*.zip' -print -quit)"
           test -n "$WEBP_ARCHIVE"
-          python tools/import_webp_public_domain_to_d1.py \
-            --confirm-import \
+          MODE_ARGS=()
+          if [[ "$IMPORT_MODE" == "dry_run" ]]; then
+            MODE_ARGS=(--dry-run)
+          elif [[ "$IMPORT_MODE" == "publish" && "$CONFIRM_IMPORT" == "true" ]]; then
+            MODE_ARGS=(--confirm-import)
+          else
+            echo "Publication requires mode=publish and confirm_import=true." >&2
+            exit 1
+          fi
+          python tools/import_webp_public_domain_to_d1.py "${MODE_ARGS[@]}" \
             --archive "$WEBP_ARCHIVE" \
             --audit-manifest "$RUNNER_TEMP/source-audit-report/audit-manifest.json" \
             --semantic-audit "$RUNNER_TEMP/source-audit-report/semantic-audit.json" \
