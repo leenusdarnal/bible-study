@@ -781,6 +781,29 @@ def existing_import_status(client: D1Client) -> dict[str, str] | None:
     }
 
 
+def _size_bounded_groups(
+    items: list[dict[str, Any]],
+    size_of: Any,
+    *,
+    max_group_bytes: int = 5_000_000,
+    max_group_items: int = 80,
+) -> Iterable[list[dict[str, Any]]]:
+    """Group read-back rows under a conservative response-size limit."""
+    group: list[dict[str, Any]] = []
+    size = 0
+    for item in items:
+        item_size = int(size_of(item))
+        require(item_size > 0 and item_size <= max_group_bytes, "A single read-back record exceeds the response-size safety limit.")
+        if group and (len(group) >= max_group_items or size + item_size > max_group_bytes):
+            yield group
+            group = []
+            size = 0
+        group.append(item)
+        size += item_size
+    if group:
+        yield group
+
+
 def verify_database(
     client: D1Client,
     file_records: list[dict[str, Any]],
@@ -834,22 +857,25 @@ def verify_database(
     require(counts["normalized_scripture_unit_count"] == 0, "Unexpected normalized scripture_units rows were written.")
     require(counts["normalized_translation_text_count"] == 0, "Unexpected normalized translation_texts rows were written.")
 
-    # Batch read-back queries without returning more than a few canonical
-    # source files or chapter payloads in one API response.
+    # Read back bounded groups using one REST SQL query per group. This avoids
+    # unsupported REST batch payloads and avoids thousands of one-row requests.
     parsed_files = [item for item in file_records if item["parse_status"] == "parsed"]
-    for start in range(0, len(parsed_files), 4):
-        subset = parsed_files[start:start + 4]
-        queries = [
-            (
-                "SELECT id, canonical_usx_sha256, canonical_usx_content "
-                "FROM scripture_import_files WHERE id = ?",
-                [item["id"]],
-            )
-            for item in subset
-        ]
-        for item, rows in zip(subset, client.rows_batch(queries)):
-            require(len(rows) == 1, "A canonical USX file is missing from D1 read-back.")
-            stored = rows[0]
+    for subset in _size_bounded_groups(
+        parsed_files,
+        lambda item: len(item["canonical_usx_content"].encode("utf-8")) + 1024,
+        max_group_bytes=5_000_000,
+        max_group_items=40,
+    ):
+        placeholders = ",".join("?" for _ in subset)
+        rows = client.rows(
+            "SELECT id, canonical_usx_sha256, canonical_usx_content "
+            f"FROM scripture_import_files WHERE id IN ({placeholders})",
+            [item["id"] for item in subset],
+        )
+        by_id = {row["id"]: row for row in rows}
+        for item in subset:
+            stored = by_id.get(item["id"])
+            require(isinstance(stored, dict), "A canonical USX file is missing from D1 read-back.")
             actual = sha256(str(stored["canonical_usx_content"]).encode("utf-8"))
             require(
                 actual == item["canonical_usx_sha256"] == stored["canonical_usx_sha256"],
@@ -857,19 +883,22 @@ def verify_database(
             )
 
     verified_chapters = 0
-    for start in range(0, len(chapter_docs), 10):
-        subset = chapter_docs[start:start + 10]
-        queries = [
-            (
-                "SELECT id, content_sha256, content_json "
-                "FROM translation_chapter_documents WHERE id = ?",
-                [item["id"]],
-            )
-            for item in subset
-        ]
-        for item, rows in zip(subset, client.rows_batch(queries)):
-            require(len(rows) == 1, "A chapter document is missing from D1 read-back.")
-            stored = rows[0]
+    for subset in _size_bounded_groups(
+        chapter_docs,
+        lambda item: int(item["expected_bytes"]) + 1024,
+        max_group_bytes=5_000_000,
+        max_group_items=40,
+    ):
+        placeholders = ",".join("?" for _ in subset)
+        rows = client.rows(
+            "SELECT id, content_sha256, content_json "
+            f"FROM translation_chapter_documents WHERE id IN ({placeholders})",
+            [item["id"] for item in subset],
+        )
+        by_id = {row["id"]: row for row in rows}
+        for item in subset:
+            stored = by_id.get(item["id"])
+            require(isinstance(stored, dict), "A chapter document is missing from D1 read-back.")
             actual = sha256(str(stored["content_json"]).encode("utf-8"))
             require(
                 actual == item["content_sha256"] == stored["content_sha256"],
