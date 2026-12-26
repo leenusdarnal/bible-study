@@ -26,7 +26,7 @@ export const load: PageServerLoad = async ({ platform, url }) => {
   }
 
   const db = platform.env.DB;
-  const { results } = await db.prepare(\`
+  const { results } = await db.prepare(`
     SELECT
       cb.position,
       cb.display_name,
@@ -46,9 +46,9 @@ export const load: PageServerLoad = async ({ platform, url }) => {
     WHERE cb.canon_id = ? AND cb.is_included = 1
     GROUP BY cb.position, cb.display_name, sw.id, sw.testament, sw.usfm_code
     ORDER BY cb.position ASC
-  \`).bind('canon-protestant-66').all<CanonBook>();
+  `).bind('canon-protestant-66').all<CanonBook>();
 
-  const editionResult = await db.prepare(\`
+  const editionResult = await db.prepare(`
     SELECT e.id, e.versification_scheme_id
     FROM translation_editions e
     INNER JOIN scripture_import_runs r
@@ -57,13 +57,13 @@ export const load: PageServerLoad = async ({ platform, url }) => {
       AND r.status = 'published'
     WHERE e.code = 'WEBP' AND e.status = 'available'
     LIMIT 1
-  \`).all<PublishedEdition>();
+  `).all<PublishedEdition>();
 
   const edition = editionResult.results[0];
   let sourceNativeChapters: SourceNativeChapter[] = [];
 
   if (edition) {
-    const chapterResult = await db.prepare(\`
+    const chapterResult = await db.prepare(`
       SELECT DISTINCT
         sc.id,
         sw.usfm_code AS book_code,
@@ -86,7 +86,7 @@ export const load: PageServerLoad = async ({ platform, url }) => {
         AND cb.canon_id = ?
         AND cb.is_included = 1
       ORDER BY cb.position ASC, sc.chapter_order ASC
-    \`).bind(edition.id, 'canon-protestant-66').all<SourceNativeChapter>();
+    `).bind(edition.id, 'canon-protestant-66').all<SourceNativeChapter>();
 
     sourceNativeChapters = chapterResult.results;
   }
