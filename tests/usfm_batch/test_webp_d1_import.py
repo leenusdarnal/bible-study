@@ -27,16 +27,22 @@ from import_webp_public_domain_to_d1 import (  # noqa: E402
 class RecordingD1Client(D1Client):
     def __init__(self) -> None:
         super().__init__("test-token")
-        self.calls: list[list[dict[str, Any]]] = []
+        self.calls: list[dict[str, Any]] = []
 
     def batch(self, statements: list[dict[str, Any]]) -> list[dict[str, Any]]:
-        self.calls.append(statements)
-        self.rows_written += len(statements)
-        self.query_count += len(statements)
-        return [
-            {"success": True, "meta": {"rows_written": 1}, "results": []}
-            for _ in statements
-        ]
+        if len(statements) != 1:
+            raise AssertionError("D1 REST client must issue one SQL statement per request.")
+        statement = statements[0]
+        self.calls.append(statement)
+        values = statement["sql"].split("VALUES", 1)[1]
+        written = values.count("),(") + 1
+        self.rows_written += written
+        self.query_count += 1
+        return [{
+            "success": True,
+            "meta": {"rows_written": written},
+            "results": [],
+        }]
 
 
 class ExistingImportStateClient:
@@ -50,7 +56,7 @@ class ExistingImportStateClient:
 
 
 class D1WriteSafetyTests(unittest.TestCase):
-    def test_insert_many_uses_sql_null_and_string_bindings(self) -> None:
+    def test_insert_many_uses_d1_rest_sql_params_and_sql_null(self) -> None:
         client = RecordingD1Client()
         client.insert_many(
             "sample_table",
@@ -61,14 +67,17 @@ class D1WriteSafetyTests(unittest.TestCase):
             ],
         )
         self.assertEqual(len(client.calls), 1)
-        statements = client.calls[0]
-        self.assertEqual(len(statements), 2)
-        self.assertIn("NULL", statements[0]["sql"])
-        self.assertNotIn(None, statements[0]["params"])
-        self.assertTrue(all(isinstance(value, str) for value in statements[0]["params"]))
-        self.assertEqual(statements[0]["params"], ["one", "source text", "1"])
+        statement = client.calls[0]
+        self.assertIn("VALUES", statement["sql"])
+        self.assertIn("NULL", statement["sql"])
+        self.assertNotIn(None, statement["params"])
+        self.assertTrue(all(isinstance(value, str) for value in statement["params"]))
+        self.assertEqual(
+            statement["params"],
+            ["one", "source text", "1", "two", "more text", "present", "2"],
+        )
 
-    def test_insert_many_keeps_each_statement_under_d1_parameter_limit(self) -> None:
+    def test_insert_many_keeps_multirow_queries_under_d1_parameter_limit(self) -> None:
         client = RecordingD1Client()
         columns = [f"column_{index}" for index in range(19)]
         row = tuple(f"value-{index}" for index in range(19))
@@ -78,9 +87,9 @@ class D1WriteSafetyTests(unittest.TestCase):
             [row for _ in range(9)],
             max_statements_per_batch=20,
         )
-        statements = client.calls[0]
-        self.assertEqual(len(statements), 9)
-        self.assertTrue(all(len(statement["params"]) <= 90 for statement in statements))
+        self.assertEqual(len(client.calls), 3)
+        self.assertTrue(all(len(statement["params"]) <= 90 for statement in client.calls))
+        self.assertEqual(sum(statement["sql"].count("),(") + 1 for statement in client.calls), 9)
 
     def test_insert_many_rejects_more_than_ninety_columns(self) -> None:
         client = RecordingD1Client()
@@ -104,7 +113,42 @@ class D1WriteSafetyTests(unittest.TestCase):
         client = RecordingD1Client()
         client.insert_many("sample_table", ["id"], [("a",), ("b",), ("c",)])
         self.assertEqual(client.rows_written, 3)
-        self.assertEqual(client.query_count, 3)
+        self.assertEqual(client.query_count, 1)
+
+
+
+class D1RestRequestTests(unittest.TestCase):
+    @patch("import_webp_public_domain_to_d1.urllib.request.urlopen")
+    def test_query_sends_documented_sql_and_params_shape(self, urlopen):
+        response = urlopen.return_value.__enter__.return_value
+        response.read.return_value = json.dumps({
+            "success": True,
+            "result": [{
+                "success": True,
+                "meta": {"rows_written": 0},
+                "results": [{"value": 7}],
+            }],
+        }).encode("utf-8")
+        client = D1Client("test-token")
+        result = client.query("SELECT ? AS value", ["7"])
+        request = urlopen.call_args.args[0]
+        body = json.loads(request.data.decode("utf-8"))
+        self.assertEqual(body, {"sql": "SELECT ? AS value", "params": ["7"]})
+        self.assertNotIn("batch", body)
+        self.assertEqual(result["results"], [{"value": 7}])
+
+    def test_batch_helper_rejects_multiple_rest_statements(self) -> None:
+        client = D1Client("test-token")
+        with self.assertRaises(ImportErrorSafe):
+            client.batch([
+                {"sql": "SELECT 1", "params": []},
+                {"sql": "SELECT 2", "params": []},
+            ])
+
+    def test_rest_query_rejects_more_than_ninety_parameters(self) -> None:
+        client = D1Client("test-token")
+        with self.assertRaises(ImportErrorSafe):
+            client.batch([{"sql": "SELECT ?", "params": ["x"] * 91}])
 
 
 class D1MetadataTests(unittest.TestCase):
