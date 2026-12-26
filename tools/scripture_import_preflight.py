@@ -644,8 +644,11 @@ def run_preflight(
             add("CANONICAL_USX_KEY_INVALID", "blocking", f"{name}: canonical USX object key is missing or unsafe.")
         if not sha_is_valid(member.get("canonical_usx_sha256")):
             add("CANONICAL_USX_HASH_INVALID", "blocking", f"{name}: canonical USX SHA-256 is missing or malformed.")
-        if member.get("canonical_usx_object_status") != "verified":
-            add("CANONICAL_USX_MEMBER_UNVERIFIED", "blocking", f"{name}: canonical USX object is not checksum-verified.")
+        canonical_status = member.get("canonical_usx_object_status")
+        if inclusion_status == "included" and canonical_status != "verified":
+            add("CANONICAL_USX_MEMBER_UNVERIFIED", "blocking", f"{name}: included canonical USX content is not verified in the approved storage.")
+        elif inclusion_status == "excluded" and canonical_status not in {"verified", "verified_ephemeral"}:
+            add("EXCLUDED_CANONICAL_MEMBER_UNVERIFIED", "blocking", f"{name}: excluded source member lacks a verified ephemeral canonical parse.")
         book_ids = member.get("book_ids")
         inclusion_status = member.get("inclusion_status")
         valid_book_ids = (
