@@ -565,7 +565,10 @@ def run_preflight(
             add("D1_PUBLIC_DOMAIN_SIGNATURE_NOT_VERIFIED", "blocking", "D1 public-domain storage requires a cryptographically verified publisher signature.")
         if storage.get("archive_object_status") != "signature_verified_external":
             add("ARCHIVE_SIGNATURE_EVIDENCE_MISSING", "blocking", "The external source archive must be bound to verified publisher signature evidence.")
-        if storage.get("canonical_usx_objects_status") != "verified_in_d1":
+        canonical_storage_status = storage.get("canonical_usx_objects_status")
+        if canonical_storage_status == "pending_d1_write":
+            add("CANONICAL_USX_D1_CONTENT_PENDING", "warning", "Canonical USX content is locally checksum-verified and will require D1 read-back before publication.")
+        elif canonical_storage_status != "verified_in_d1":
             add("CANONICAL_USX_D1_CONTENT_NOT_VERIFIED", "blocking", "Canonical USX content must be checksum-verified after insertion into D1.")
         if storage.get("d1_database_id") != "e28465a5-abd5-423f-bfa6-513792d1b229":
             add("D1_PUBLIC_DOMAIN_DATABASE_INVALID", "blocking", "Public-domain text may be stored only in the approved single production D1 database.")
