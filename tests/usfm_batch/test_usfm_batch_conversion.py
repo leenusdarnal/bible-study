@@ -8,7 +8,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 
-from usfm_batch_conversion import BatchError, classify_member, load_json, run_batch
+from usfm_batch_conversion import BatchError, classify_member, is_usfm_member, load_json, run_batch, source_member_name
 
 
 class BatchOrchestratorTests(unittest.TestCase):
@@ -27,6 +27,29 @@ class BatchOrchestratorTests(unittest.TestCase):
         status, reason = classify_member(["GEN", "TOB"])
         self.assertEqual(status, "excluded")
         self.assertIn("manual source separation", reason)
+
+    def test_uses_actual_source_audit_inventory_shape(self):
+        record = {
+            "name": "GEN.usfm",
+            "sha256_uncompressed": "a" * 64,
+            "uncompressed_size_bytes": 123,
+        }
+        self.assertEqual(source_member_name(record), "GEN.usfm")
+        self.assertTrue(is_usfm_member(record))
+
+    def test_supports_semantic_audit_member_name_alias(self):
+        record = {"member_name": "GEN.usfm"}
+        self.assertEqual(source_member_name(record), "GEN.usfm")
+        self.assertTrue(is_usfm_member(record))
+
+    def test_signed_non_usfm_archive_entries_are_not_sent_to_the_parser(self):
+        self.assertFalse(is_usfm_member({"name": "signature.txt.asc"}))
+        self.assertFalse(is_usfm_member({"name": "copr.htm"}))
+        self.assertFalse(is_usfm_member({"name": "keys.asc"}))
+
+    def test_rejects_inventory_entries_without_a_name(self):
+        with self.assertRaises(BatchError):
+            source_member_name({"sha256_uncompressed": "a" * 64})
 
     def test_source_identity_mismatch_fails_before_output_creation(self):
         with tempfile.TemporaryDirectory() as temp:
