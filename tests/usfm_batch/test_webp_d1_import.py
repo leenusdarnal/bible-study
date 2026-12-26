@@ -21,6 +21,7 @@ from import_webp_public_domain_to_d1 import (  # noqa: E402
     ImportErrorSafe,
     build_scripture_import_run_row,
     existing_import_status,
+    compact_verse_projection,
     _size_bounded_groups,
 )
 
@@ -268,6 +269,60 @@ class ImportRunSchemaTests(unittest.TestCase):
         self.assertEqual(row[12], '{"schema_version":1}')
         self.assertIsNone(row[18])
         self.assertIsNone(row[19])
+
+class CompactVerseProjectionTests(unittest.TestCase):
+    def test_projection_keeps_reference_and_review_metadata_without_source_text(self):
+        result = compact_verse_projection({
+            "source_book_id": "1KI",
+            "chapter_label": "8",
+            "verse_label": "1",
+            "text": "This source wording must remain only in the content tree.",
+            "content_state": "text",
+            "annotation_count": 0,
+            "review_required": False,
+        })
+        self.assertEqual(result, {
+            "verse_label": "1",
+            "content_state": "text",
+            "annotation_count": 0,
+            "review_required": False,
+        })
+        self.assertNotIn("text", result)
+        self.assertNotIn("source_book_id", result)
+        self.assertNotIn("chapter_label", result)
+
+    def test_projection_preserves_annotation_only_anchors(self):
+        result = compact_verse_projection({
+            "verse_label": "24",
+            "text": "",
+            "content_state": "annotation_only",
+            "annotation_count": 2,
+            "review_required": True,
+        })
+        self.assertEqual(result["content_state"], "annotation_only")
+        self.assertEqual(result["annotation_count"], 2)
+        self.assertTrue(result["review_required"])
+
+    def test_projection_rejects_invalid_state_and_metadata(self):
+        with self.assertRaises(ImportErrorSafe):
+            compact_verse_projection({
+                "verse_label": "1",
+                "content_state": "unknown",
+                "annotation_count": 0,
+            })
+        with self.assertRaises(ImportErrorSafe):
+            compact_verse_projection({
+                "verse_label": "1",
+                "content_state": "text",
+                "annotation_count": -1,
+            })
+        with self.assertRaises(ImportErrorSafe):
+            compact_verse_projection({
+                "verse_label": "",
+                "content_state": "text",
+                "annotation_count": 0,
+            })
+
 
 class ReadbackGroupingTests(unittest.TestCase):
     def test_groups_readback_rows_under_size_and_count_limits(self):

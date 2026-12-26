@@ -158,3 +158,8 @@ The workflow runs a read-only `mode=dry_run` automatically on relevant pushes to
 ### Source-version pin
 
 The latest approved WEBP archive pin is `b9d3c346ca744451a0061599d800125107ac5ffbfda0a45cbb3a068e3c00c003` (retrieved 26 December 2026; source Last-Modified 25 December 2026 23:21:27 UTC). The previously pinned 24 December snapshot is retained only as superseded provenance. The new archive has the same 66-book, 1,189-chapter and 31,103-address shape, with all 149 WEBP/KJV files passing the current parser and round-trip audit. The old raw archive was not retained, so no exact wording-equivalence claim is made; the importer stores the current publisher-signed package exactly as supplied.
+
+
+### Chapter row size and source text uniqueness
+
+The 1.8 MB chapter-row guard applies to the full `content_json` plus the separate `search_text` projection. Each verse projection stores only its source verse label, content state, annotation count and review flag. Exact Scripture wording is kept once in the ordered, source-preserving content-node tree in `content_json`; `search_text` is a separate projection for keyword search. The canonical USX source file remains the independent source-of-record copy in the same production D1. This avoids storing the chapter wording a second time inside the JSON metadata array while preserving every word, punctuation mark, marker, footnote and cross-reference.
