@@ -787,6 +787,26 @@ def import_webp(args: argparse.Namespace) -> dict[str, Any]:
     manifest["owner_approval_reference"] = OWNER_APPROVAL
     manifest["publication_profile"] = PUBLICATION_PROFILE
 
+    # Validate all rights, source, parser, marker and versification gates
+    # before changing the production database. Only D1 read-back is pending.
+    preflight_manifest = conversion_root / "preflight-manifest.json"
+    preflight_manifest.write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    preflight = run_preflight(
+        manifest,
+        rights,
+        registry,
+        base_dir=conversion_root,
+        proposals_dir=ROOT / "data/versification/proposals",
+    )
+    require(
+        preflight.get("ready_for_import") is True,
+        "WEBP pre-write preflight is blocked: "
+        + ",".join(x.get("code", "unknown") for x in preflight.get("findings", [])),
+    )
+
     migration_sha = apply_migration(client)
 
     scheme = (
@@ -887,9 +907,8 @@ def import_webp(args: argparse.Namespace) -> dict[str, Any]:
         doc_rows, size=5,
     )
 
-    # Ensure every content row was committed before advancing the immutable run.
+    # Verify every canonical source file and chapter document by SHA-256.
     readback = verify_database(client, file_records, chapter_docs, verse_address_count)
-    preflight_manifest = conversion_root / "preflight-manifest.json"
     manifest["storage"] = {
         "mode": "d1_public_domain",
         "private_bucket": False,
@@ -898,12 +917,22 @@ def import_webp(args: argparse.Namespace) -> dict[str, Any]:
         "canonical_usx_objects_status": "verified_in_d1",
         "unchanged_source_text": True,
     }
-    preflight_manifest.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    preflight_manifest.write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
     preflight = run_preflight(
-        manifest, rights, registry, base_dir=conversion_root,
+        manifest,
+        rights,
+        registry,
+        base_dir=conversion_root,
         proposals_dir=ROOT / "data/versification/proposals",
     )
-    require(preflight.get("ready_for_import") is True, "WEBP import preflight is blocked: " + ",".join(x.get("code", "unknown") for x in preflight.get("findings", [])))
+    require(
+        preflight.get("ready_for_import") is True,
+        "WEBP post-write preflight is blocked: "
+        + ",".join(x.get("code", "unknown") for x in preflight.get("findings", [])),
+    )
     require(len(file_records) == EXPECTED_USFM_MEMBERS, "Import manifest file count is not 68.")
     require(len(chapter_docs) == EXPECTED_CHAPTERS and verse_address_count == EXPECTED_VERSES, "Import record count does not match the published source audit.")
 
