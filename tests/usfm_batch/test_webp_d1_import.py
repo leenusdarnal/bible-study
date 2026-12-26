@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import sys
+import json
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 from typing import Any
 
@@ -14,6 +16,7 @@ from import_webp_public_domain_to_d1 import (  # noqa: E402
     IMPORT_RUN_ID,
     SCHEME_ID,
     D1Client,
+    DATABASE_ID,
     ImportErrorSafe,
     existing_import_status,
 )
@@ -100,6 +103,57 @@ class D1WriteSafetyTests(unittest.TestCase):
         client.insert_many("sample_table", ["id"], [("a",), ("b",), ("c",)])
         self.assertEqual(client.rows_written, 3)
         self.assertEqual(client.query_count, 3)
+
+
+class D1MetadataTests(unittest.TestCase):
+    @patch("import_webp_public_domain_to_d1.urllib.request.urlopen")
+    def test_database_file_size_uses_official_metadata_endpoint(self, urlopen):
+        response = urlopen.return_value.__enter__.return_value
+        response.read.return_value = json.dumps({
+            "success": True,
+            "result": {
+                "uuid": DATABASE_ID,
+                "name": "bible-study-production",
+                "file_size": 123456,
+            },
+        }).encode("utf-8")
+
+        client = RecordingD1Client()
+        self.assertEqual(client.database_file_size_bytes(), 123456)
+        request = urlopen.call_args.args[0]
+        self.assertEqual(request.method, "GET")
+        self.assertIn("/d1/database/" + DATABASE_ID, request.full_url)
+        self.assertIn("fields=uuid%2Cname%2Cfile_size", request.full_url)
+
+    @patch("import_webp_public_domain_to_d1.urllib.request.urlopen")
+    def test_database_file_size_rejects_a_different_database(self, urlopen):
+        response = urlopen.return_value.__enter__.return_value
+        response.read.return_value = json.dumps({
+            "success": True,
+            "result": {
+                "uuid": "00000000-0000-0000-0000-000000000000",
+                "name": "another-database",
+                "file_size": 123456,
+            },
+        }).encode("utf-8")
+
+        with self.assertRaises(ImportErrorSafe):
+            RecordingD1Client().database_file_size_bytes()
+
+    @patch("import_webp_public_domain_to_d1.urllib.request.urlopen")
+    def test_database_file_size_rejects_missing_or_invalid_size(self, urlopen):
+        response = urlopen.return_value.__enter__.return_value
+        response.read.return_value = json.dumps({
+            "success": True,
+            "result": {
+                "uuid": DATABASE_ID,
+                "name": "bible-study-production",
+                "file_size": None,
+            },
+        }).encode("utf-8")
+
+        with self.assertRaises(ImportErrorSafe):
+            RecordingD1Client().database_file_size_bytes()
 
 
 class ImportRestartSafetyTests(unittest.TestCase):
