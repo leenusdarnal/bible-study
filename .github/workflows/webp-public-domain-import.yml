@@ -107,10 +107,16 @@ jobs:
             --registry data/usfm/marker-registry.json \
             --output "$RUNNER_TEMP/source-audit-report/romans-source-structure.json"
 
+      - name: Confirm the production D1 API token is configured
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN"
+
       - name: Import unchanged WEBP into the sole production D1
         env:
-          CLOUDFLARE_API_TOKEN: \${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: \${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           set -euo pipefail
           WEBP_ARCHIVE="$(find "$RUNNER_TEMP/source-archive-cache" -maxdepth 1 -type f -name 'engwebp-*.zip' -print -quit)"
