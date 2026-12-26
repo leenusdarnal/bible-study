@@ -30,7 +30,7 @@ SOURCES = {
     "eng-kjv": ("KJV", "https://ebible.org/Scriptures/eng-kjv_usfm.zip"),
 }
 PARSER_VERSION = "0.4.10"
-CONVERTER_META = {"name": "bible-study-usfm-structured-converter", "version": "0.1.0"}
+CONVERTER_META = {"name": "bible-study-usfm-structured-converter", "version": "0.2.0"}
 
 
 class BatchError(RuntimeError):
