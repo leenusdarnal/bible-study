@@ -45,6 +45,10 @@ CREATE TABLE IF NOT EXISTS translation_chapter_documents (
       AND length(CAST(content_json AS BLOB)) <= 1800000
     ),
   search_text TEXT NOT NULL,
+  CHECK (
+    length(CAST(content_json AS BLOB))
+    + length(CAST(search_text AS BLOB)) <= 1800000
+  ),
   created_at INTEGER NOT NULL,
   updated_at INTEGER NOT NULL,
   FOREIGN KEY (import_run_id, edition_id, versification_scheme_id)
