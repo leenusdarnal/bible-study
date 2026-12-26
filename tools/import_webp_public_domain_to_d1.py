@@ -567,6 +567,36 @@ def _source_member_data(
     return file_records, converted_by_book
 
 
+def compact_verse_projection(row: dict[str, Any]) -> dict[str, Any]:
+    """Keep verse identity/state metadata without duplicating source wording.
+
+    Exact Scripture wording is stored once in the loss-preserving content node
+    tree. The chapter's separate search_text column provides the search index.
+    """
+    label = row.get("verse_label")
+    state = row.get("content_state")
+    annotation_count = row.get("annotation_count")
+    review_required = row.get("review_required", False)
+    if not isinstance(label, str) or not label:
+        raise ImportErrorSafe("Converted WEBP verse projection has no source verse label.")
+    if state not in {"text", "annotation_only", "empty_marker"}:
+        raise ImportErrorSafe("Converted WEBP verse projection has an invalid content state.")
+    if (
+        isinstance(annotation_count, bool)
+        or not isinstance(annotation_count, int)
+        or annotation_count < 0
+    ):
+        raise ImportErrorSafe("Converted WEBP verse projection has an invalid annotation count.")
+    if not isinstance(review_required, bool):
+        raise ImportErrorSafe("Converted WEBP verse projection has an invalid review flag.")
+    return {
+        "verse_label": label,
+        "content_state": state,
+        "annotation_count": annotation_count,
+        "review_required": review_required,
+    }
+
+
 def build_chapter_payloads(
     converted_by_book: dict[str, dict[str, Any]],
     chapter_map: dict[str, dict[str, Any]],
@@ -626,7 +656,9 @@ def build_chapter_payloads(
                 },
                 "book": {"id": work_id, "usfm_code": code, "name": book["name"]},
                 "chapter": {"id": chapter_id, "label": chapter_label, "order": chapter_order},
-                "verse_projections": verse_rows,
+                # Text is intentionally excluded from verse projections:
+                # source wording exists exactly once in content_blocks.nodes.
+                "verse_projections": [compact_verse_projection(row) for row in verse_rows],
                 "content_blocks": included_blocks,
                 "document_events": included_events,
                 "source_preservation": {
