@@ -91,3 +91,8 @@ Approval is limited to this exact unchanged edition. Keep every source word and 
 The source signature proves the identity and integrity of the acquired archive; it is distinct from the publisher's public-domain permission. The owner approval and published licence are recorded in the machine-readable rights entry. This is a project rights decision based on the publisher's express statement, not a legal opinion about other editions.
 
 KJV remains separately blocked due to the UK Letters Patent/crown-territory restriction pending a country-specific publication policy. NIV and NKJV remain blocked pending the exact publisher/provider licence and terms. A free API plan or catalogue listing is not treated as a licence.
+
+
+### Current source snapshot reconciliation — 26 December 2026
+
+The current eBible.org `engwebp_usfm.zip` package supersedes the 24 December snapshot previously pinned in the rights register. Metadata-only comparison found 64 of 68 USFM member hashes changed, while all 68 member uncompressed byte sizes, the 42-marker source inventory, the 66-book/1,189-chapter/31,103-address totals and the source-native WEBP/KJV address differences remain unchanged. No files were added or removed. The previous raw archive was not retained, so this report does not claim word-for-word equivalence between the snapshots. The current source is used as served by the publisher and is independently signed with the same pinned eBible editors key. The importer now requires the new exact archive SHA-256 and does not accept the superseded hash.
