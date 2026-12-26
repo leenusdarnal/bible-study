@@ -185,6 +185,54 @@ class D1Client:
             output.append(rows)
         return output
 
+    def database_file_size_bytes(self) -> int:
+        """Read D1 storage size from Cloudflare's database-details endpoint."""
+        url = (
+            "https://api.cloudflare.com/client/v4/accounts/"
+            f"{self.account_id}/d1/database/{self.database_id}"
+            "?fields=uuid%2Cname%2Cfile_size"
+        )
+        request = urllib.request.Request(
+            url,
+            headers={
+                "Authorization": f"Bearer {self.token}",
+                "Accept": "application/json",
+            },
+            method="GET",
+        )
+        payload: dict[str, Any] | None = None
+        for attempt in range(5):
+            try:
+                with urllib.request.urlopen(request, timeout=30) as response:
+                    payload = json.loads(response.read().decode("utf-8"))
+                break
+            except urllib.error.HTTPError as exc:
+                if exc.code in {429, 500, 502, 503, 504} and attempt < 4:
+                    time.sleep(2 ** attempt)
+                    continue
+                raise ImportErrorSafe(
+                    f"Cloudflare D1 metadata request failed with HTTP {exc.code}."
+                ) from exc
+            except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
+                if attempt < 4:
+                    time.sleep(2 ** attempt)
+                    continue
+                raise ImportErrorSafe(
+                    f"Cloudflare D1 metadata request failed: {type(exc).__name__}."
+                ) from exc
+
+        if not isinstance(payload, dict) or payload.get("success") is not True:
+            raise ImportErrorSafe("Cloudflare D1 metadata response was not successful.")
+        database = payload.get("result")
+        if not isinstance(database, dict):
+            raise ImportErrorSafe("Cloudflare D1 metadata response is malformed.")
+        if database.get("uuid") != self.database_id or database.get("name") != "bible-study-production":
+            raise ImportErrorSafe("Cloudflare D1 metadata does not identify the approved production database.")
+        file_size = database.get("file_size")
+        if isinstance(file_size, bool) or not isinstance(file_size, (int, float)) or file_size < 0:
+            raise ImportErrorSafe("Cloudflare D1 metadata did not contain a valid database file size.")
+        return int(file_size)
+
     def insert_many(
         self,
         table: str,
@@ -755,11 +803,7 @@ def verify_database(
 
     require(verified_chapters == EXPECTED_CHAPTERS, "D1 chapter document read-back count is incomplete.")
 
-    size_rows = client.rows("PRAGMA page_count")
-    page_size_rows = client.rows("PRAGMA page_size")
-    page_count = int(size_rows[0]["page_count"])
-    page_size = int(page_size_rows[0]["page_size"])
-    db_size = page_count * page_size
+    db_size = client.database_file_size_bytes()
     require(db_size <= MAX_DATABASE_BYTES, "Production D1 database is already beyond the 400 MB safety threshold.")
     return {
         **counts,
@@ -890,9 +934,7 @@ def import_webp(args: argparse.Namespace) -> dict[str, Any]:
         + ",".join(x.get("code", "unknown") for x in preflight.get("findings", [])),
     )
 
-    current_page_rows = client.rows("PRAGMA page_count")
-    current_page_size_rows = client.rows("PRAGMA page_size")
-    current_database_bytes = int(current_page_rows[0]["page_count"]) * int(current_page_size_rows[0]["page_size"])
+    current_database_bytes = client.database_file_size_bytes()
     require(
         current_database_bytes + projected_bytes <= MAX_DATABASE_BYTES,
         "Current production D1 size plus the conservative WEBP import estimate exceeds the 400 MB safety threshold.",
