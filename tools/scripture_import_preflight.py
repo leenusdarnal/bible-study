@@ -24,7 +24,7 @@ HAG ZEC MAL MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI
 EXPECTED_PARSER = {"package": "usfmtc", "version": "0.4.10"}
 EXPECTED_CONVERTER = {
     "name": "bible-study-usfm-structured-converter",
-    "version": "0.1.0",
+    "version": "0.2.0",
 }
 EXPECTED_SOURCE_IDS = {"WEBP": "engwebp", "KJV": "eng-kjv"}
 EXPECTED_ARCHIVE_URLS = {
