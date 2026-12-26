@@ -134,6 +134,22 @@ class D1ReadOnlyModeTests(unittest.TestCase):
             urlopen.assert_not_called()
 
     @patch("import_webp_public_domain_to_d1.urllib.request.urlopen")
+    def test_read_only_client_blocks_pragma_and_multi_statement_queries(self):
+        client = D1Client("test-token", read_only=True)
+        with patch("import_webp_public_domain_to_d1.urllib.request.urlopen") as urlopen:
+            with self.assertRaises(ImportErrorSafe):
+                client.query("PRAGMA writable_schema = ON")
+            with self.assertRaises(ImportErrorSafe):
+                client.query("SELECT 1; DELETE FROM scripture_import_runs")
+            urlopen.assert_not_called()
+
+    def test_read_only_client_blocks_insert_many_before_network_access(self):
+        client = D1Client("test-token", read_only=True)
+        with patch("import_webp_public_domain_to_d1.urllib.request.urlopen") as urlopen:
+            with self.assertRaises(ImportErrorSafe):
+                client.insert_many("sample_table", ["id"], [("one",)])
+            urlopen.assert_not_called()
+
     def test_read_only_client_allows_select(self, urlopen):
         response = urlopen.return_value.__enter__.return_value
         response.read.return_value = json.dumps({
