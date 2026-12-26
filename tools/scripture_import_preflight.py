@@ -639,6 +639,7 @@ def run_preflight(
             add("ARCHIVE_MEMBER_DUPLICATE", "blocking", f"Archive inventory contains duplicate member {name}.")
             continue
         seen_members.add(name)
+        inclusion_status = member.get("inclusion_status")
         digest = member.get("sha256")
         if not sha_is_valid(digest):
             add("MEMBER_HASH_INVALID", "blocking", f"{name}: source member SHA-256 is missing or malformed.")
