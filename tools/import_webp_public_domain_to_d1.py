@@ -632,6 +632,30 @@ def _result_rows(result: dict[str, Any]) -> list[dict[str, Any]]:
     return rows
 
 
+def existing_import_status(client: D1Client) -> dict[str, str] | None:
+    """Return the existing run/edition state, rejecting provenance collisions."""
+    rows = client.rows(
+        "SELECT r.status AS run_status, r.source_archive_sha256, "
+        "r.edition_id, r.versification_scheme_id, e.status AS edition_status "
+        "FROM scripture_import_runs r "
+        "JOIN translation_editions e ON e.id = r.edition_id "
+        "WHERE r.id = ?",
+        [IMPORT_RUN_ID],
+    )
+    if not rows:
+        return None
+    row = rows[0]
+    require(row.get("source_archive_sha256") == ARCHIVE_SHA256, "Existing import run ID belongs to a different source archive.")
+    require(row.get("edition_id") == EDITION_ID, "Existing import run ID belongs to a different edition.")
+    require(row.get("versification_scheme_id") == SCHEME_ID, "Existing import run ID belongs to a different versification scheme.")
+    status = row.get("run_status")
+    require(status not in {"failed", "rejected"}, "Existing import run is failed/rejected; do not overwrite its audit history.")
+    return {
+        "run_status": str(status),
+        "edition_status": str(row.get("edition_status")),
+    }
+
+
 def verify_database(
     client: D1Client,
     file_records: list[dict[str, Any]],
@@ -806,6 +830,27 @@ def import_webp(args: argparse.Namespace) -> dict[str, Any]:
         + 2_500
     )
     require(estimated_writes <= MAX_DAILY_WRITES, "Projected WEBP import exceeds the daily D1 row-write budget.")
+
+    existing = existing_import_status(client)
+    if existing and existing["run_status"] == "published":
+        require(existing["edition_status"] == "available", "Published WEBP import has an inconsistent edition status.")
+        readback = verify_database(client, file_records, chapter_docs, verse_address_count)
+        return {
+            "status": "already_published",
+            "edition_id": EDITION_ID,
+            "source_id": "engwebp",
+            "scheme_id": SCHEME_ID,
+            "books": EXPECTED_BOOKS,
+            "chapters": EXPECTED_CHAPTERS,
+            "verse_addresses": EXPECTED_VERSES,
+            "source_members": EXPECTED_USFM_MEMBERS,
+            "canonical_usx_files_in_d1": EXPECTED_BOOKS,
+            "chapter_documents_in_d1": EXPECTED_CHAPTERS,
+            "d1_rows_written": 0,
+            "database_size_bytes": readback["database_size_bytes"],
+            "readback_verified": readback["verified"],
+            "scripture_wording_in_output": False,
+        }
 
     now = int(time.time() * 1000)
     rights_record = next(x for x in rights["editions"] if x["edition_id"] == "WEBP")

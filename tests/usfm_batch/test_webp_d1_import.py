@@ -8,7 +8,15 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 
-from import_webp_public_domain_to_d1 import D1Client, ImportErrorSafe  # noqa: E402
+from import_webp_public_domain_to_d1 import (  # noqa: E402
+    ARCHIVE_SHA256,
+    EDITION_ID,
+    IMPORT_RUN_ID,
+    SCHEME_ID,
+    D1Client,
+    ImportErrorSafe,
+    existing_import_status,
+)
 
 
 class RecordingD1Client(D1Client):
@@ -24,6 +32,16 @@ class RecordingD1Client(D1Client):
             {"success": True, "meta": {"rows_written": 1}, "results": []}
             for _ in statements
         ]
+
+
+class ExistingImportStateClient:
+    def __init__(self, rows: list[dict[str, str]]) -> None:
+        self.result_rows = rows
+        self.queries: list[tuple[str, list[Any]]] = []
+
+    def rows(self, sql: str, params: list[Any]) -> list[dict[str, str]]:
+        self.queries.append((sql, params))
+        return self.result_rows
 
 
 class D1WriteSafetyTests(unittest.TestCase):
@@ -82,6 +100,46 @@ class D1WriteSafetyTests(unittest.TestCase):
         client.insert_many("sample_table", ["id"], [("a",), ("b",), ("c",)])
         self.assertEqual(client.rows_written, 3)
         self.assertEqual(client.query_count, 3)
+
+
+class ImportRestartSafetyTests(unittest.TestCase):
+    def test_missing_run_allows_a_new_import(self) -> None:
+        client = ExistingImportStateClient([])
+        self.assertIsNone(existing_import_status(client))
+        self.assertEqual(client.queries[0][1], [IMPORT_RUN_ID])
+
+    def test_successfully_published_run_is_detected(self) -> None:
+        client = ExistingImportStateClient([{
+            "run_status": "published",
+            "source_archive_sha256": ARCHIVE_SHA256,
+            "edition_id": EDITION_ID,
+            "versification_scheme_id": SCHEME_ID,
+            "edition_status": "available",
+        }])
+        state = existing_import_status(client)
+        self.assertEqual(state, {"run_status": "published", "edition_status": "available"})
+
+    def test_run_id_cannot_be_reused_for_a_different_archive(self) -> None:
+        client = ExistingImportStateClient([{
+            "run_status": "inventoried",
+            "source_archive_sha256": "f" * 64,
+            "edition_id": EDITION_ID,
+            "versification_scheme_id": SCHEME_ID,
+            "edition_status": "draft",
+        }])
+        with self.assertRaises(ImportErrorSafe):
+            existing_import_status(client)
+
+    def test_failed_run_is_not_silently_restarted(self) -> None:
+        client = ExistingImportStateClient([{
+            "run_status": "failed",
+            "source_archive_sha256": ARCHIVE_SHA256,
+            "edition_id": EDITION_ID,
+            "versification_scheme_id": SCHEME_ID,
+            "edition_status": "draft",
+        }])
+        with self.assertRaises(ImportErrorSafe):
+            existing_import_status(client)
 
 
 if __name__ == "__main__":
