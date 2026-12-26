@@ -106,23 +106,33 @@ class D1Client:
         self.query_count = 0
 
     def batch(self, statements: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        """Execute exactly one parameterized SQL statement through the D1 REST API."""
         if not statements:
             return []
-        normalized_statements = []
-        for statement in statements:
-            params = statement.get("params", [])
-            if not isinstance(params, list) or any(value is None for value in params):
-                raise ImportErrorSafe("D1 REST parameters must be non-null scalar values; use SQL NULL for null columns.")
-            normalized_statements.append({
+        if len(statements) != 1:
+            raise ImportErrorSafe(
+                "The D1 REST query endpoint accepts one SQL statement per request."
+            )
+        statement = statements[0]
+        params = statement.get("params", [])
+        if not isinstance(params, list) or any(value is None for value in params):
+            raise ImportErrorSafe(
+                "D1 REST parameters must be non-null scalar values; use SQL NULL for null columns."
+            )
+        if len(params) > 90:
+            raise ImportErrorSafe("D1 query exceeds the 90-parameter safety limit.")
+
+        body = json.dumps(
+            {
                 "sql": statement["sql"],
-                "params": [
-                    value if isinstance(value, str) else str(value)
-                    for value in params
-                ],
-            })
-        body = json.dumps({"batch": normalized_statements}, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
-        if len(body) > 8_000_000:
-            raise ImportErrorSafe("A D1 request batch exceeded the 8 MB safety limit.")
+                "params": [value if isinstance(value, str) else str(value) for value in params],
+            },
+            separators=(",", ":"),
+            ensure_ascii=False,
+        ).encode("utf-8")
+        if len(body) > 7_500_000:
+            raise ImportErrorSafe("A D1 REST request exceeded the 7.5 MB safety limit.")
+
         request = urllib.request.Request(
             self.url,
             data=body,
@@ -133,6 +143,7 @@ class D1Client:
             },
             method="POST",
         )
+        payload: dict[str, Any] | None = None
         for attempt in range(5):
             try:
                 with urllib.request.urlopen(request, timeout=90) as response:
@@ -147,25 +158,32 @@ class D1Client:
                 if attempt < 4:
                     time.sleep(2 ** attempt)
                     continue
-                raise ImportErrorSafe(f"Cloudflare D1 request failed: {type(exc).__name__}.") from exc
-        if payload.get("success") is not True:
-            codes = [item.get("code") for item in payload.get("errors", []) if isinstance(item, dict)]
-            raise ImportErrorSafe(f"Cloudflare D1 rejected a query batch (error codes: {codes[:5]}).")
+                raise ImportErrorSafe(
+                    f"Cloudflare D1 request failed: {type(exc).__name__}."
+                ) from exc
+
+        if not isinstance(payload, dict) or payload.get("success") is not True:
+            codes = [
+                item.get("code")
+                for item in (payload or {}).get("errors", [])
+                if isinstance(item, dict)
+            ]
+            raise ImportErrorSafe(f"Cloudflare D1 rejected the query (error codes: {codes[:5]}).")
         results = payload.get("result")
-        if not isinstance(results, list) or len(results) != len(statements):
-            raise ImportErrorSafe("Cloudflare D1 returned an unexpected batch result.")
-        for result in results:
-            if not isinstance(result, dict) or result.get("success") is False:
-                raise ImportErrorSafe("Cloudflare D1 reported a failed statement in the batch.")
-            meta = result.get("meta") or {}
-            if isinstance(meta.get("rows_written"), (int, float)):
-                self.rows_written += int(meta["rows_written"])
-        self.query_count += len(statements)
+        if not isinstance(results, list) or len(results) != 1:
+            raise ImportErrorSafe("Cloudflare D1 returned an unexpected single-query result.")
+        result = results[0]
+        if not isinstance(result, dict) or result.get("success") is False:
+            raise ImportErrorSafe("Cloudflare D1 reported a failed SQL statement.")
+        meta = result.get("meta") or {}
+        if isinstance(meta.get("rows_written"), (int, float)):
+            self.rows_written += int(meta["rows_written"])
+        self.query_count += 1
         if self.rows_written > MAX_DAILY_WRITES:
             raise ImportErrorSafe(
                 f"D1 write count exceeded the import safety budget ({MAX_DAILY_WRITES})."
             )
-        return results
+        return [result]
 
     def query(self, sql: str, params: list[Any] | None = None) -> dict[str, Any]:
         results = self.batch([{"sql": sql, "params": params or []}])
@@ -179,18 +197,9 @@ class D1Client:
         return rows
 
     def rows_batch(self, queries: list[tuple[str, list[Any]]]) -> list[list[dict[str, Any]]]:
-        """Run independent read-back queries through a small number of REST batches."""
-        if not queries:
-            return []
-        statements = [{"sql": sql, "params": params} for sql, params in queries]
-        results = self.batch(statements)
-        output: list[list[dict[str, Any]]] = []
-        for result in results:
-            rows = result.get("results", [])
-            if not isinstance(rows, list):
-                raise ImportErrorSafe("Cloudflare D1 returned a malformed batch read result.")
-            output.append(rows)
-        return output
+        """Compatibility helper; REST queries are issued one at a time."""
+        return [self.rows(sql, params) for sql, params in queries]
+
 
     def database_file_size_bytes(self) -> int:
         """Read D1 storage size from Cloudflare's database-details endpoint."""
@@ -248,6 +257,7 @@ class D1Client:
         *,
         max_statements_per_batch: int = 20,
     ) -> None:
+        """Insert multiple rows using one REST SQL statement per bounded group."""
         if not rows:
             return
         if not re.fullmatch(r"[a-z_][a-z0-9_]*", table):
@@ -255,44 +265,70 @@ class D1Client:
         if not all(re.fullmatch(r"[a-z_][a-z0-9_]*", column) for column in columns):
             raise ImportErrorSafe("Unsafe D1 column identifier.")
         width = len(columns)
-        if width < 1:
-            raise ImportErrorSafe("D1 inserts require at least one column.")
-        if width > 90:
-            raise ImportErrorSafe("D1 insert exceeds the safe bound-parameter budget.")
+        if width < 1 or width > 90:
+            raise ImportErrorSafe("D1 insert has an invalid number of columns.")
+        if max_statements_per_batch < 1:
+            raise ImportErrorSafe("D1 insert batch size must be positive.")
 
-        # Each row is a separate parameterized statement. Small statements are
-        # grouped into a REST batch, while large TEXT payloads are automatically
-        # isolated so the request body stays below the 8 MB guard.
-        pending: list[dict[str, Any]] = []
+        pending: list[tuple[Any, ...]] = []
+
+        def flush(group: list[tuple[Any, ...]]) -> None:
+            if not group:
+                return
+            value_groups: list[str] = []
+            params: list[str] = []
+            for row in group:
+                if len(row) != width:
+                    raise ImportErrorSafe(f"Malformed insert row for {table}.")
+                placeholders: list[str] = []
+                for value in row:
+                    if value is None:
+                        placeholders.append("NULL")
+                    else:
+                        placeholders.append("?")
+                        params.append(value if isinstance(value, str) else str(value))
+                value_groups.append("(" + ",".join(placeholders) + ")")
+            sql = (
+                f"INSERT OR IGNORE INTO {table} ({','.join(columns)}) "
+                f"VALUES {','.join(value_groups)}"
+            )
+            self.query(sql, params)
+
         for row in rows:
             if len(row) != width:
                 raise ImportErrorSafe(f"Malformed insert row for {table}.")
-            placeholders: list[str] = []
-            params: list[str] = []
-            for value in row:
-                if value is None:
-                    placeholders.append("NULL")
-                else:
-                    placeholders.append("?")
-                    params.append(value if isinstance(value, str) else str(value))
-            sql = (
-                f"INSERT OR IGNORE INTO {table} ({','.join(columns)}) "
-                f"VALUES ({','.join(placeholders)})"
+            candidate = pending + [row]
+            candidate_params = sum(value is not None for item in candidate for value in item)
+            candidate_sql_length = (
+                len(f"INSERT OR IGNORE INTO {table} ({','.join(columns)}) VALUES ")
+                + len(candidate) * (width * 2 + 4)
+                + max(0, len(candidate) - 1)
             )
-            statement = {"sql": sql, "params": params}
-            candidate = pending + [statement]
-            candidate_body = json.dumps(
-                {"batch": candidate}, separators=(",", ":"), ensure_ascii=False
-            ).encode("utf-8")
+            candidate_body_size = candidate_sql_length + sum(
+                len(str(value).encode("utf-8")) + 8
+                for item in candidate
+                for value in item
+                if value is not None
+            )
             if pending and (
-                len(candidate) > max_statements_per_batch or len(candidate_body) > 7_500_000
+                len(candidate) > max_statements_per_batch
+                or candidate_params > 90
+                or candidate_body_size > 7_500_000
             ):
-                self.batch(pending)
-                pending = [statement]
+                flush(pending)
+                pending = [row]
+                single_params = sum(value is not None for value in row)
+                single_body_size = candidate_sql_length + sum(
+                    len(str(value).encode("utf-8")) + 8
+                    for value in row
+                    if value is not None
+                )
+                if single_params > 90 or single_body_size > 7_500_000:
+                    raise ImportErrorSafe(f"A single D1 row for {table} exceeds request limits.")
             else:
                 pending = candidate
-        if pending:
-            self.batch(pending)
+
+        flush(pending)
 
 
 
