@@ -171,6 +171,20 @@ class D1Client:
             raise ImportErrorSafe("Cloudflare D1 returned a malformed row result.")
         return rows
 
+    def rows_batch(self, queries: list[tuple[str, list[Any]]]) -> list[list[dict[str, Any]]]:
+        """Run independent read-back queries through a small number of REST batches."""
+        if not queries:
+            return []
+        statements = [{"sql": sql, "params": params} for sql, params in queries]
+        results = self.batch(statements)
+        output: list[list[dict[str, Any]]] = []
+        for result in results:
+            rows = result.get("results", [])
+            if not isinstance(rows, list):
+                raise ImportErrorSafe("Cloudflare D1 returned a malformed batch read result.")
+            output.append(rows)
+        return output
+
     def insert_many(
         self,
         table: str,
@@ -658,39 +672,50 @@ def verify_database(
     require(counts["normalized_scripture_unit_count"] == 0, "Unexpected normalized scripture_units rows were written.")
     require(counts["normalized_translation_text_count"] == 0, "Unexpected normalized translation_texts rows were written.")
 
-    # Read back the 66 canonical book files individually: the source-USX rows
-    # may be large, and a single-row read stays comfortably below the API limit.
-    for item in file_records:
-        if item["parse_status"] != "parsed":
-            continue
-        rows = client.rows(
-            "SELECT id, canonical_usx_sha256, canonical_usx_content "
-            "FROM scripture_import_files WHERE id = ?",
-            [item["id"]],
-        )
-        require(len(rows) == 1, "A canonical USX file is missing from D1 read-back.")
-        stored = rows[0]
-        actual = sha256(str(stored["canonical_usx_content"]).encode("utf-8"))
-        require(
-            actual == item["canonical_usx_sha256"] == stored["canonical_usx_sha256"],
-            "Canonical USX failed D1 read-back SHA-256 verification.",
-        )
+    # Batch read-back queries without returning more than a few canonical
+    # source files or chapter payloads in one API response.
+    parsed_files = [item for item in file_records if item["parse_status"] == "parsed"]
+    for start in range(0, len(parsed_files), 4):
+        subset = parsed_files[start:start + 4]
+        queries = [
+            (
+                "SELECT id, canonical_usx_sha256, canonical_usx_content "
+                "FROM scripture_import_files WHERE id = ?",
+                [item["id"]],
+            )
+            for item in subset
+        ]
+        for item, rows in zip(subset, client.rows_batch(queries)):
+            require(len(rows) == 1, "A canonical USX file is missing from D1 read-back.")
+            stored = rows[0]
+            actual = sha256(str(stored["canonical_usx_content"]).encode("utf-8"))
+            require(
+                actual == item["canonical_usx_sha256"] == stored["canonical_usx_sha256"],
+                "Canonical USX failed D1 read-back SHA-256 verification.",
+            )
 
     verified_chapters = 0
-    for item in chapter_docs:
-        rows = client.rows(
-            "SELECT id, content_sha256, content_json "
-            "FROM translation_chapter_documents WHERE id = ?",
-            [item["id"]],
-        )
-        require(len(rows) == 1, "A chapter document is missing from D1 read-back.")
-        stored = rows[0]
-        actual = sha256(str(stored["content_json"]).encode("utf-8"))
-        require(
-            actual == item["content_sha256"] == stored["content_sha256"],
-            "A chapter document failed D1 read-back SHA-256 verification.",
-        )
-        verified_chapters += 1
+    for start in range(0, len(chapter_docs), 10):
+        subset = chapter_docs[start:start + 10]
+        queries = [
+            (
+                "SELECT id, content_sha256, content_json "
+                "FROM translation_chapter_documents WHERE id = ?",
+                [item["id"]],
+            )
+            for item in subset
+        ]
+        for item, rows in zip(subset, client.rows_batch(queries)):
+            require(len(rows) == 1, "A chapter document is missing from D1 read-back.")
+            stored = rows[0]
+            actual = sha256(str(stored["content_json"]).encode("utf-8"))
+            require(
+                actual == item["content_sha256"] == stored["content_sha256"],
+                "A chapter document failed D1 read-back SHA-256 verification.",
+            )
+            verified_chapters += 1
+    require(verified_chapters == EXPECTED_CHAPTERS, "D1 chapter document read-back count is incomplete.")
+
     require(verified_chapters == EXPECTED_CHAPTERS, "D1 chapter document read-back count is incomplete.")
 
     size_rows = client.rows("PRAGMA page_count")
