@@ -63,6 +63,20 @@ def classify_member(book_ids: list[str]) -> tuple[str, str | None]:
     return "excluded", "Front matter or non-book USFM material; not Scripture-book content."
 
 
+def source_member_name(record: dict[str, Any]) -> str:
+    """Return the source-audit ZIP inventory's canonical member name."""
+    name = record.get("name", record.get("member_name"))
+    if not isinstance(name, str) or not name:
+        raise BatchError("Source archive inventory member has no path.")
+    return name
+
+
+def is_usfm_member(record: dict[str, Any]) -> bool:
+    """The archive inventory also contains signed non-USFM files."""
+    name = source_member_name(record)
+    return PurePosixPath(name.lower()).suffix in {".usfm", ".sfm"}
+
+
 def _semantic_member_index(report: dict[str, Any], source_id: str) -> dict[str, dict[str, Any]]:
     if report.get("schema_version") != 2:
         raise BatchError("Semantic audit report must use schema_version 2.")
@@ -89,9 +103,15 @@ def run_batch(
     archive_meta = source_audit.get("archive", {})
     if not isinstance(archive_meta, dict):
         raise BatchError("Source-audit archive metadata is missing.")
-    inventory = source_audit.get("member_inventory")
-    if not isinstance(inventory, list) or not inventory:
+    complete_inventory = source_audit.get("member_inventory")
+    if not isinstance(complete_inventory, list) or not complete_inventory:
         raise BatchError("Complete source archive member inventory is required.")
+    try:
+        inventory = [record for record in complete_inventory if isinstance(record, dict) and is_usfm_member(record)]
+    except BatchError:
+        raise
+    if len(inventory) != archive_meta.get("usfm_member_count"):
+        raise BatchError("USFM source inventory does not match the archive's USFM member count.")
     semantic_index = _semantic_member_index(semantic_audit, source_id)
     registry = converter.load_registry(registry_path)
     output_root.mkdir(parents=True, exist_ok=False)
@@ -107,9 +127,7 @@ def run_batch(
     for record in inventory:
         if not isinstance(record, dict):
             raise BatchError("Source archive inventory contains a malformed member.")
-        name = record.get("member_name")
-        if not isinstance(name, str):
-            raise BatchError("Source archive inventory member has no path.")
+        name = source_member_name(record)
         rel = PurePosixPath(name)
         if rel.is_absolute() or any(part in {"", ".", ".."} for part in rel.parts):
             raise BatchError(f"Unsafe archive member path: {name}")
@@ -189,7 +207,7 @@ def run_batch(
     missing = sorted(CORE_66 - included_books)
     if missing:
         raise BatchError("Batch did not convert all 66 unique core books: " + ", ".join(missing))
-    if set(semantic_index) != {row["member_name"] for row in inventory}:
+    if set(semantic_index) != {source_member_name(row) for row in inventory}:
         raise BatchError("Semantic audit inventory does not exactly match source archive inventory.")
     if len(members) != archive_meta.get("usfm_member_count"):
         raise BatchError("Archive inventory count does not match source-audit summary.")
