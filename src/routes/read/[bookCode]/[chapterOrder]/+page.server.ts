@@ -17,6 +17,7 @@ type ChapterRow = {
 };
 
 type PublishedChapterRow = ChapterRow & {
+  chapter_id: string;
   content_json: string;
   content_sha256: string;
   source_member: string;
@@ -72,7 +73,7 @@ function parsePublishedChapter(row: PublishedChapterRow): ChapterDocument {
     document.schema_version !== 1 ||
     book?.usfm_code !== row.work_usfm_code ||
     book?.id !== row.work_id ||
-    chapter?.id !== row.id ||
+    chapter?.id !== row.chapter_id ||
     chapter?.label !== row.chapter_label ||
     chapter?.order !== row.chapter_order ||
     !Array.isArray(projections) ||
@@ -143,6 +144,7 @@ export const load: PageServerLoad = async ({ params, platform }) => {
       const chapterResult = await db.prepare(`
         SELECT
           d.id,
+          d.chapter_id,
           d.chapter_label,
           d.chapter_order,
           d.verse_count,
