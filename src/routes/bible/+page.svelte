@@ -14,6 +14,13 @@
     initialBook: string;
     initialSearch: string;
     databaseAvailable: boolean;
+    webpAvailable: boolean;
+    sourceNativeChapters: Array<{
+      id: string;
+      book_code: string;
+      chapter_label: string;
+      chapter_order: number;
+    }>;
   };
 
   let { data }: { data: PageData } = $props();
@@ -25,7 +32,19 @@
   const filteredBooks = $derived(filterCanonBooks(data.books ?? [], search, testament, collection));
   const selectedBook = $derived(filteredBooks.find((book) => book.work_id === selectedId));
   const selectedCollection = $derived(selectedBook ? getBookCollection(selectedBook.usfm_code) : undefined);
-  const selectedChapters = $derived(selectedBook ? listBookChapterIdentities(selectedBook.usfm_code) : []);
+  const selectedChapters = $derived(
+    selectedBook
+      ? data.webpAvailable
+        ? data.sourceNativeChapters
+            .filter((chapter) => chapter.book_code === selectedBook.usfm_code)
+            .map((chapter) => ({
+              id: chapter.id,
+              chapterLabel: chapter.chapter_label,
+              chapterOrder: chapter.chapter_order
+            }))
+        : listBookChapterIdentities(selectedBook.usfm_code)
+      : []
+  );
 
   $effect(() => {
     if (!selectedId && data.initialBook) selectedId = data.initialBook;
@@ -178,12 +197,22 @@
                 <span class="bible-kicker">CHAPTER NAVIGATION</span>
                 <h3 id="chapter-preview-heading" class="mt-2 font-serif text-xl font-medium text-[var(--ink)]">Browse chapters</h3>
               </div>
-              <span class="rounded-full border border-[var(--line)] px-3 py-1 text-[9px] font-bold tracking-wide text-[var(--ink-muted)]">
-                {CHAPTER_INDEX_STATUS === 'proposed_not_verified' ? 'PROPOSED · NOT VERIFIED' : 'REVIEW STATUS'}
-              </span>
+              {#if data.webpAvailable}
+                <span class="rounded-full border border-[var(--line)] px-3 py-1 text-[9px] font-bold tracking-wide text-[var(--accent)]">
+                  WEBP · SOURCE VERIFIED
+                </span>
+              {:else}
+                <span class="rounded-full border border-[var(--line)] px-3 py-1 text-[9px] font-bold tracking-wide text-[var(--ink-muted)]">
+                  {CHAPTER_INDEX_STATUS === 'proposed_not_verified' ? 'PROPOSED · NOT VERIFIED' : 'REVIEW STATUS'}
+                </span>
+              {/if}
             </div>
             <p class="mt-3 max-w-2xl text-xs leading-6 text-[var(--ink-soft)]">
-              This chapter map is a navigation preview based on proposed chapter-count metadata. It is not a verified versification scheme and must not be used for Scripture text, verse mapping or reading-progress totals.
+              {#if data.webpAvailable}
+                These chapter identities come directly from the published World English Bible Updated source scheme. They are not mapped to KJV or another translation.
+              {:else}
+                This chapter map is a navigation preview based on proposed chapter-count metadata. It is not a verified versification scheme and must not be used for Scripture text, verse mapping or reading-progress totals.
+              {/if}
             </p>
             <nav class="mt-4 grid grid-cols-[repeat(auto-fill,minmax(2.65rem,1fr))] gap-2" aria-label={selectedBook.display_name + ' chapter navigation preview'}>
               {#each selectedChapters as chapter (chapter.id)}
@@ -204,24 +233,35 @@
                 <span class="bible-kicker">READING SPACE</span>
                 <h3 id="reader-readiness-heading">Your reading space</h3>
               </div>
-              <span class="reader-readiness-status"><i></i> IN PREPARATION</span>
+              <span class="reader-readiness-status"><i></i> {data.webpAvailable ? 'WEBP AVAILABLE' : 'IN PREPARATION'}</span>
             </div>
 
             {#if selectedBook.chapter_count > 0}
               <div class="reader-chapter-count">
                 <strong>{selectedBook.chapter_count}</strong>
-                <span>chapters in the verified index</span>
+                <span>{data.webpAvailable ? 'source-native WEBP chapters' : 'chapters in the verified index'}</span>
               </div>
             {/if}
 
             <p class="reader-readiness-copy">
-              The catalogue entry is ready. Chapter navigation and Scripture text will appear after the chapter identity and translation publication checks are complete.
+              {#if data.webpAvailable}
+                The published WEBP edition is available in its own source-native chapter scheme. Other editions will use separate rights and versification checks.
+              {:else}
+                The catalogue entry is ready. Chapter navigation and Scripture text will appear after the chapter identity and translation publication checks are complete.
+              {/if}
             </p>
             <div class="reader-readiness-checks">
               <span><i class="ready"></i> Book catalogue connected</span>
-              <span><i></i> Chapter structure and versification</span>
-              <span><i></i> Licensed translation text</span>
+              <span><i class={data.webpAvailable ? 'ready' : ''}></i> {data.webpAvailable ? 'WEBP source structure verified' : 'Chapter structure and versification'}</span>
+              <span><i class={data.webpAvailable ? 'ready' : ''}></i> {data.webpAvailable ? 'WEBP public-domain edition available' : 'Translation text publication'}</span>
             </div>
+            {#if data.webpAvailable && selectedChapters[0]}
+              <a class="selected-book-action primary mt-5" href={'/read/' + selectedBook.usfm_code + '/1'}>
+                <span class="selected-book-action-icon" aria-hidden="true">▤</span>
+                <span><strong>Open {selectedBook.display_name}</strong><small>Read the published WEBP edition · Chapter 1</small></span>
+                <span class="selected-book-action-arrow" aria-hidden="true">↗</span>
+              </a>
+            {/if}
           </section>
         {:else}
           <div class="selected-book-empty">
