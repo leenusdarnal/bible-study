@@ -503,7 +503,20 @@ def build_chapter_payloads(
             if len(encoded) > MAX_ROW_BYTES:
                 raise ImportErrorSafe(f"Structured chapter document exceeds 1.8 MB: {code} {chapter_label}.")
             content_hash = sha256(encoded)
-            search_text = "\n".join(str(row.get("text", "")) for row in verse_rows)
+            search_text = "\\n".join(str(row.get("text", "")) for row in verse_rows)
+            total_row_bytes = (
+                len(encoded)
+                + len(search_text.encode("utf-8"))
+                + len(str(source["source_member"]).encode("utf-8"))
+                + len(str(source["source_sha256"]).encode("utf-8"))
+                + len(str(work_id).encode("utf-8"))
+                + len(str(chapter_label).encode("utf-8"))
+                + 512
+            )
+            if total_row_bytes > MAX_ROW_BYTES:
+                raise ImportErrorSafe(
+                    f"Structured chapter row exceeds the 1.8 MB safety limit: {code} {chapter_label}."
+                )
             doc_row = {
                 "id": document_id, "import_run_id": IMPORT_RUN_ID,
                 "edition_id": EDITION_ID, "versification_scheme_id": SCHEME_ID,
@@ -514,7 +527,7 @@ def build_chapter_payloads(
                 "verse_count": len(verse_rows), "content_sha256": content_hash,
                 "content_json": encoded.decode("utf-8"), "search_text": search_text,
                 "created_at": now, "updated_at": now,
-                "expected_bytes": len(encoded),
+                "expected_bytes": total_row_bytes,
             }
             chapter_docs.append(doc_row)
             observed_total += len(verse_rows)
@@ -783,7 +796,7 @@ def import_webp(args: argparse.Namespace) -> dict[str, Any]:
 
     canonical_total = sum(len(x["canonical_usx_content"].encode("utf-8")) for x in file_records if x["canonical_usx_content"] is not None)
     docs_total = sum(x["expected_bytes"] for x in chapter_docs)
-    projected_bytes = canonical_total + docs_total + EXPECTED_CHAPTERS * 500
+    projected_bytes = int((canonical_total + docs_total + EXPECTED_CHAPTERS * 1_000 + len(file_records) * 2_000) * 1.5) + 5_000_000
     require(projected_bytes < MAX_DATABASE_BYTES, "Projected WEBP D1 storage exceeds the 400 MB safety threshold.")
     # Conservative allowance includes all table rows and their secondary-index
     # writes, with extra room for the schema and publication-state transitions.
@@ -830,6 +843,14 @@ def import_webp(args: argparse.Namespace) -> dict[str, Any]:
         preflight.get("ready_for_import") is True,
         "WEBP pre-write preflight is blocked: "
         + ",".join(x.get("code", "unknown") for x in preflight.get("findings", [])),
+    )
+
+    current_page_rows = client.rows("PRAGMA page_count")
+    current_page_size_rows = client.rows("PRAGMA page_size")
+    current_database_bytes = int(current_page_rows[0]["page_count"]) * int(current_page_size_rows[0]["page_size"])
+    require(
+        current_database_bytes + projected_bytes <= MAX_DATABASE_BYTES,
+        "Current production D1 size plus the conservative WEBP import estimate exceeds the 400 MB safety threshold.",
     )
 
     migration_sha = apply_migration(client)
