@@ -172,7 +172,12 @@ class D1Client:
         return rows
 
     def insert_many(
-        self, table: str, columns: list[str], rows: list[tuple[Any, ...]], *, rows_per_statement: int = 20
+        self,
+        table: str,
+        columns: list[str],
+        rows: list[tuple[Any, ...]],
+        *,
+        rows_per_statement: int = 20,
     ) -> None:
         if not rows:
             return
@@ -183,29 +188,43 @@ class D1Client:
         width = len(columns)
         if width < 1:
             raise ImportErrorSafe("D1 inserts require at least one column.")
-        # Cloudflare D1 permits at most 100 bound parameters per statement.
-        # Keep margin for schema/API changes, and express Python None as SQL NULL.
-        safe_rows_per_statement = max(1, min(rows_per_statement, 90 // width))
-        for start in range(0, len(rows), safe_rows_per_statement):
-            chunk = rows[start:start + safe_rows_per_statement]
-            value_groups: list[str] = []
+        if width > 90:
+            raise ImportErrorSafe("D1 insert exceeds the safe bound-parameter budget.")
+
+        # Each row is a separate parameterized statement. Small statements are
+        # grouped into a REST batch, while large TEXT payloads are automatically
+        # isolated so the request body stays below the 8 MB guard.
+        pending: list[dict[str, Any]] = []
+        for row in rows:
+            if len(row) != width:
+                raise ImportErrorSafe(f"Malformed insert row for {table}.")
+            placeholders: list[str] = []
             params: list[str] = []
-            for row in chunk:
-                if len(row) != width:
-                    raise ImportErrorSafe(f"Malformed insert row for {table}.")
-                placeholders: list[str] = []
-                for value in row:
-                    if value is None:
-                        placeholders.append("NULL")
-                    else:
-                        placeholders.append("?")
-                        params.append(value if isinstance(value, str) else str(value))
-                value_groups.append("(" + ",".join(placeholders) + ")")
+            for value in row:
+                if value is None:
+                    placeholders.append("NULL")
+                else:
+                    placeholders.append("?")
+                    params.append(value if isinstance(value, str) else str(value))
             sql = (
                 f"INSERT OR IGNORE INTO {table} ({','.join(columns)}) "
-                f"VALUES {','.join(value_groups)}"
+                f"VALUES ({','.join(placeholders)})"
             )
-            self.query(sql, params)
+            statement = {"sql": sql, "params": params}
+            candidate = pending + [statement]
+            candidate_body = json.dumps(
+                {"batch": candidate}, separators=(",", ":"), ensure_ascii=False
+            ).encode("utf-8")
+            if pending and (
+                len(candidate) > 20 or len(candidate_body) > 7_500_000
+            ):
+                self.batch(pending)
+                pending = [statement]
+            else:
+                pending = candidate
+        if pending:
+            self.batch(pending)
+
 
 
 def _migration_statements(source: str) -> list[str]:
