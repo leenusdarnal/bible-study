@@ -21,6 +21,7 @@ from import_webp_public_domain_to_d1 import (  # noqa: E402
     ImportErrorSafe,
     build_scripture_import_run_row,
     existing_import_status,
+    _size_bounded_groups,
 )
 
 
@@ -219,6 +220,36 @@ class ImportRunSchemaTests(unittest.TestCase):
         self.assertEqual(row[12], '{"schema_version":1}')
         self.assertIsNone(row[18])
         self.assertIsNone(row[19])
+
+class ReadbackGroupingTests(unittest.TestCase):
+    def test_groups_readback_rows_under_size_and_count_limits(self):
+        rows = [
+            {"id": str(index), "size": size}
+            for index, size in enumerate([2, 2, 3, 1, 4, 1])
+        ]
+        groups = list(
+            _size_bounded_groups(
+                rows,
+                lambda item: item["size"],
+                max_group_bytes=5,
+                max_group_items=3,
+            )
+        )
+        self.assertEqual([[item["id"] for item in group] for group in groups], [
+            ["0", "1"],
+            ["2", "3"],
+            ["4", "5"],
+        ])
+        self.assertTrue(all(sum(item["size"] for item in group) <= 5 for group in groups))
+        self.assertTrue(all(len(group) <= 3 for group in groups))
+
+    def test_rejects_a_single_readback_record_over_the_limit(self):
+        with self.assertRaises(ImportErrorSafe):
+            list(_size_bounded_groups(
+                [{"id": "too-large"}],
+                lambda item: 11,
+                max_group_bytes=10,
+            ))
 
 class ImportRestartSafetyTests(unittest.TestCase):
     def test_missing_run_allows_a_new_import(self) -> None:
