@@ -109,8 +109,8 @@ jobs:
 
       - name: Import unchanged WEBP into the sole production D1
         env:
-          CLOUDFLARE_API_TOKEN: \${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: \${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           set -euo pipefail
           WEBP_ARCHIVE="$(find "$RUNNER_TEMP/source-archive-cache" -maxdepth 1 -type f -name 'engwebp-*.zip' -print -quit)"
