@@ -498,6 +498,25 @@ class USXConverter:
                 block_order += 1
                 self.blocks.append(self._convert_block(element, index, block_order))
 
+        # Compare the full source text stream from every top-level USX
+        # content element with the ordered text nodes preserved in the output.
+        # Chapter/book identity elements are metadata, not Scripture wording.
+        source_text_stream = "".join(
+            "".join(element.itertext())
+            for element in list(root)
+            if local_name(element.tag) not in {"book", "chapter"}
+        )
+        structured_text_stream = "".join(
+            str(node.get("text_content") or "")
+            for block in self.blocks
+            for node in block.get("nodes", [])
+            if node.get("node_type") == "text"
+        )
+        if source_text_stream != structured_text_stream:
+            raise ConversionError(
+                "Structured conversion changed or dropped source text, punctuation or source order."
+            )
+
         verse_rows = []
         for (book_code, chapter, verse), item in self.projections.items():
             text_value = "".join(item["text_parts"])
@@ -532,7 +551,7 @@ class USXConverter:
         )
         return {
             "schema_version": 1,
-            "converter": {"name": "bible-study-usfm-structured-converter", "version": "0.1.0"},
+            "converter": {"name": "bible-study-usfm-structured-converter", "version": "0.2.0"},
             "source": {
                 "source_id": self.source_id,
                 "source_member": self.source_member,
