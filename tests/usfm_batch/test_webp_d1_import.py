@@ -17,7 +17,9 @@ from import_webp_public_domain_to_d1 import (  # noqa: E402
     SCHEME_ID,
     D1Client,
     DATABASE_ID,
+    SCRIPTURE_IMPORT_RUN_COLUMNS,
     ImportErrorSafe,
+    build_scripture_import_run_row,
     existing_import_status,
 )
 
@@ -155,6 +157,24 @@ class D1MetadataTests(unittest.TestCase):
         with self.assertRaises(ImportErrorSafe):
             RecordingD1Client().database_file_size_bytes()
 
+
+class ImportRunSchemaTests(unittest.TestCase):
+    def test_import_run_row_matches_all_migration_columns(self):
+        row = build_scripture_import_run_row(
+            "https://ebible.org/Scriptures/engwebp_usfm.zip",
+            2_908_007,
+            1_798_000_000_000,
+            "2.5",
+            '{"schema_version":1}',
+        )
+        self.assertEqual(len(row), 22)
+        self.assertEqual(len(row), len(SCRIPTURE_IMPORT_RUN_COLUMNS))
+        self.assertEqual(row[0], IMPORT_RUN_ID)
+        self.assertEqual(row[5], ARCHIVE_SHA256)
+        self.assertEqual(row[11], "acquired")
+        self.assertEqual(row[12], '{"schema_version":1}')
+        self.assertIsNone(row[18])
+        self.assertIsNone(row[19])
 
 class ImportRestartSafetyTests(unittest.TestCase):
     def test_missing_run_allows_a_new_import(self) -> None:

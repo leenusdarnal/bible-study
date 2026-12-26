@@ -6,11 +6,22 @@
   import { STUDY_NOTES_STORAGE_KEY, parseStudyNotes, type StudyNote } from '$lib/study-notes';
 
   type SearchBook = Pick<CanonBook, 'position' | 'display_name' | 'work_id' | 'testament' | 'usfm_code'>;
-  type SearchCategory = 'all' | 'books' | 'notes' | 'bookmarks';
+  type SearchCategory = 'all' | 'scripture' | 'books' | 'notes' | 'bookmarks';
+  type ScriptureMatch = {
+    id: string;
+    book_name: string;
+    book_code: string;
+    chapter_label: string;
+    chapter_order: number;
+    verse_count: number;
+    excerpt: string;
+  };
   type PageData = {
     books: SearchBook[];
     databaseAvailable: boolean;
     initialSearch: string;
+    scriptureMatches: ScriptureMatch[];
+    scriptureSearchAvailable: boolean;
   };
 
   let { data }: { data: PageData } = $props();
@@ -32,6 +43,8 @@
   });
 
   const hasQuery = $derived(query.trim().length > 0);
+  const searchResultsCurrent = $derived(query.trim() === data.initialSearch && query.trim().length >= 2);
+  const matchingScripture = $derived(searchResultsCurrent ? (data.scriptureMatches ?? []) : []);
   const matchingBooks = $derived((data.books ?? []).filter((book) =>
     matchesSearch(query, book.display_name, book.usfm_code, book.testament)
   ));
@@ -41,7 +54,7 @@
   const matchingBookmarks = $derived(bookmarks.filter((item) =>
     matchesSearch(query, item.reference, item.label, item.note)
   ));
-  const resultCount = $derived(matchingBooks.length + matchingNotes.length + matchingBookmarks.length);
+  const resultCount = $derived(matchingScripture.length + matchingBooks.length + matchingNotes.length + matchingBookmarks.length);
   const noResultsCanBeConfirmed = $derived(category === 'books' || personalDataReady);
 
   function selectCategory(next: SearchCategory) {
@@ -87,7 +100,7 @@
         <div class="search-welcome-symbol" aria-hidden="true">⌕</div>
         <span class="tool-page-kicker">ONE PLACE TO LOOK</span>
         <h2 id="search-welcome-heading">What are you looking for?</h2>
-        <p>Search the book catalogue or find something from your private study library.</p>
+        <p>Search published Scripture, the book catalogue or something from your private study library.</p>
         <div class="search-suggestion-list" aria-label="Suggested searches">
           {#each ['Genesis', 'Psalms', 'John', 'Romans'] as suggestion}
             <button type="button" onclick={() => query = suggestion}>{suggestion}</button>
@@ -115,10 +128,39 @@
 
         <div class="search-filter-tabs" aria-label="Filter result types">
           <button class:active={category === 'all'} aria-pressed={category === 'all'} onclick={() => selectCategory('all')}>All <span>{resultCount}</span></button>
+          <button class:active={category === 'scripture'} aria-pressed={category === 'scripture'} onclick={() => selectCategory('scripture')}>Scripture <span>{matchingScripture.length}</span></button>
           <button class:active={category === 'books'} aria-pressed={category === 'books'} onclick={() => selectCategory('books')}>Bible books <span>{matchingBooks.length}</span></button>
           <button class:active={category === 'notes'} aria-pressed={category === 'notes'} onclick={() => selectCategory('notes')}>My notes <span>{matchingNotes.length}</span></button>
           <button class:active={category === 'bookmarks'} aria-pressed={category === 'bookmarks'} onclick={() => selectCategory('bookmarks')}>Bookmarks <span>{matchingBookmarks.length}</span></button>
         </div>
+
+        {#if category === 'all' || category === 'scripture'}
+          {#if matchingScripture.length}
+            <section class="search-result-section">
+              <div class="search-result-section-heading"><h3>Scripture text · WEBP</h3><span>{matchingScripture.length} results</span></div>
+              <div class="search-result-cards">
+                {#each matchingScripture as match (match.id)}
+                  <a class="search-work-card" href={'/read/' + match.book_code + '/' + match.chapter_order}>
+                    <span class="search-work-card-icon" aria-hidden="true">▤</span>
+                    <span class="search-work-card-copy">
+                      <strong>{match.book_name} {match.chapter_label}</strong>
+                      <small>{match.verse_count} source-native verse addresses <i>·</i> WEBP</small>
+                      <span>{match.excerpt}</span>
+                    </span>
+                    <span class="search-work-card-arrow" aria-hidden="true">↗</span>
+                  </a>
+                {/each}
+              </div>
+            </section>
+          {:else if !data.scriptureSearchAvailable && searchResultsCurrent}
+            <p class="search-local-loading" role="status">Scripture text search will be available after the approved WEBP edition is published.</p>
+          {:else if searchResultsCurrent && category === 'scripture'}
+            <div class="search-empty-results">
+              <strong>No Scripture matches</strong>
+              <p>Try another word or a shorter phrase.</p>
+            </div>
+          {/if}
+        {/if}
 
         {#if category === 'all' || category === 'books'}
           {#if matchingBooks.length}
@@ -182,7 +224,7 @@
           {/if}
         {/if}
 
-        {#if noResultsCanBeConfirmed && (resultCount === 0 || (category === 'books' && matchingBooks.length === 0) || (category === 'notes' && matchingNotes.length === 0) || (category === 'bookmarks' && matchingBookmarks.length === 0))}
+        {#if noResultsCanBeConfirmed && (resultCount === 0 || (category === 'scripture' && searchResultsCurrent && data.scriptureSearchAvailable && matchingScripture.length === 0) || (category === 'books' && matchingBooks.length === 0) || (category === 'notes' && matchingNotes.length === 0) || (category === 'bookmarks' && matchingBookmarks.length === 0))}
           <div class="search-empty-results">
             <strong>No matching results</strong>
             <p>Try a shorter term or switch to another result type.</p>
